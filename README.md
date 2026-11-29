@@ -30,59 +30,28 @@ This project demonstrates that capability applied to realistic upstream data.
 
 ## Schema
 
-Seven node types model the full upstream data hierarchy:
+Seven node types and six relationship types, shown here with counts from the real NCS load. Full property tables, constraints and design decisions: [`schema/graph_schema.md`](schema/graph_schema.md).
 
+```mermaid
+graph LR
+    Basin["Basin<br/>3"] -- "CONTAINS" --> LicenceBlock["LicenceBlock<br/>598"]
+    LicenceBlock -- "CONTAINS" --> Well["Well<br/>2,015"]
+    Well -- "DRILLED_BY" --> Operator["Operator<br/>198"]
+    Well -- "PENETRATES (25,347)<br/>top, base, fluid" --> Formation["Formation<br/>137"]
+    Survey["Survey<br/>3,179"] -- "COVERS" --> Basin
+    Survey -- "ACQUIRED_BY" --> Operator
+    Operator -- "OPERATES_IN" --> Basin
 ```
-DataSource
-    |
-Basin --> LicenceBlock --> Well --> (DRILLED_BY) --> Operator
-    |                                  |
-Survey --> (COVERS) ----+              +--> (PENETRATES) --> Formation
-    |                   |                                       |
-    +--> (NEAR_WELL) ---+              Formation --> (OVERLIES) --> Formation
-                                                                       |
-Operator --> (OPERATES_IN) --> Basin        Operator --> (JV_PARTNER_WITH) --> Operator
-```
 
-### Nodes
+Key decisions:
 
-| Label | Key properties | Count (synthetic dataset) |
-|---|---|---|
-| `:Basin` | `basinId`, `maturityStatus`, `primaryPlay` | 5 |
-| `:LicenceBlock` | `blockId`, `jurisdiction`, `licenceRef` | 6 |
-| `:Well` | `wellId`, `uwi`, `wellType`, `status`, `tdM` | 500 |
-| `:Formation` | `formationId`, `geologicalAge`, `lithology`, `isReservoir` | 10 |
-| `:Survey` | `surveyId`, `type`, `acquisitionMethod`, `areaKm2` | 6 |
-| `:Operator` | `operatorId`, `type` (IOC/NOC/Independent) | 8 |
-| `:DataSource` | `sourceId`, `url` | 3 |
+- **Formation depths live on `PENETRATES`.** A formation's depth differs in every well, so the real top and base are properties of the well–formation intersection.
+- **`Basin → LicenceBlock → Well` hierarchy.** Regulators award acreage as licences, so queries can roll wells up by licence and area.
+- **Distances and stratigraphic order are computed in queries**, from coordinates and tops, so they never go stale.
+- **Provenance.** Every node carries a `sourceId`, and its ID embeds the FactPages NPDID. `data/sodir_manifest.json` records URLs, retrieval time and checksums.
+- **`uwi` on `Well`** holds the Norwegian NPDID, because Norway does not use UWIs.
 
-### Relationships
-
-| Type | Direction | Key properties |
-|---|---|---|
-| `CONTAINS` | Basin → LicenceBlock → Well | — |
-| `DRILLED_BY` | Well → Operator | `role`, `stakePct` |
-| `ACQUIRED_BY` | Survey → Operator | `role`, `stakePct` |
-| `COVERS` | Survey → Basin | — |
-| `NEAR_WELL` | Survey → Well, Well → Well | `distanceKm` |
-| `PENETRATES` | Well → Formation | `topDepth_m`, `baseDepth_m`, `netPayM`, `shows`, `fluidType`, `swc` |
-| `OVERLIES` | Formation → Formation | `basinContext` |
-| `OPERATES_IN` | Operator → Basin | `since`, `acreageKm2` |
-| `JV_PARTNER_WITH` | Operator → Operator | `project`, `stakePct`, `since` |
-
-### Schema decisions
-
-**`LicenceBlock` node.** Every real upstream data model has a Basin → Block → Well hierarchy because that is how regulatory bodies (NSTA, NPD, ANP) issue acreage. The draft schema skipped this layer; it has been reinstated.
-
-**`DataSource` node.** Every node carries a `sourceId` property pointing to a `:DataSource` node. This supports provenance queries and mirrors the metadata-driven pipeline design that production ETL systems require.
-
-**`uwi` on `:Well`.** The Universal Well Identifier is a mandatory field in any upstream data system. Its absence from a schema is a red flag to anyone who has worked with PPDM or OSDU data models.
-
-**`acquisitionMethod` on `:Survey`.** Distinguishes towed-streamer, OBN (ocean bottom node) and land vibroseis acquisitions — a distinction that matters for seismic processing and that any geoscience data engineer should know to model.
-
-**`confidential` flag on `:Well` and `:Survey`.** Real upstream data is subject to regulatory confidentiality periods. Modelling this is required for any access-control or data-release workflow.
-
-**`PENETRATES` relationship properties.** `netPayM`, `shows`, `fluidType`, and `swc` (connate water saturation) are the petrophysical attributes that geoscientists need on every well-formation intersection. These live on the relationship, not on either endpoint node, because they are properties of the *intersection*, not of the well or the formation independently.
+The synthetic demo (`cypher/02`, `03`) uses the same labels plus illustrative `NEAR_WELL`, `OVERLIES` and `JV_PARTNER_WITH` edges.
 
 ---
 

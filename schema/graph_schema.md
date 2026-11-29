@@ -1,0 +1,172 @@
+# Graph schema
+
+The property graph that `pipeline/neo4j_loader.py` builds. The counts are from loading the committed
+real-data CSVs (Norwegian Offshore Directorate FactPages) into Neo4j 5.26.
+
+## Diagram
+
+```mermaid
+graph LR
+    Basin["Basin<br/>3"]
+    LicenceBlock["LicenceBlock<br/>598"]
+    Well["Well<br/>2,015"]
+    Formation["Formation<br/>137"]
+    Operator["Operator<br/>198"]
+    Survey["Survey<br/>3,179"]
+    DataSource["DataSource<br/>1"]
+
+    Basin -- "CONTAINS (598)" --> LicenceBlock
+    LicenceBlock -- "CONTAINS (2,015)" --> Well
+    Well -- "DRILLED_BY (2,015)" --> Operator
+    Well -- "PENETRATES (25,347)<br/>topDepth_m, baseDepth_m, fluidType" --> Formation
+    Survey -- "COVERS (3,179)" --> Basin
+    Survey -- "ACQUIRED_BY (3,179)" --> Operator
+    Operator -- "OPERATES_IN (176)" --> Basin
+```
+
+`DataSource` has no relationships. Every node instead carries a `sourceId` that names its source
+(`SODIR-FACTPAGES` for the real data), and `data/sodir_manifest.json` records the download URLs,
+retrieval time and checksums.
+
+## Nodes
+
+"Real" means the property is filled from FactPages. "Synthetic only" means only the demo dataset
+(`data/synthetic/`, `cypher/02`) fills it; in the real graph it is null. Every node also has
+`sourceId` and `loadedAt` (the load timestamp).
+
+### Basin
+
+In the real data a Basin is one of the three NCS main areas, not a geological basin.
+
+| Property | Type | Real | Notes |
+|---|---|---|---|
+| `basinId` | string, unique | yes | `NCS-NORTH-SEA`, `NCS-NORWEGIAN-SEA`, `NCS-BARENTS-SEA` |
+| `name`, `country`, `regulatoryBody` | string | yes | |
+| `type`, `maturityStatus`, `primaryPlay` | string | synthetic only | |
+| `areaKm2`, `sedimentThicknessM` | float | synthetic only | |
+
+### LicenceBlock
+
+In the real data this is a production licence.
+
+| Property | Type | Real | Notes |
+|---|---|---|---|
+| `blockId` | string, unique | yes | `PL` + licence name, e.g. `PL064` |
+| `name` | string | yes | e.g. `PL 064` |
+| `jurisdiction` | string | yes | `NCS` |
+| `basinId` | string | yes | Key of the parent Basin |
+| `licenceRef` | string | yes | FactPages licence NPDID |
+| `awardYear` | integer | yes | Year granted |
+| `quadrant`, `block`, `licenceRound` | integer | synthetic only | |
+
+### Well
+
+Exploration wellbores that were drilled, have a total depth, a known licence and at least one formation top.
+
+| Property | Type | Real | Notes |
+|---|---|---|---|
+| `wellId` | string, unique | yes | `WLB-` + wellbore NPDID |
+| `name` | string | yes | Official wellbore name, e.g. `7120/8-1` |
+| `uwi` | string | yes | `NPDID-…`; Norway has no UWI, so the national ID stands in |
+| `wellType` | string | yes | `wildcat` or `appraisal` (real) |
+| `status` | string | yes | e.g. `P&A`, `SUSPENDED`, `JUNKED` |
+| `content` | string | yes | Well result: `OIL`, `GAS`, `OIL/GAS`, `GAS/CONDENSATE`, `DRY`, `SHOWS`… |
+| `spudDate`, `completionDate` | date | yes | |
+| `tdM`, `waterDepthM` | float | yes | Total depth and water depth, metres |
+| `latitude`, `longitude` | float | yes | WGS84 decimal degrees |
+| `basin`, `blockId` | string | yes | Keys copied from the hierarchy, for fast filtering |
+| `confidential` | boolean | yes | True when the release date is after the retrieval date |
+| `hdp` | boolean | yes | Maximum inclination ≥ 60° |
+
+### Formation
+
+Formation-level lithostratigraphic units.
+
+| Property | Type | Real | Notes |
+|---|---|---|---|
+| `formationId` | string, unique | yes | `LSU-` + lithostratigraphy NPDID |
+| `name` | string | yes | Official name, e.g. `STØ FM` |
+| `domainTags` | list of strings | yes | Parent group or subgroup, e.g. `["REALGRUNNEN SUBGP"]`; absent on the 4 formations FactPages gives no parent |
+| `geologicalAge`, `lithology` | string | synthetic only | |
+| `topDepth_m`, `baseDepth_m` | float | synthetic only | Real depths vary by well, so they live on `PENETRATES` |
+| `isReservoir`, `isSource`, `isSeal` | boolean | synthetic only | |
+| `avgPorosityPct`, `avgPermMd` | float | synthetic only | |
+
+### Operator
+
+Companies as FactPages records them (legal entities, so Statoil, Equinor and earlier names are separate nodes).
+
+| Property | Type | Real | Notes |
+|---|---|---|---|
+| `operatorId` | string, unique | yes | `CMP-` + company NPDID |
+| `name` | string | yes | |
+| `country` | string | yes | Nation code, e.g. `NO` |
+| `type`, `ticker`, `hqCity`, `employeeCount` | various | synthetic only | |
+
+### Survey
+
+Completed 2D, 3D and 4D seismic surveys.
+
+| Property | Type | Real | Notes |
+|---|---|---|---|
+| `surveyId` | string, unique | yes | `SEA-` + survey NPDID |
+| `name` | string | yes | |
+| `type` | string | yes | `2D`, `3D`, `4D` |
+| `year` | integer | yes | Start year (planned start if no actual start) |
+| `basin` | string | yes | Key of the covered Basin |
+| `country`, `status` | string | yes | `Norway`, `completed` |
+| `acquisitionMethod` | string | yes | `conventional seismic` or `ocean-bottom seismic` |
+| `areaKm2` | float | partly | 3D area where FactPages reports it |
+| `processingStatus`, `inlineSpacingM`, `crosslineSpacingM`, `confidential` | various | synthetic only | |
+
+### DataSource
+
+| Property | Type | Real | Notes |
+|---|---|---|---|
+| `sourceId` | string, unique | yes | `SODIR-FACTPAGES` |
+| `name`, `url`, `description` | string | yes | Licence: NLOD 2.0 |
+
+## Relationships
+
+| Relationship | Properties | Count (real) | Built from |
+|---|---|---:|---|
+| `(Basin)-[:CONTAINS]->(LicenceBlock)` | — | 598 | `LicenceBlock.basinId` |
+| `(LicenceBlock)-[:CONTAINS]->(Well)` | — | 2,015 | `wells.csv` `block_id` |
+| `(Well)-[:DRILLED_BY]->(Operator)` | `role` (`operator`), `stakePct` (null in real data) | 2,015 | `well_operators.csv` |
+| `(Well)-[:PENETRATES]->(Formation)` | `topDepth_m`, `baseDepth_m`, `fluidType`; `netPayM`, `shows`, `swc` synthetic only | 25,347 | `well_formations.csv` |
+| `(Survey)-[:COVERS]->(Basin)` | — | 3,179 | `surveys.csv` `basin` |
+| `(Survey)-[:ACQUIRED_BY]->(Operator)` | `role` | 3,179 | `survey_operators.csv` |
+| `(Operator)-[:OPERATES_IN]->(Basin)` | — | 176 | Derived: basins where the company drilled a well |
+
+`PENETRATES` depths are copied exactly as FactPages reports them. `fluidType` holds the well result
+on the 1,311 formations FactPages names as hydrocarbon-bearing. Hydrocarbons reported only at group
+level (e.g. `BRENT GP`) are not pushed down to a single formation.
+
+The synthetic demo (`cypher/03`) also creates `NEAR_WELL`, `OVERLIES` and `JV_PARTNER_WITH`. The real
+graph does not store these: distances and stratigraphic order are computed at query time instead
+(queries Q6–Q8 in `cypher/04_analytical_queries.cypher`).
+
+## Constraints and indexes
+
+From `cypher/01_create_constraints.cypher`:
+
+- **7 uniqueness constraints**, one per node key: `basinId`, `blockId`, `wellId`, `formationId`,
+  `operatorId`, `surveyId`, `sourceId`. `MERGE` relies on them to stay idempotent and fast.
+- **17 range indexes** on filter properties, for example `Well.basin`, `Well.status`,
+  `Well.wellType`, `Survey.type` and `Survey.year`.
+- **3 full-text indexes** for fuzzy name search; query them with `db.index.fulltext.queryNodes`.
+
+Known gap: queries look wells up by exact `name` (Q4, Q7), which no range index covers. At 2,015 wells
+this costs nothing measurable; at national scale add `CREATE INDEX FOR (w:Well) ON (w.name)`.
+
+## Design decisions
+
+- **Depths on the relationship, not the formation.** A formation's depth differs in every well, so
+  the real top and base sit on `PENETRATES`.
+- **Hierarchy as edges, keys as properties.** `Basin → LicenceBlock → Well` is modelled as edges for
+  traversal. `Well.basin` and `Well.blockId` are kept as indexed properties for cheap filters.
+- **Derived edges only where they are cheap and exact.** `OPERATES_IN` and `Basin-CONTAINS` are
+  derived on load. Distances and stratigraphic order are computed in queries, so they can never go
+  stale.
+- **Source IDs kept.** Every ID embeds the FactPages NPDID, so any node can be traced back to its
+  FactPages record.

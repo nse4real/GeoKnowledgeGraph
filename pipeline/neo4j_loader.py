@@ -627,7 +627,8 @@ class Neo4jLoader:
             for line_num, raw_row in enumerate(reader, start=2):  # 1-indexed; row 1 = header
                 try:
                     mapped = {
-                        cypher_key: raw_row[csv_key]
+                        # Empty CSV cells become null, so Neo4j stores no property.
+                        cypher_key: raw_row[csv_key] or None
                         for csv_key, cypher_key in column_map.items()
                     }
                 except KeyError as exc:
