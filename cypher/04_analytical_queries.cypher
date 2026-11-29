@@ -67,8 +67,10 @@ ORDER BY area, decade;
 // ---------------------------------------------------------------------------
 MATCH (b:Basin)-[:CONTAINS]->(:LicenceBlock)-[:CONTAINS]->(w:Well)-[p:PENETRATES]->(f:Formation)
 WHERE p.fluidType IS NOT NULL
-WITH b.name AS area, f, count(DISTINCT w) AS hcWells, collect(DISTINCT p.fluidType) AS fluids
-ORDER BY area, hcWells DESC
+WITH b.name AS area, f, w, p.fluidType AS fluid
+ORDER BY area, f.name, f.formationId, fluid, w.wellId
+WITH area, f, count(DISTINCT w) AS hcWells, collect(DISTINCT fluid) AS fluids
+ORDER BY area, hcWells DESC, f.name, f.formationId
 WITH area, collect({formation: f.name, group: f.domainTags[0], wells: hcWells, fluids: fluids})[0..5] AS top5
 RETURN area, top5
 ORDER BY area;
@@ -92,7 +94,7 @@ WITH o,
 WHERE wells >= 25
 RETURN o.name AS company, wells, discoveries,
        round(100.0 * discoveries / wells, 1) AS successPct, firstYear, lastYear
-ORDER BY wells DESC
+ORDER BY wells DESC, company, o.operatorId
 LIMIT 15;
 
 
@@ -113,7 +115,7 @@ RETURN f.name AS formation, f.domainTags[0] AS groupName,
        p.topDepth_m AS top_m, p.baseDepth_m AS base_m,
        p.baseDepth_m - p.topDepth_m AS thickness_m,
        p.fluidType AS hydrocarbons
-ORDER BY top_m;
+ORDER BY top_m, formation, f.formationId;
 
 
 // ---------------------------------------------------------------------------
@@ -133,7 +135,7 @@ WITH w.basin AS area, f.name AS formation,
 WHERE wells >= 20
 RETURN area, formation, wells, shallowest, round(medianTop) AS medianTop_m, deepest,
        round(avgThickness) AS avgThickness_m
-ORDER BY area, medianTop_m;
+ORDER BY area, medianTop_m, formation;
 
 
 // ---------------------------------------------------------------------------
@@ -145,11 +147,11 @@ ORDER BY area, medianTop_m;
 // Cypher features : ordered collect per well, UNWIND over index pairs.
 // ---------------------------------------------------------------------------
 MATCH (w:Well)-[p:PENETRATES]->(f:Formation)
-WITH w, f ORDER BY p.topDepth_m, f.name
+WITH w, f ORDER BY w.wellId, p.topDepth_m, f.name, f.formationId
 WITH w, collect(f.name) AS column
 UNWIND range(0, size(column) - 2) AS i
 RETURN column[i] AS upper, column[i + 1] AS lower, count(*) AS wells
-ORDER BY wells DESC
+ORDER BY wells DESC, upper, lower
 LIMIT 20;
 
 
@@ -174,7 +176,7 @@ WITH o, radiusKm,
 WHERE km <= radiusKm
 RETURN o.name AS offsetWell, o.content AS result, o.spudDate.year AS spudYear,
        round(km, 1) AS distanceKm
-ORDER BY distanceKm;
+ORDER BY distanceKm, offsetWell, o.wellId;
 
 
 // ---------------------------------------------------------------------------
@@ -194,11 +196,11 @@ WHERE h.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSA
 WITH d, h,
      point.distance(point({latitude: d.latitude, longitude: d.longitude}),
                     point({latitude: h.latitude, longitude: h.longitude})) / 1000.0 AS km
-ORDER BY km
+ORDER BY d.wellId, km, h.name, h.wellId
 WITH d, collect({well: h.name, result: h.content, km: round(km, 1)})[0] AS nearest
 RETURN d.name AS dryWell, d.spudDate.year AS spudYear,
        nearest.well AS nearestDiscovery, nearest.result AS result, nearest.km AS distanceKm
-ORDER BY distanceKm
+ORDER BY distanceKm, dryWell, d.wellId
 LIMIT 15;
 
 
@@ -219,7 +221,7 @@ WITH b, lb,
      sum(CASE WHEN w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE']
               THEN 1 ELSE 0 END) AS discoveries
 RETURN lb.name AS licence, b.name AS area, lb.awardYear AS awarded, wells, discoveries
-ORDER BY discoveries DESC, wells DESC
+ORDER BY discoveries DESC, wells DESC, licence, area, lb.blockId
 LIMIT 15;
 
 
@@ -234,9 +236,11 @@ LIMIT 15;
 MATCH (a:Operator)<-[:DRILLED_BY]-(:Well)<-[:CONTAINS]-(lb:LicenceBlock)
       -[:CONTAINS]->(:Well)-[:DRILLED_BY]->(b:Operator)
 WHERE a.name < b.name
+WITH a, b, lb
+ORDER BY a.name, b.name, lb.name, lb.blockId, a.operatorId, b.operatorId
 RETURN a.name AS companyA, b.name AS companyB, count(DISTINCT lb) AS sharedLicences,
        collect(DISTINCT lb.name)[0..5] AS exampleLicences
-ORDER BY sharedLicences DESC
+ORDER BY sharedLicences DESC, companyA, companyB
 LIMIT 15;
 
 
@@ -285,10 +289,11 @@ ORDER BY area, decade, surveyType;
 // ---------------------------------------------------------------------------
 MATCH (s:Survey {type: '4D'})-[:ACQUIRED_BY]->(o:Operator)
 WITH o, count(s) AS surveys4d
-ORDER BY surveys4d DESC
+ORDER BY surveys4d DESC, o.name, o.operatorId
 LIMIT 10
 RETURN o.name AS company, surveys4d,
-       COUNT { (o)<-[:DRILLED_BY]-(:Well) } AS explorationWells;
+       COUNT { (o)<-[:DRILLED_BY]-(:Well) } AS explorationWells
+ORDER BY surveys4d DESC, company, o.operatorId;
 
 
 // =============================================================================
@@ -310,7 +315,7 @@ CALL () {
   WHERE wells > 1
   RETURN count(*) AS duplicateNames
 }
-UNWIND [
+WITH [
   {check: 'formation base below well TD',
    rows: COUNT { MATCH (w:Well)-[p:PENETRATES]->() WHERE p.baseDepth_m > w.tdM }},
   {check: 'formation top not above base',
@@ -327,5 +332,8 @@ UNWIND [
    rows: COUNT { MATCH (w:Well) WHERE w.spudDate > w.completionDate }},
   {check: 'duplicate wellbore names',
    rows: duplicateNames}
-] AS c
-RETURN c.check AS check, c.rows AS rows;
+] AS checks
+UNWIND range(0, size(checks) - 1) AS i
+WITH i, checks[i] AS c
+RETURN c.check AS check, c.rows AS rows
+ORDER BY i;

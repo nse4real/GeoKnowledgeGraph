@@ -1,8 +1,37 @@
 # GeoKnowledgeGraph
 
+[![CI](https://github.com/nse4real/GeoKnowledgeGraph/actions/workflows/ci.yml/badge.svg)](https://github.com/nse4real/GeoKnowledgeGraph/actions/workflows/ci.yml)
+
 A knowledge graph of real open geoscience data for one jurisdiction, the Norwegian Continental Shelf (NCS), published by the Norwegian Offshore Directorate. It models the three NCS main areas as `:Basin` nodes and production licences as `:LicenceBlock` nodes, alongside exploration wellbores, formation tops, drilling operators and seismic surveys.
 
 Built to demonstrate graph data modelling, metadata-driven ETL pipeline design, and domain knowledge in oil &amp; gas and frontier exploration data workflows.
+
+## Quickstart
+
+From a checkout, with Docker running, Docker Compose and Python 3.12 on PATH:
+
+```powershell
+# Windows PowerShell 5.1 (run in your current shell)
+.\quickstart.ps1
+```
+
+```bash
+# Linux/macOS with PowerShell 7 installed
+pwsh ./quickstart.ps1
+```
+
+The script **resets the `geokg-quickstart` project's containers and data volume on every run**, starts Neo4j 5.26 with APOC, creates `.venv` if needed, installs `pipeline/requirements.txt`, runs unit tests, loads the committed NCS data, and compares all 14 queries with `cypher/expected_results.json`. Ports 7474 and 7687 must be free; stop any other Neo4j using them first. Airflow is optional and its parse test skips locally when it is not installed; CI runs it separately with Airflow 2.10.5.
+
+Open [Neo4j Browser](http://localhost:7474) and sign in as `neo4j`. The script generates a password only when `NEO4J_PASSWORD` is unset. It keeps the password in `$env:NEO4J_PASSWORD` in the running shell, without printing it or writing a password file. You can set that environment variable beforehand to choose your own. On Linux/macOS, `pwsh ./quickstart.ps1` exits its child shell at completion; preset `NEO4J_PASSWORD` in the parent shell if you need to sign in afterwards.
+
+To stop Neo4j and remove the Quickstart data volume:
+
+```powershell
+.\quickstart.ps1 -Down          # Windows
+pwsh ./quickstart.ps1 -Down     # Linux/macOS
+```
+
+To deliberately refresh the query snapshot after loading the real data, run `.venv/Scripts/python pipeline/verify_queries.py --write` in the same Windows shell (use `.venv/bin/python` on Linux/macOS). Review the resulting JSON diff, then rerun Quickstart to verify it. Q11 compares route length, endpoints, and hop count because several shortest paths can exist.
 
 ---
 
@@ -20,8 +49,8 @@ This project demonstrates that capability applied to real open NCS data.
 |---|---|
 | Graph database | Neo4j 5.x |
 | Query language | Cypher |
-| Ingestion | Python 3.11, `neo4j` driver |
-| Orchestration | Apache Airflow 2.x |
+| Ingestion | Python 3.12, `neo4j` driver |
+| Orchestration | Apache Airflow 2.10.5 (optional) |
 | Environment | Docker Compose |
 | Version control | Git |
 | Domain | Oil &amp; gas, geoscience, deepwater exploration |
@@ -120,7 +149,7 @@ GeoKnowledgeGraph/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/GeoKnowledgeGraph.git
+git clone https://github.com/nse4real/GeoKnowledgeGraph.git
 cd GeoKnowledgeGraph
 ```
 
@@ -131,7 +160,7 @@ $env:NEO4J_PASSWORD = "<choose a password>"
 docker compose up -d --wait
 ```
 
-This starts **Neo4j 5** on `http://localhost:7474` (browser) and `bolt://localhost:7687` (user `neo4j`). Airflow is not in the Compose file; run the DAG on your own Airflow 2.7+ install.
+This starts **Neo4j 5** on `http://localhost:7474` (browser) and `bolt://localhost:7687` (user `neo4j`). Airflow is not in the Compose file; the optional DAG is tested with Airflow 2.10.5.
 
 ### 3. Get the data
 
@@ -208,10 +237,10 @@ The modular schema makes extensions straightforward:
 ## Requirements
 
 ```
-neo4j>=5.14.0
-apache-airflow>=2.8.0
-apache-airflow-providers-neo4j>=3.3.0
+neo4j>=5.20,<6
 ```
+
+Install these from `pipeline/requirements.txt`. The optional DAG uses the Neo4j driver directly and needs Airflow separately on Linux/macOS; CI installs `apache-airflow==2.10.5` with its [Python 3.12 constraints](https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt). Configure `GEO_KG_PROJECT_ROOT` and `NEO4J_*` as Airflow Variables (or `AIRFLOW_VAR_*` environment variables). `NEO4J_PASSWORD` is required at task runtime; parsing the DAG needs no secrets or metadata database.
 
 ---
 

@@ -1,0 +1,2675 @@
+{
+  "Q1": {
+    "row_count": 17,
+    "columns": [
+      "area",
+      "decade",
+      "wildcats",
+      "discoveries",
+      "successPct"
+    ],
+    "rows": [
+      {
+        "area": "Barents Sea",
+        "decade": 1980,
+        "discoveries": 16,
+        "successPct": 39.0,
+        "wildcats": 41
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 1990,
+        "discoveries": 2,
+        "successPct": 22.2,
+        "wildcats": 9
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 2000,
+        "discoveries": 11,
+        "successPct": 55.0,
+        "wildcats": 20
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 2010,
+        "discoveries": 31,
+        "successPct": 51.7,
+        "wildcats": 60
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 2020,
+        "discoveries": 9,
+        "successPct": 52.9,
+        "wildcats": 17
+      },
+      {
+        "area": "North Sea",
+        "decade": 1960,
+        "discoveries": 5,
+        "successPct": 19.2,
+        "wildcats": 26
+      },
+      {
+        "area": "North Sea",
+        "decade": 1970,
+        "discoveries": 50,
+        "successPct": 40.0,
+        "wildcats": 125
+      },
+      {
+        "area": "North Sea",
+        "decade": 1980,
+        "discoveries": 70,
+        "successPct": 50.0,
+        "wildcats": 140
+      },
+      {
+        "area": "North Sea",
+        "decade": 1990,
+        "discoveries": 86,
+        "successPct": 49.4,
+        "wildcats": 174
+      },
+      {
+        "area": "North Sea",
+        "decade": 2000,
+        "discoveries": 69,
+        "successPct": 55.6,
+        "wildcats": 124
+      },
+      {
+        "area": "North Sea",
+        "decade": 2010,
+        "discoveries": 82,
+        "successPct": 43.4,
+        "wildcats": 189
+      },
+      {
+        "area": "North Sea",
+        "decade": 2020,
+        "discoveries": 44,
+        "successPct": 53.7,
+        "wildcats": 82
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 1980,
+        "discoveries": 12,
+        "successPct": 24.0,
+        "wildcats": 50
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 1990,
+        "discoveries": 20,
+        "successPct": 32.8,
+        "wildcats": 61
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 2000,
+        "discoveries": 45,
+        "successPct": 60.8,
+        "wildcats": 74
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 2010,
+        "discoveries": 47,
+        "successPct": 55.3,
+        "wildcats": 85
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 2020,
+        "discoveries": 17,
+        "successPct": 51.5,
+        "wildcats": 33
+      }
+    ]
+  },
+  "Q2": {
+    "row_count": 3,
+    "columns": [
+      "area",
+      "top5"
+    ],
+    "rows": [
+      {
+        "area": "Barents Sea",
+        "top5": [
+          {
+            "fluids": [
+              "GAS",
+              "GAS/CONDENSATE",
+              "OIL",
+              "OIL/GAS"
+            ],
+            "formation": "STØ FM",
+            "group": "REALGRUNNEN SUBGP",
+            "wells": 43
+          },
+          {
+            "fluids": [
+              "GAS",
+              "OIL",
+              "OIL/GAS"
+            ],
+            "formation": "KOBBE FM",
+            "group": "SASSENDALEN GP",
+            "wells": 16
+          },
+          {
+            "fluids": [
+              "GAS",
+              "GAS/CONDENSATE",
+              "OIL",
+              "OIL/GAS"
+            ],
+            "formation": "SNADD FM",
+            "group": "STORFJORDEN SUBGP",
+            "wells": 16
+          },
+          {
+            "fluids": [
+              "GAS",
+              "OIL",
+              "OIL/GAS"
+            ],
+            "formation": "NORDMELA FM",
+            "group": "REALGRUNNEN SUBGP",
+            "wells": 12
+          },
+          {
+            "fluids": [
+              "GAS",
+              "OIL",
+              "OIL/GAS"
+            ],
+            "formation": "FRUHOLMEN FM",
+            "group": "REALGRUNNEN SUBGP",
+            "wells": 11
+          }
+        ]
+      },
+      {
+        "area": "North Sea",
+        "top5": [
+          {
+            "fluids": [
+              "GAS",
+              "GAS/CONDENSATE",
+              "OIL",
+              "OIL/GAS",
+              "OIL/GAS/CONDENSATE"
+            ],
+            "formation": "TARBERT FM",
+            "group": "BRENT GP",
+            "wells": 76
+          },
+          {
+            "fluids": [
+              "GAS",
+              "GAS/CONDENSATE",
+              "OIL",
+              "OIL/GAS"
+            ],
+            "formation": "HEIMDAL FM",
+            "group": "ROGALAND GP",
+            "wells": 67
+          },
+          {
+            "fluids": [
+              "GAS",
+              "OIL",
+              "OIL/GAS"
+            ],
+            "formation": "SOGNEFJORD FM",
+            "group": "VIKING GP",
+            "wells": 63
+          },
+          {
+            "fluids": [
+              "DRY",
+              "GAS",
+              "GAS/CONDENSATE",
+              "OIL",
+              "OIL/GAS"
+            ],
+            "formation": "HUGIN FM",
+            "group": "VESTLAND GP",
+            "wells": 62
+          },
+          {
+            "fluids": [
+              "GAS",
+              "GAS/CONDENSATE",
+              "OIL",
+              "OIL SHOWS",
+              "OIL/GAS",
+              "SHOWS"
+            ],
+            "formation": "INTRA DRAUPNE FM SS",
+            "group": "VIKING GP",
+            "wells": 53
+          }
+        ]
+      },
+      {
+        "area": "Norwegian Sea",
+        "top5": [
+          {
+            "fluids": [
+              "GAS",
+              "GAS SHOWS",
+              "GAS/CONDENSATE",
+              "OIL",
+              "OIL/GAS",
+              "OIL/GAS/CONDENSATE"
+            ],
+            "formation": "GARN FM",
+            "group": "FANGST GP",
+            "wells": 54
+          },
+          {
+            "fluids": [
+              "GAS",
+              "GAS/CONDENSATE",
+              "OIL",
+              "OIL SHOWS",
+              "OIL/GAS",
+              "OIL/GAS/CONDENSATE"
+            ],
+            "formation": "ILE FM",
+            "group": "FANGST GP",
+            "wells": 47
+          },
+          {
+            "fluids": [
+              "GAS",
+              "GAS/CONDENSATE",
+              "OIL",
+              "OIL/GAS",
+              "OIL/GAS/CONDENSATE"
+            ],
+            "formation": "TILJE FM",
+            "group": "BÅT GP",
+            "wells": 35
+          },
+          {
+            "fluids": [
+              "DRY",
+              "GAS",
+              "GAS/CONDENSATE",
+              "OIL",
+              "OIL/GAS",
+              "OIL/GAS/CONDENSATE",
+              "SHOWS"
+            ],
+            "formation": "LANGE FM",
+            "group": "CROMER KNOLL GP",
+            "wells": 28
+          },
+          {
+            "fluids": [
+              "DRY",
+              "GAS",
+              "OIL",
+              "OIL/GAS"
+            ],
+            "formation": "ÅRE FM",
+            "group": "BÅT GP",
+            "wells": 23
+          }
+        ]
+      }
+    ]
+  },
+  "Q3": {
+    "row_count": 15,
+    "columns": [
+      "company",
+      "wells",
+      "discoveries",
+      "successPct",
+      "firstYear",
+      "lastYear"
+    ],
+    "rows": [
+      {
+        "company": "Den norske stats oljeselskap a.s",
+        "discoveries": 168,
+        "firstYear": 1975,
+        "lastYear": 2001,
+        "successPct": 62.7,
+        "wells": 268
+      },
+      {
+        "company": "Norsk Hydro Produksjon AS",
+        "discoveries": 141,
+        "firstYear": 1975,
+        "lastYear": 2007,
+        "successPct": 62.4,
+        "wells": 226
+      },
+      {
+        "company": "Statoil Petroleum AS",
+        "discoveries": 89,
+        "firstYear": 2009,
+        "lastYear": 2018,
+        "successPct": 74.8,
+        "wells": 119
+      },
+      {
+        "company": "Saga Petroleum ASA",
+        "discoveries": 65,
+        "firstYear": 1975,
+        "lastYear": 2000,
+        "successPct": 58.6,
+        "wells": 111
+      },
+      {
+        "company": "Equinor Energy AS",
+        "discoveries": 48,
+        "firstYear": 2018,
+        "lastYear": 2024,
+        "successPct": 51.1,
+        "wells": 94
+      },
+      {
+        "company": "Lundin Norway AS",
+        "discoveries": 59,
+        "firstYear": 2007,
+        "lastYear": 2021,
+        "successPct": 62.8,
+        "wells": 94
+      },
+      {
+        "company": "Esso Exploration and Production Norway A/S",
+        "discoveries": 45,
+        "firstYear": 1966,
+        "lastYear": 2004,
+        "successPct": 52.9,
+        "wells": 85
+      },
+      {
+        "company": "A/S Norske Shell",
+        "discoveries": 43,
+        "firstYear": 1968,
+        "lastYear": 2022,
+        "successPct": 51.8,
+        "wells": 83
+      },
+      {
+        "company": "Elf Petroleum Norge AS",
+        "discoveries": 49,
+        "firstYear": 1967,
+        "lastYear": 1995,
+        "successPct": 65.3,
+        "wells": 75
+      },
+      {
+        "company": "Phillips Petroleum Company Norway",
+        "discoveries": 41,
+        "firstYear": 1967,
+        "lastYear": 2003,
+        "successPct": 63.1,
+        "wells": 65
+      },
+      {
+        "company": "Aker BP ASA",
+        "discoveries": 39,
+        "firstYear": 2016,
+        "lastYear": 2025,
+        "successPct": 60.9,
+        "wells": 64
+      },
+      {
+        "company": "Statoil ASA (old)",
+        "discoveries": 40,
+        "firstYear": 2001,
+        "lastYear": 2007,
+        "successPct": 71.4,
+        "wells": 56
+      },
+      {
+        "company": "StatoilHydro Petroleum AS",
+        "discoveries": 36,
+        "firstYear": 2008,
+        "lastYear": 2009,
+        "successPct": 75.0,
+        "wells": 48
+      },
+      {
+        "company": "Amoco Norway Oil Company",
+        "discoveries": 18,
+        "firstYear": 1969,
+        "lastYear": 1999,
+        "successPct": 39.1,
+        "wells": 46
+      },
+      {
+        "company": "BP Norway Limited U.A.",
+        "discoveries": 20,
+        "firstYear": 1976,
+        "lastYear": 1999,
+        "successPct": 54.1,
+        "wells": 37
+      }
+    ]
+  },
+  "Q4": {
+    "row_count": 11,
+    "columns": [
+      "formation",
+      "groupName",
+      "top_m",
+      "base_m",
+      "thickness_m",
+      "hydrocarbons"
+    ],
+    "rows": [
+      {
+        "base_m": 1056.0,
+        "formation": "TORSK FM",
+        "groupName": "SOTBAKKEN GP",
+        "hydrocarbons": null,
+        "thickness_m": 453.0,
+        "top_m": 603.0
+      },
+      {
+        "base_m": 1150.0,
+        "formation": "KVEITE FM",
+        "groupName": "NYGRUNNEN GP",
+        "hydrocarbons": null,
+        "thickness_m": 94.0,
+        "top_m": 1056.0
+      },
+      {
+        "base_m": 1650.0,
+        "formation": "KOLMULE FM",
+        "groupName": "ADVENTDALEN GP",
+        "hydrocarbons": null,
+        "thickness_m": 500.0,
+        "top_m": 1150.0
+      },
+      {
+        "base_m": 1942.0,
+        "formation": "KOLJE FM",
+        "groupName": "ADVENTDALEN GP",
+        "hydrocarbons": null,
+        "thickness_m": 292.0,
+        "top_m": 1650.0
+      },
+      {
+        "base_m": 1990.0,
+        "formation": "KNURR FM",
+        "groupName": "ADVENTDALEN GP",
+        "hydrocarbons": null,
+        "thickness_m": 48.0,
+        "top_m": 1942.0
+      },
+      {
+        "base_m": 2086.0,
+        "formation": "HEKKINGEN FM",
+        "groupName": "ADVENTDALEN GP",
+        "hydrocarbons": null,
+        "thickness_m": 96.0,
+        "top_m": 1990.0
+      },
+      {
+        "base_m": 2092.0,
+        "formation": "FUGLEN FM",
+        "groupName": "ADVENTDALEN GP",
+        "hydrocarbons": null,
+        "thickness_m": 6.0,
+        "top_m": 2086.0
+      },
+      {
+        "base_m": 2190.0,
+        "formation": "STØ FM",
+        "groupName": "REALGRUNNEN SUBGP",
+        "hydrocarbons": "GAS/CONDENSATE",
+        "thickness_m": 98.0,
+        "top_m": 2092.0
+      },
+      {
+        "base_m": 2330.0,
+        "formation": "NORDMELA FM",
+        "groupName": "REALGRUNNEN SUBGP",
+        "hydrocarbons": null,
+        "thickness_m": 140.0,
+        "top_m": 2190.0
+      },
+      {
+        "base_m": 2462.0,
+        "formation": "TUBÅEN FM",
+        "groupName": "REALGRUNNEN SUBGP",
+        "hydrocarbons": null,
+        "thickness_m": 132.0,
+        "top_m": 2330.0
+      },
+      {
+        "base_m": 2610.0,
+        "formation": "FRUHOLMEN FM",
+        "groupName": "REALGRUNNEN SUBGP",
+        "hydrocarbons": null,
+        "thickness_m": 148.0,
+        "top_m": 2462.0
+      }
+    ]
+  },
+  "Q5": {
+    "row_count": 116,
+    "columns": [
+      "area",
+      "formation",
+      "wells",
+      "shallowest",
+      "medianTop_m",
+      "deepest",
+      "avgThickness_m"
+    ],
+    "rows": [
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 123.0,
+        "deepest": 1400.0,
+        "formation": "NAUST FM",
+        "medianTop_m": 417.0,
+        "shallowest": 285.0,
+        "wells": 32
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 113.0,
+        "deepest": 3362.0,
+        "formation": "UNDIFFERENTIATED",
+        "medianTop_m": 461.0,
+        "shallowest": 272.0,
+        "wells": 37
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 520.0,
+        "deepest": 3091.0,
+        "formation": "TORSK FM",
+        "medianTop_m": 472.0,
+        "shallowest": 359.0,
+        "wells": 106
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 481.0,
+        "deepest": 2815.0,
+        "formation": "KOLMULE FM",
+        "medianTop_m": 676.0,
+        "shallowest": 262.0,
+        "wells": 141
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 41.0,
+        "deepest": 1443.0,
+        "formation": "KVITING FM",
+        "medianTop_m": 683.0,
+        "shallowest": 499.0,
+        "wells": 32
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 182.0,
+        "deepest": 3752.0,
+        "formation": "KVEITE FM",
+        "medianTop_m": 1004.0,
+        "shallowest": 568.0,
+        "wells": 34
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 630.0,
+        "deepest": 3145.0,
+        "formation": "SNADD FM",
+        "medianTop_m": 1027.0,
+        "shallowest": 435.0,
+        "wells": 112
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 137.0,
+        "deepest": 3283.0,
+        "formation": "FRUHOLMEN FM",
+        "medianTop_m": 1309.0,
+        "shallowest": 525.0,
+        "wells": 118
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 79.0,
+        "deepest": 3472.0,
+        "formation": "HEKKINGEN FM",
+        "medianTop_m": 1331.0,
+        "shallowest": 496.0,
+        "wells": 118
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 33.0,
+        "deepest": 4328.0,
+        "formation": "FUGLEN FM",
+        "medianTop_m": 1358.0,
+        "shallowest": 539.0,
+        "wells": 108
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 84.0,
+        "deepest": 2953.0,
+        "formation": "KNURR FM",
+        "medianTop_m": 1375.0,
+        "shallowest": 475.0,
+        "wells": 109
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 172.0,
+        "deepest": 2715.0,
+        "formation": "KOLJE FM",
+        "medianTop_m": 1545.0,
+        "shallowest": 335.0,
+        "wells": 93
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 71.0,
+        "deepest": 4521.0,
+        "formation": "STØ FM",
+        "medianTop_m": 1554.0,
+        "shallowest": 501.0,
+        "wells": 108
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 298.0,
+        "deepest": 3962.0,
+        "formation": "KOBBE FM",
+        "medianTop_m": 1868.0,
+        "shallowest": 485.0,
+        "wells": 65
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 88.0,
+        "deepest": 3448.0,
+        "formation": "NORDMELA FM",
+        "medianTop_m": 1874.0,
+        "shallowest": 508.0,
+        "wells": 86
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 81.0,
+        "deepest": 3143.0,
+        "formation": "TUBÅEN FM",
+        "medianTop_m": 1876.0,
+        "shallowest": 524.0,
+        "wells": 78
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 416.0,
+        "deepest": 4361.0,
+        "formation": "ØRN FM",
+        "medianTop_m": 2129.0,
+        "shallowest": 795.0,
+        "wells": 23
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 239.0,
+        "deepest": 4245.0,
+        "formation": "KLAPPMYSS FM",
+        "medianTop_m": 2213.0,
+        "shallowest": 685.0,
+        "wells": 46
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 138.0,
+        "deepest": 4956.0,
+        "formation": "RØYE FM",
+        "medianTop_m": 2430.0,
+        "shallowest": 1469.0,
+        "wells": 23
+      },
+      {
+        "area": "NCS-BARENTS-SEA",
+        "avgThickness_m": 473.0,
+        "deepest": 4806.0,
+        "formation": "HAVERT FM",
+        "medianTop_m": 2480.0,
+        "shallowest": 992.0,
+        "wells": 34
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 436.0,
+        "deepest": 613.0,
+        "formation": "NAUST FM",
+        "medianTop_m": 169.0,
+        "shallowest": 122.0,
+        "wells": 39
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 172.0,
+        "deepest": 1470.0,
+        "formation": "UTSIRA FM",
+        "medianTop_m": 756.0,
+        "shallowest": 225.0,
+        "wells": 919
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 188.0,
+        "deepest": 2225.0,
+        "formation": "SKADE FM",
+        "medianTop_m": 980.0,
+        "shallowest": 489.0,
+        "wells": 399
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 334.0,
+        "deepest": 4486.0,
+        "formation": "UNDIFFERENTIATED",
+        "medianTop_m": 1055.0,
+        "shallowest": 105.0,
+        "wells": 352
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 286.0,
+        "deepest": 7256.0,
+        "formation": "NO FORMAL NAME",
+        "medianTop_m": 1189.0,
+        "shallowest": 111.0,
+        "wells": 627
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 167.0,
+        "deepest": 3011.0,
+        "formation": "GRID FM",
+        "medianTop_m": 1463.0,
+        "shallowest": 670.0,
+        "wells": 330
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 137.0,
+        "deepest": 4131.0,
+        "formation": "SOGNEFJORD FM",
+        "medianTop_m": 1775.0,
+        "shallowest": 902.0,
+        "wells": 102
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 70.0,
+        "deepest": 3376.0,
+        "formation": "KROSSFJORD FM",
+        "medianTop_m": 1922.0,
+        "shallowest": 1115.0,
+        "wells": 50
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 269.0,
+        "deepest": 2373.0,
+        "formation": "FRIGG FM",
+        "medianTop_m": 1949.0,
+        "shallowest": 895.0,
+        "wells": 103
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 50.0,
+        "deepest": 4253.0,
+        "formation": "BALDER FM",
+        "medianTop_m": 1963.0,
+        "shallowest": 270.0,
+        "wells": 1348
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 213.0,
+        "deepest": 3340.0,
+        "formation": "JORSALFARE FM",
+        "medianTop_m": 2033.0,
+        "shallowest": 839.0,
+        "wells": 361
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 107.0,
+        "deepest": 4568.0,
+        "formation": "LISTA FM",
+        "medianTop_m": 2076.0,
+        "shallowest": 290.0,
+        "wells": 1302
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 50.0,
+        "deepest": 4392.0,
+        "formation": "SELE FM",
+        "medianTop_m": 2083.0,
+        "shallowest": 468.0,
+        "wells": 1152
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 123.0,
+        "deepest": 5209.0,
+        "formation": "FENSFJORD FM",
+        "medianTop_m": 2088.0,
+        "shallowest": 947.0,
+        "wells": 95
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 74.0,
+        "deepest": 4762.0,
+        "formation": "FLEKKEFJORD FM",
+        "medianTop_m": 2103.0,
+        "shallowest": 1275.0,
+        "wells": 51
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 30.0,
+        "deepest": 2583.0,
+        "formation": "INTRA BALDER FM SS",
+        "medianTop_m": 2109.0,
+        "shallowest": 1664.0,
+        "wells": 52
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 231.0,
+        "deepest": 4995.0,
+        "formation": "SAUDA FM",
+        "medianTop_m": 2123.0,
+        "shallowest": 1086.0,
+        "wells": 49
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 76.0,
+        "deepest": 2925.0,
+        "formation": "HERMOD FM",
+        "medianTop_m": 2207.0,
+        "shallowest": 1725.0,
+        "wells": 118
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 159.0,
+        "deepest": 3771.0,
+        "formation": "HEIMDAL FM",
+        "medianTop_m": 2215.0,
+        "shallowest": 1128.0,
+        "wells": 253
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 35.0,
+        "deepest": 4916.0,
+        "formation": "VÅLE FM",
+        "medianTop_m": 2276.0,
+        "shallowest": 327.0,
+        "wells": 788
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 565.0,
+        "deepest": 7126.0,
+        "formation": "KYRRE FM",
+        "medianTop_m": 2300.0,
+        "shallowest": 588.0,
+        "wells": 407
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 58.0,
+        "deepest": 5689.0,
+        "formation": "TAU FM",
+        "medianTop_m": 2351.0,
+        "shallowest": 1107.0,
+        "wells": 47
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 66.0,
+        "deepest": 5769.0,
+        "formation": "EGERSUND FM",
+        "medianTop_m": 2397.0,
+        "shallowest": 1141.0,
+        "wells": 42
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 153.0,
+        "deepest": 3160.0,
+        "formation": "HARDRÅDE FM",
+        "medianTop_m": 2430.0,
+        "shallowest": 542.0,
+        "wells": 124
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 42.0,
+        "deepest": 4704.0,
+        "formation": "INTRA DRAUPNE FM SS",
+        "medianTop_m": 2521.0,
+        "shallowest": 1516.0,
+        "wells": 92
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 75.0,
+        "deepest": 3352.0,
+        "formation": "TY FM",
+        "medianTop_m": 2525.0,
+        "shallowest": 1628.0,
+        "wells": 144
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 73.0,
+        "deepest": 5823.0,
+        "formation": "SANDNES FM",
+        "medianTop_m": 2629.0,
+        "shallowest": 1276.0,
+        "wells": 57
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 78.0,
+        "deepest": 4895.0,
+        "formation": "JOHANSEN FM",
+        "medianTop_m": 2650.0,
+        "shallowest": 1746.0,
+        "wells": 40
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 57.0,
+        "deepest": 4955.0,
+        "formation": "EKOFISK FM",
+        "medianTop_m": 2677.0,
+        "shallowest": 335.0,
+        "wells": 533
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 192.0,
+        "deepest": 5180.0,
+        "formation": "TOR FM",
+        "medianTop_m": 2706.0,
+        "shallowest": 428.0,
+        "wells": 523
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 44.0,
+        "deepest": 3449.0,
+        "formation": "MAUREEN FM",
+        "medianTop_m": 2831.0,
+        "shallowest": 619.0,
+        "wells": 55
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 192.0,
+        "deepest": 5598.0,
+        "formation": "HOD FM",
+        "medianTop_m": 2840.0,
+        "shallowest": 535.0,
+        "wells": 446
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 11.0,
+        "deepest": 6525.0,
+        "formation": "MIME FM",
+        "medianTop_m": 2851.0,
+        "shallowest": 1533.0,
+        "wells": 117
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 150.0,
+        "deepest": 3805.0,
+        "formation": "AGAT FM",
+        "medianTop_m": 2876.0,
+        "shallowest": 1218.0,
+        "wells": 22
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 9.0,
+        "deepest": 5820.0,
+        "formation": "BROOM FM",
+        "medianTop_m": 2893.0,
+        "shallowest": 1905.0,
+        "wells": 42
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 104.0,
+        "deepest": 6414.0,
+        "formation": "ÅSGARD FM",
+        "medianTop_m": 2917.0,
+        "shallowest": 717.0,
+        "wells": 528
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 156.0,
+        "deepest": 5818.0,
+        "formation": "SKAGERRAK FM",
+        "medianTop_m": 2919.0,
+        "shallowest": 145.0,
+        "wells": 220
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 67.0,
+        "deepest": 7486.0,
+        "formation": "DRAUPNE FM",
+        "medianTop_m": 2920.0,
+        "shallowest": 823.0,
+        "wells": 576
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 42.0,
+        "deepest": 6260.0,
+        "formation": "SOLA FM",
+        "medianTop_m": 2927.0,
+        "shallowest": 420.0,
+        "wells": 400
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 55.0,
+        "deepest": 6208.0,
+        "formation": "RØDBY FM",
+        "medianTop_m": 2978.0,
+        "shallowest": 852.0,
+        "wells": 593
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 81.0,
+        "deepest": 3516.0,
+        "formation": "FORTIES FM",
+        "medianTop_m": 3025.0,
+        "shallowest": 2536.0,
+        "wells": 34
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 68.0,
+        "deepest": 6626.0,
+        "formation": "INTRA HEATHER FM SS",
+        "medianTop_m": 3038.0,
+        "shallowest": 1463.0,
+        "wells": 74
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 51.0,
+        "deepest": 4691.0,
+        "formation": "NANSEN FM",
+        "medianTop_m": 3045.0,
+        "shallowest": 1890.0,
+        "wells": 56
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 93.0,
+        "deepest": 7496.0,
+        "formation": "HEATHER FM",
+        "medianTop_m": 3046.0,
+        "shallowest": 884.0,
+        "wells": 596
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 3.0,
+        "deepest": 5397.0,
+        "formation": "KUPFERSCHIEFER FM",
+        "medianTop_m": 3065.0,
+        "shallowest": 1966.0,
+        "wells": 25
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 73.0,
+        "deepest": 7274.0,
+        "formation": "RAUDE FM",
+        "medianTop_m": 3067.0,
+        "shallowest": 2000.0,
+        "wells": 33
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 96.0,
+        "deepest": 5978.0,
+        "formation": "SVARTE FM",
+        "medianTop_m": 3087.0,
+        "shallowest": 702.0,
+        "wells": 263
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 55.0,
+        "deepest": 4640.0,
+        "formation": "VIDAR FM",
+        "medianTop_m": 3090.0,
+        "shallowest": 1529.0,
+        "wells": 54
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 281.0,
+        "deepest": 7390.0,
+        "formation": "LUNDE FM",
+        "medianTop_m": 3127.0,
+        "shallowest": 1247.0,
+        "wells": 98
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 29.0,
+        "deepest": 7291.0,
+        "formation": "ETIVE FM",
+        "medianTop_m": 3139.0,
+        "shallowest": 1645.0,
+        "wells": 242
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 99.0,
+        "deepest": 7490.0,
+        "formation": "AMUNDSEN FM",
+        "medianTop_m": 3157.0,
+        "shallowest": 1791.0,
+        "wells": 246
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 90.0,
+        "deepest": 7370.0,
+        "formation": "DRAKE FM",
+        "medianTop_m": 3181.0,
+        "shallowest": 1669.0,
+        "wells": 352
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 204.0,
+        "deepest": 5300.0,
+        "formation": "TRYGGVASON FM",
+        "medianTop_m": 3188.0,
+        "shallowest": 597.0,
+        "wells": 240
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 96.0,
+        "deepest": 7720.0,
+        "formation": "NESS FM",
+        "medianTop_m": 3198.0,
+        "shallowest": 1650.0,
+        "wells": 291
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 26.0,
+        "deepest": 5852.0,
+        "formation": "BLODØKS FM",
+        "medianTop_m": 3210.0,
+        "shallowest": 940.0,
+        "wells": 385
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 107.0,
+        "deepest": 5912.0,
+        "formation": "EIRIKSSON FM",
+        "medianTop_m": 3225.0,
+        "shallowest": 1935.0,
+        "wells": 58
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 156.0,
+        "deepest": 5537.0,
+        "formation": "SMITH BANK FM",
+        "medianTop_m": 3310.0,
+        "shallowest": 644.0,
+        "wells": 114
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 79.0,
+        "deepest": 7851.0,
+        "formation": "TARBERT FM",
+        "medianTop_m": 3323.0,
+        "shallowest": 1783.0,
+        "wells": 230
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 72.0,
+        "deepest": 7426.0,
+        "formation": "COOK FM",
+        "medianTop_m": 3324.0,
+        "shallowest": 1733.0,
+        "wells": 255
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 53.0,
+        "deepest": 7070.0,
+        "formation": "OSEBERG FM",
+        "medianTop_m": 3369.0,
+        "shallowest": 2239.0,
+        "wells": 72
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 48.0,
+        "deepest": 7307.0,
+        "formation": "RANNOCH FM",
+        "medianTop_m": 3373.0,
+        "shallowest": 1816.0,
+        "wells": 231
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 74.0,
+        "deepest": 5029.0,
+        "formation": "HUGIN FM",
+        "medianTop_m": 3388.0,
+        "shallowest": 1911.0,
+        "wells": 144
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 52.0,
+        "deepest": 5592.0,
+        "formation": "BURTON FM",
+        "medianTop_m": 3424.0,
+        "shallowest": 1783.0,
+        "wells": 137
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 102.0,
+        "deepest": 6036.0,
+        "formation": "BRYNE FM",
+        "medianTop_m": 3430.0,
+        "shallowest": 1490.0,
+        "wells": 89
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 54.0,
+        "deepest": 5729.0,
+        "formation": "HIDRA FM",
+        "medianTop_m": 3566.0,
+        "shallowest": 1040.0,
+        "wells": 165
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 36.0,
+        "deepest": 5785.0,
+        "formation": "TUXEN FM",
+        "medianTop_m": 3586.0,
+        "shallowest": 1615.0,
+        "wells": 85
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 88.0,
+        "deepest": 5120.0,
+        "formation": "SLEIPNER FM",
+        "medianTop_m": 3616.0,
+        "shallowest": 1945.0,
+        "wells": 117
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 39.0,
+        "deepest": 5947.0,
+        "formation": "MANDAL FM",
+        "medianTop_m": 3832.0,
+        "shallowest": 1985.0,
+        "wells": 123
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 96.0,
+        "deepest": 6022.0,
+        "formation": "ULA FM",
+        "medianTop_m": 3856.0,
+        "shallowest": 2051.0,
+        "wells": 74
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 192.0,
+        "deepest": 5927.0,
+        "formation": "FARSUND FM",
+        "medianTop_m": 3886.0,
+        "shallowest": 2020.0,
+        "wells": 110
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "avgThickness_m": 208.0,
+        "deepest": 5752.0,
+        "formation": "HAUGESUND FM",
+        "medianTop_m": 4176.0,
+        "shallowest": 2817.0,
+        "wells": 47
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 840.0,
+        "deepest": 1746.0,
+        "formation": "NAUST FM",
+        "medianTop_m": 369.0,
+        "shallowest": 211.0,
+        "wells": 351
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 291.0,
+        "deepest": 2463.0,
+        "formation": "KAI FM",
+        "medianTop_m": 1403.0,
+        "shallowest": 422.0,
+        "wells": 339
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 264.0,
+        "deepest": 4231.0,
+        "formation": "UNDIFFERENTIATED",
+        "medianTop_m": 1466.0,
+        "shallowest": 286.0,
+        "wells": 24
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 350.0,
+        "deepest": 2582.0,
+        "formation": "BRYGGE FM",
+        "medianTop_m": 1690.0,
+        "shallowest": 275.0,
+        "wells": 367
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 83.0,
+        "deepest": 3223.0,
+        "formation": "TARE FM",
+        "medianTop_m": 1969.0,
+        "shallowest": 593.0,
+        "wells": 374
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 118.0,
+        "deepest": 3395.0,
+        "formation": "TANG FM",
+        "medianTop_m": 2034.0,
+        "shallowest": 286.0,
+        "wells": 362
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 187.0,
+        "deepest": 4080.0,
+        "formation": "SPRINGAR FM",
+        "medianTop_m": 2151.0,
+        "shallowest": 533.0,
+        "wells": 294
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 42.0,
+        "deepest": 4053.0,
+        "formation": "ROGN FM",
+        "medianTop_m": 2184.0,
+        "shallowest": 817.0,
+        "wells": 29
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 268.0,
+        "deepest": 4866.0,
+        "formation": "NISE FM",
+        "medianTop_m": 2339.0,
+        "shallowest": 598.0,
+        "wells": 256
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 139.0,
+        "deepest": 4124.0,
+        "formation": "INTRA MELKE FM SS",
+        "medianTop_m": 2433.0,
+        "shallowest": 895.0,
+        "wells": 23
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 89.0,
+        "deepest": 2989.0,
+        "formation": "EGGA FM (INFORMAL)",
+        "medianTop_m": 2469.0,
+        "shallowest": 456.0,
+        "wells": 23
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 380.0,
+        "deepest": 4426.0,
+        "formation": "KVITNOS FM",
+        "medianTop_m": 2606.0,
+        "shallowest": 681.0,
+        "wells": 217
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 204.0,
+        "deepest": 5711.0,
+        "formation": "ÅRE FM",
+        "medianTop_m": 2919.0,
+        "shallowest": 1013.0,
+        "wells": 186
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 465.0,
+        "deepest": 4772.0,
+        "formation": "LANGE FM",
+        "medianTop_m": 3005.0,
+        "shallowest": 1039.0,
+        "wells": 235
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 82.0,
+        "deepest": 4676.0,
+        "formation": "LYSING FM",
+        "medianTop_m": 3133.0,
+        "shallowest": 1783.0,
+        "wells": 157
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 35.0,
+        "deepest": 4901.0,
+        "formation": "SPEKK FM",
+        "medianTop_m": 3174.0,
+        "shallowest": 810.0,
+        "wells": 221
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 123.0,
+        "deepest": 4446.0,
+        "formation": "NO FORMAL NAME",
+        "medianTop_m": 3232.0,
+        "shallowest": 332.0,
+        "wells": 77
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 136.0,
+        "deepest": 5238.0,
+        "formation": "MELKE FM",
+        "medianTop_m": 3341.0,
+        "shallowest": 1307.0,
+        "wells": 212
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 134.0,
+        "deepest": 5552.0,
+        "formation": "TILJE FM",
+        "medianTop_m": 3355.0,
+        "shallowest": 1225.0,
+        "wells": 205
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 48.0,
+        "deepest": 5334.0,
+        "formation": "LYR FM",
+        "medianTop_m": 3419.0,
+        "shallowest": 797.0,
+        "wells": 166
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 35.0,
+        "deepest": 5440.0,
+        "formation": "NOT FM",
+        "medianTop_m": 3434.0,
+        "shallowest": 1200.0,
+        "wells": 215
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 65.0,
+        "deepest": 5481.0,
+        "formation": "ILE FM",
+        "medianTop_m": 3623.0,
+        "shallowest": 1205.0,
+        "wells": 200
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 64.0,
+        "deepest": 5577.0,
+        "formation": "ROR FM",
+        "medianTop_m": 3636.0,
+        "shallowest": 1210.0,
+        "wells": 194
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 69.0,
+        "deepest": 5305.0,
+        "formation": "GARN FM",
+        "medianTop_m": 3666.0,
+        "shallowest": 1291.0,
+        "wells": 178
+      },
+      {
+        "area": "NCS-NORWEGIAN-SEA",
+        "avgThickness_m": 58.0,
+        "deepest": 5468.0,
+        "formation": "TOFTE FM",
+        "medianTop_m": 4396.0,
+        "shallowest": 1774.0,
+        "wells": 94
+      }
+    ]
+  },
+  "Q6": {
+    "row_count": 20,
+    "columns": [
+      "upper",
+      "lower",
+      "wells"
+    ],
+    "rows": [
+      {
+        "lower": "SELE FM",
+        "upper": "BALDER FM",
+        "wells": 1099
+      },
+      {
+        "lower": "LISTA FM",
+        "upper": "SELE FM",
+        "wells": 973
+      },
+      {
+        "lower": "VÅLE FM",
+        "upper": "LISTA FM",
+        "wells": 564
+      },
+      {
+        "lower": "TOR FM",
+        "upper": "EKOFISK FM",
+        "wells": 445
+      },
+      {
+        "lower": "HOD FM",
+        "upper": "TOR FM",
+        "wells": 430
+      },
+      {
+        "lower": "HEATHER FM",
+        "upper": "DRAUPNE FM",
+        "wells": 395
+      },
+      {
+        "lower": "EKOFISK FM",
+        "upper": "VÅLE FM",
+        "wells": 366
+      },
+      {
+        "lower": "TARE FM",
+        "upper": "BRYGGE FM",
+        "wells": 355
+      },
+      {
+        "lower": "TANG FM",
+        "upper": "TARE FM",
+        "wells": 354
+      },
+      {
+        "lower": "KYRRE FM",
+        "upper": "JORSALFARE FM",
+        "wells": 334
+      },
+      {
+        "lower": "SOLA FM",
+        "upper": "RØDBY FM",
+        "wells": 325
+      },
+      {
+        "lower": "SKADE FM",
+        "upper": "UTSIRA FM",
+        "wells": 325
+      },
+      {
+        "lower": "BALDER FM",
+        "upper": "NO FORMAL NAME",
+        "wells": 320
+      },
+      {
+        "lower": "BRYGGE FM",
+        "upper": "KAI FM",
+        "wells": 319
+      },
+      {
+        "lower": "KAI FM",
+        "upper": "NAUST FM",
+        "wells": 305
+      },
+      {
+        "lower": "ÅSGARD FM",
+        "upper": "SOLA FM",
+        "wells": 277
+      },
+      {
+        "lower": "DRAUPNE FM",
+        "upper": "ÅSGARD FM",
+        "wells": 269
+      },
+      {
+        "lower": "SPRINGAR FM",
+        "upper": "TANG FM",
+        "wells": 259
+      },
+      {
+        "lower": "COOK FM",
+        "upper": "DRAKE FM",
+        "wells": 241
+      },
+      {
+        "lower": "BALDER FM",
+        "upper": "UTSIRA FM",
+        "wells": 235
+      }
+    ]
+  },
+  "Q7": {
+    "row_count": 12,
+    "columns": [
+      "offsetWell",
+      "result",
+      "spudYear",
+      "distanceKm"
+    ],
+    "rows": [
+      {
+        "distanceKm": 7.5,
+        "offsetWell": "7120/8-4",
+        "result": "DRY",
+        "spudYear": 2007
+      },
+      {
+        "distanceKm": 8.1,
+        "offsetWell": "7120/8-2",
+        "result": "GAS",
+        "spudYear": 1982
+      },
+      {
+        "distanceKm": 8.4,
+        "offsetWell": "7120/8-3",
+        "result": "SHOWS",
+        "spudYear": 1983
+      },
+      {
+        "distanceKm": 10.7,
+        "offsetWell": "7120/7-2",
+        "result": "GAS/CONDENSATE",
+        "spudYear": 1983
+      },
+      {
+        "distanceKm": 10.8,
+        "offsetWell": "7120/7-3",
+        "result": "SHOWS",
+        "spudYear": 1984
+      },
+      {
+        "distanceKm": 13.4,
+        "offsetWell": "7120/9-2",
+        "result": "GAS",
+        "spudYear": 1984
+      },
+      {
+        "distanceKm": 14.1,
+        "offsetWell": "7120/7-1",
+        "result": "GAS",
+        "spudYear": 1982
+      },
+      {
+        "distanceKm": 19.1,
+        "offsetWell": "7120/5-1",
+        "result": "SHOWS",
+        "spudYear": 1985
+      },
+      {
+        "distanceKm": 20.3,
+        "offsetWell": "7120/9-1",
+        "result": "GAS",
+        "spudYear": 1982
+      },
+      {
+        "distanceKm": 21.5,
+        "offsetWell": "7119/9-1",
+        "result": "DRY",
+        "spudYear": 1984
+      },
+      {
+        "distanceKm": 22.3,
+        "offsetWell": "7121/7-2",
+        "result": "GAS",
+        "spudYear": 1986
+      },
+      {
+        "distanceKm": 24.2,
+        "offsetWell": "7121/7-1",
+        "result": "GAS/CONDENSATE",
+        "spudYear": 1984
+      }
+    ]
+  },
+  "Q8": {
+    "row_count": 15,
+    "columns": [
+      "dryWell",
+      "spudYear",
+      "nearestDiscovery",
+      "result",
+      "distanceKm"
+    ],
+    "rows": [
+      {
+        "distanceKm": 1.6,
+        "dryWell": "7122/7-5",
+        "nearestDiscovery": "7122/7-6",
+        "result": "OIL/GAS",
+        "spudYear": 2006
+      },
+      {
+        "distanceKm": 3.9,
+        "dryWell": "7125/4-3",
+        "nearestDiscovery": "7125/4-1",
+        "result": "OIL/GAS",
+        "spudYear": 2014
+      },
+      {
+        "distanceKm": 4.9,
+        "dryWell": "7120/12-5",
+        "nearestDiscovery": "7120/12-3",
+        "result": "GAS",
+        "spudYear": 2010
+      },
+      {
+        "distanceKm": 5.3,
+        "dryWell": "7219/9-3",
+        "nearestDiscovery": "7219/9-2",
+        "result": "OIL",
+        "spudYear": 2020
+      },
+      {
+        "distanceKm": 7.5,
+        "dryWell": "7120/8-4",
+        "nearestDiscovery": "7120/8-1",
+        "result": "GAS/CONDENSATE",
+        "spudYear": 2007
+      },
+      {
+        "distanceKm": 8.3,
+        "dryWell": "7219/12-2 A",
+        "nearestDiscovery": "7220/10-1",
+        "result": "GAS",
+        "spudYear": 2017
+      },
+      {
+        "distanceKm": 8.3,
+        "dryWell": "7335/3-1",
+        "nearestDiscovery": "7435/12-1",
+        "result": "GAS",
+        "spudYear": 2019
+      },
+      {
+        "distanceKm": 8.8,
+        "dryWell": "7219/8-1 S",
+        "nearestDiscovery": "7219/8-2",
+        "result": "GAS",
+        "spudYear": 1992
+      },
+      {
+        "distanceKm": 9.0,
+        "dryWell": "7120/12-4",
+        "nearestDiscovery": "7120/12-2",
+        "result": "GAS/CONDENSATE",
+        "spudYear": 1984
+      },
+      {
+        "distanceKm": 9.5,
+        "dryWell": "7122/10-1 S",
+        "nearestDiscovery": "7122/7-3",
+        "result": "OIL/GAS",
+        "spudYear": 2017
+      },
+      {
+        "distanceKm": 11.4,
+        "dryWell": "7324/2-1",
+        "nearestDiscovery": "7324/3-1",
+        "result": "GAS",
+        "spudYear": 2014
+      },
+      {
+        "distanceKm": 13.7,
+        "dryWell": "7122/2-1",
+        "nearestDiscovery": "7222/11-1",
+        "result": "OIL/GAS",
+        "spudYear": 1992
+      },
+      {
+        "distanceKm": 15.4,
+        "dryWell": "7121/1-2 S",
+        "nearestDiscovery": "7121/4-2",
+        "result": "GAS/CONDENSATE",
+        "spudYear": 2019
+      },
+      {
+        "distanceKm": 17.3,
+        "dryWell": "7119/9-1",
+        "nearestDiscovery": "7120/7-1",
+        "result": "GAS",
+        "spudYear": 1984
+      },
+      {
+        "distanceKm": 19.6,
+        "dryWell": "7121/9-1",
+        "nearestDiscovery": "7121/8-1",
+        "result": "GAS",
+        "spudYear": 2011
+      }
+    ]
+  },
+  "Q9": {
+    "row_count": 15,
+    "columns": [
+      "licence",
+      "area",
+      "awarded",
+      "wells",
+      "discoveries"
+    ],
+    "rows": [
+      {
+        "area": "North Sea",
+        "awarded": 1978,
+        "discoveries": 49,
+        "licence": "PL 050",
+        "wells": 61
+      },
+      {
+        "area": "North Sea",
+        "awarded": 1965,
+        "discoveries": 38,
+        "licence": "PL 018",
+        "wells": 50
+      },
+      {
+        "area": "North Sea",
+        "awarded": 1984,
+        "discoveries": 34,
+        "licence": "PL 089",
+        "wells": 48
+      },
+      {
+        "area": "North Sea",
+        "awarded": 1979,
+        "discoveries": 29,
+        "licence": "PL 053",
+        "wells": 35
+      },
+      {
+        "area": "North Sea",
+        "awarded": 1979,
+        "discoveries": 27,
+        "licence": "PL 054",
+        "wells": 30
+      },
+      {
+        "area": "North Sea",
+        "awarded": 1985,
+        "discoveries": 25,
+        "licence": "PL 120",
+        "wells": 29
+      },
+      {
+        "area": "North Sea",
+        "awarded": 1985,
+        "discoveries": 20,
+        "licence": "PL 104",
+        "wells": 28
+      },
+      {
+        "area": "Norwegian Sea",
+        "awarded": 1986,
+        "discoveries": 19,
+        "licence": "PL 128",
+        "wells": 28
+      },
+      {
+        "area": "North Sea",
+        "awarded": 1976,
+        "discoveries": 18,
+        "licence": "PL 046",
+        "wells": 26
+      },
+      {
+        "area": "North Sea",
+        "awarded": 1983,
+        "discoveries": 18,
+        "licence": "PL 085",
+        "wells": 22
+      },
+      {
+        "area": "North Sea",
+        "awarded": 2009,
+        "discoveries": 17,
+        "licence": "PL 501",
+        "wells": 21
+      },
+      {
+        "area": "North Sea",
+        "awarded": 1984,
+        "discoveries": 15,
+        "licence": "PL 090",
+        "wells": 24
+      },
+      {
+        "area": "North Sea",
+        "awarded": 1973,
+        "discoveries": 15,
+        "licence": "PL 037",
+        "wells": 22
+      },
+      {
+        "area": "North Sea",
+        "awarded": 1975,
+        "discoveries": 15,
+        "licence": "PL 038",
+        "wells": 21
+      },
+      {
+        "area": "North Sea",
+        "awarded": 1969,
+        "discoveries": 15,
+        "licence": "PL 024",
+        "wells": 17
+      }
+    ]
+  },
+  "Q10": {
+    "row_count": 15,
+    "columns": [
+      "companyA",
+      "companyB",
+      "sharedLicences",
+      "exampleLicences"
+    ],
+    "rows": [
+      {
+        "companyA": "Den norske stats oljeselskap a.s",
+        "companyB": "Statoil ASA (old)",
+        "exampleLicences": [
+          "PL 025",
+          "PL 050",
+          "PL 050 B",
+          "PL 052",
+          "PL 062"
+        ],
+        "sharedLicences": 17
+      },
+      {
+        "companyA": "Equinor Energy AS",
+        "companyB": "Statoil Petroleum AS",
+        "exampleLicences": [
+          "PL 053",
+          "PL 057",
+          "PL 090",
+          "PL 120",
+          "PL 124"
+        ],
+        "sharedLicences": 15
+      },
+      {
+        "companyA": "Norsk Hydro Produksjon AS",
+        "companyB": "Statoil Petroleum AS",
+        "exampleLicences": [
+          "PL 053",
+          "PL 079",
+          "PL 090",
+          "PL 104",
+          "PL 107"
+        ],
+        "sharedLicences": 10
+      },
+      {
+        "companyA": "Statoil Petroleum AS",
+        "companyB": "StatoilHydro Petroleum AS",
+        "exampleLicences": [
+          "PL 050",
+          "PL 079",
+          "PL 104",
+          "PL 107",
+          "PL 120"
+        ],
+        "sharedLicences": 10
+      },
+      {
+        "companyA": "Norsk Hydro Produksjon AS",
+        "companyB": "StatoilHydro Petroleum AS",
+        "exampleLicences": [
+          "PL 079",
+          "PL 089",
+          "PL 104",
+          "PL 107",
+          "PL 120"
+        ],
+        "sharedLicences": 9
+      },
+      {
+        "companyA": "Statoil ASA (old)",
+        "companyB": "Statoil Petroleum AS",
+        "exampleLicences": [
+          "PL 050",
+          "PL 120",
+          "PL 124",
+          "PL 128",
+          "PL 152"
+        ],
+        "sharedLicences": 8
+      },
+      {
+        "companyA": "Equinor Energy AS",
+        "companyB": "Statoil ASA (old)",
+        "exampleLicences": [
+          "PL 025",
+          "PL 120",
+          "PL 124",
+          "PL 128",
+          "PL 167"
+        ],
+        "sharedLicences": 7
+      },
+      {
+        "companyA": "Den norske stats oljeselskap a.s",
+        "companyB": "Equinor Energy AS",
+        "exampleLicences": [
+          "PL 025",
+          "PL 053",
+          "PL 124",
+          "PL 128",
+          "PL 167"
+        ],
+        "sharedLicences": 6
+      },
+      {
+        "companyA": "Den norske stats oljeselskap a.s",
+        "companyB": "Statoil Petroleum AS",
+        "exampleLicences": [
+          "PL 050",
+          "PL 053",
+          "PL 124",
+          "PL 128",
+          "PL 152"
+        ],
+        "sharedLicences": 6
+      },
+      {
+        "companyA": "Statoil Petroleum AS",
+        "companyB": "StatoilHydro ASA",
+        "exampleLicences": [
+          "PL 120",
+          "PL 128",
+          "PL 159 B",
+          "PL 218",
+          "PL 265"
+        ],
+        "sharedLicences": 6
+      },
+      {
+        "companyA": "Den norske stats oljeselskap a.s",
+        "companyB": "Saga Petroleum ASA",
+        "exampleLicences": [
+          "PL 038",
+          "PL 062",
+          "PL 085",
+          "PL 116",
+          "PL 199"
+        ],
+        "sharedLicences": 5
+      },
+      {
+        "companyA": "Equinor Energy AS",
+        "companyB": "StatoilHydro ASA",
+        "exampleLicences": [
+          "PL 089",
+          "PL 120",
+          "PL 128",
+          "PL 159 B",
+          "PL 265"
+        ],
+        "sharedLicences": 5
+      },
+      {
+        "companyA": "A/S Norske Shell",
+        "companyB": "Norsk Hydro Produksjon AS",
+        "exampleLicences": [
+          "PL 034",
+          "PL 054",
+          "PL 209",
+          "PL 250"
+        ],
+        "sharedLicences": 4
+      },
+      {
+        "companyA": "Den norske stats oljeselskap a.s",
+        "companyB": "StatoilHydro ASA",
+        "exampleLicences": [
+          "PL 048",
+          "PL 051",
+          "PL 064",
+          "PL 128"
+        ],
+        "sharedLicences": 4
+      },
+      {
+        "companyA": "Equinor Energy AS",
+        "companyB": "Norsk Hydro Produksjon AS",
+        "exampleLicences": [
+          "PL 053",
+          "PL 089",
+          "PL 090",
+          "PL 120"
+        ],
+        "sharedLicences": 4
+      }
+    ]
+  },
+  "Q11": {
+    "row_count": 1,
+    "columns": [
+      "route",
+      "hops"
+    ],
+    "rows": [
+      {
+        "hops": 8,
+        "route": {
+          "length": 9,
+          "first": "Lundin Norway AS",
+          "last": "Norsk Hydro Produksjon AS"
+        }
+      }
+    ]
+  },
+  "Q12": {
+    "row_count": 44,
+    "columns": [
+      "area",
+      "surveyType",
+      "decade",
+      "surveys",
+      "reported3dKm2"
+    ],
+    "rows": [
+      {
+        "area": "Barents Sea",
+        "decade": 1970,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 33
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 1980,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 198
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 1980,
+        "reported3dKm2": 0.0,
+        "surveyType": "3D",
+        "surveys": 1
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 1990,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 65
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 1990,
+        "reported3dKm2": 0.0,
+        "surveyType": "3D",
+        "surveys": 13
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 2000,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 52
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 2000,
+        "reported3dKm2": 0.0,
+        "surveyType": "3D",
+        "surveys": 48
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 2000,
+        "reported3dKm2": 0.0,
+        "surveyType": "4D",
+        "surveys": 2
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 2010,
+        "reported3dKm2": 1180.0,
+        "surveyType": "2D",
+        "surveys": 39
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 2010,
+        "reported3dKm2": 11292.0,
+        "surveyType": "3D",
+        "surveys": 76
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 2010,
+        "reported3dKm2": 109.0,
+        "surveyType": "4D",
+        "surveys": 4
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 2020,
+        "reported3dKm2": 10623.0,
+        "surveyType": "3D",
+        "surveys": 7
+      },
+      {
+        "area": "Barents Sea",
+        "decade": 2020,
+        "reported3dKm2": 2744.0,
+        "surveyType": "4D",
+        "surveys": 5
+      },
+      {
+        "area": "North Sea",
+        "decade": 1960,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 9
+      },
+      {
+        "area": "North Sea",
+        "decade": 1970,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 244
+      },
+      {
+        "area": "North Sea",
+        "decade": 1970,
+        "reported3dKm2": 0.0,
+        "surveyType": "3D",
+        "surveys": 3
+      },
+      {
+        "area": "North Sea",
+        "decade": 1980,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 478
+      },
+      {
+        "area": "North Sea",
+        "decade": 1980,
+        "reported3dKm2": 0.0,
+        "surveyType": "3D",
+        "surveys": 46
+      },
+      {
+        "area": "North Sea",
+        "decade": 1990,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 207
+      },
+      {
+        "area": "North Sea",
+        "decade": 1990,
+        "reported3dKm2": 0.0,
+        "surveyType": "3D",
+        "surveys": 157
+      },
+      {
+        "area": "North Sea",
+        "decade": 2000,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 80
+      },
+      {
+        "area": "North Sea",
+        "decade": 2000,
+        "reported3dKm2": 0.0,
+        "surveyType": "3D",
+        "surveys": 194
+      },
+      {
+        "area": "North Sea",
+        "decade": 2000,
+        "reported3dKm2": 0.0,
+        "surveyType": "4D",
+        "surveys": 13
+      },
+      {
+        "area": "North Sea",
+        "decade": 2010,
+        "reported3dKm2": 185.0,
+        "surveyType": "2D",
+        "surveys": 17
+      },
+      {
+        "area": "North Sea",
+        "decade": 2010,
+        "reported3dKm2": 13034.0,
+        "surveyType": "3D",
+        "surveys": 90
+      },
+      {
+        "area": "North Sea",
+        "decade": 2010,
+        "reported3dKm2": 8696.0,
+        "surveyType": "4D",
+        "surveys": 105
+      },
+      {
+        "area": "North Sea",
+        "decade": 2020,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 2
+      },
+      {
+        "area": "North Sea",
+        "decade": 2020,
+        "reported3dKm2": 43189.0,
+        "surveyType": "3D",
+        "surveys": 27
+      },
+      {
+        "area": "North Sea",
+        "decade": 2020,
+        "reported3dKm2": 19086.0,
+        "surveyType": "4D",
+        "surveys": 84
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 1960,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 1
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 1970,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 50
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 1980,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 192
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 1980,
+        "reported3dKm2": 0.0,
+        "surveyType": "3D",
+        "surveys": 8
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 1990,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 189
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 1990,
+        "reported3dKm2": 0.0,
+        "surveyType": "3D",
+        "surveys": 67
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 2000,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 122
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 2000,
+        "reported3dKm2": 0.0,
+        "surveyType": "3D",
+        "surveys": 125
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 2000,
+        "reported3dKm2": 0.0,
+        "surveyType": "4D",
+        "surveys": 2
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 2010,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 27
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 2010,
+        "reported3dKm2": 30637.0,
+        "surveyType": "3D",
+        "surveys": 55
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 2010,
+        "reported3dKm2": 1431.0,
+        "surveyType": "4D",
+        "surveys": 15
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 2020,
+        "reported3dKm2": 0.0,
+        "surveyType": "2D",
+        "surveys": 1
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 2020,
+        "reported3dKm2": 65043.0,
+        "surveyType": "3D",
+        "surveys": 13
+      },
+      {
+        "area": "Norwegian Sea",
+        "decade": 2020,
+        "reported3dKm2": 3619.0,
+        "surveyType": "4D",
+        "surveys": 13
+      }
+    ]
+  },
+  "Q13": {
+    "row_count": 10,
+    "columns": [
+      "company",
+      "surveys4d",
+      "explorationWells"
+    ],
+    "rows": [
+      {
+        "company": "Equinor Energy AS",
+        "explorationWells": 94,
+        "surveys4d": 74
+      },
+      {
+        "company": "Statoil Petroleum AS",
+        "explorationWells": 119,
+        "surveys4d": 38
+      },
+      {
+        "company": "ConocoPhillips Skandinavia AS",
+        "explorationWells": 14,
+        "surveys4d": 33
+      },
+      {
+        "company": "Statoil ASA",
+        "explorationWells": 0,
+        "surveys4d": 26
+      },
+      {
+        "company": "Aker BP ASA",
+        "explorationWells": 64,
+        "surveys4d": 24
+      },
+      {
+        "company": "BP Norge AS",
+        "explorationWells": 2,
+        "surveys4d": 9
+      },
+      {
+        "company": "A/S Norske Shell",
+        "explorationWells": 83,
+        "surveys4d": 5
+      },
+      {
+        "company": "StatoilHydro ASA",
+        "explorationWells": 22,
+        "surveys4d": 5
+      },
+      {
+        "company": "ExxonMobil Exploration and Production Norway AS",
+        "explorationWells": 8,
+        "surveys4d": 4
+      },
+      {
+        "company": "Vår Energi AS",
+        "explorationWells": 4,
+        "surveys4d": 3
+      }
+    ]
+  },
+  "Q14": {
+    "row_count": 8,
+    "columns": [
+      "check",
+      "rows"
+    ],
+    "rows": [
+      {
+        "check": "formation base below well TD",
+        "rows": 5
+      },
+      {
+        "check": "formation top not above base",
+        "rows": 1
+      },
+      {
+        "check": "well without spud date",
+        "rows": 0
+      },
+      {
+        "check": "well without formation tops",
+        "rows": 0
+      },
+      {
+        "check": "survey without year",
+        "rows": 0
+      },
+      {
+        "check": "well location outside NCS bounding box",
+        "rows": 0
+      },
+      {
+        "check": "spud date after completion date",
+        "rows": 0
+      },
+      {
+        "check": "duplicate wellbore names",
+        "rows": 0
+      }
+    ]
+  }
+}
