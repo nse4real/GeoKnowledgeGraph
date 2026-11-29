@@ -11,7 +11,7 @@ graph LR
     LicenceBlock["LicenceBlock<br/>598"]
     Well["Well<br/>2,015"]
     Formation["Formation<br/>137"]
-    Operator["Operator<br/>198"]
+    Operator["Operator (company)<br/>358"]
     Survey["Survey<br/>3,179"]
     DataSource["DataSource<br/>1"]
 
@@ -22,6 +22,8 @@ graph LR
     Survey -- "COVERS (3,179)" --> Basin
     Survey -- "ACQUIRED_BY (3,179)" --> Operator
     Operator -- "OPERATES_IN (176)" --> Basin
+    Operator -- "OPERATOR_OF (1,731)<br/>validFrom, validTo" --> LicenceBlock
+    Operator -- "LICENSEE_OF (18,522)<br/>validFrom, validTo, interestPct" --> LicenceBlock
 ```
 
 `DataSource` has no relationships. Every node instead carries a `sourceId` that names its source
@@ -98,12 +100,14 @@ Formation-level lithostratigraphic units.
 ### Operator
 
 Companies as FactPages records them (legal entities, so Statoil, Equinor and earlier names are separate nodes).
+An `:Operator` node is a company, including one appearing only in licence history. Its label alone
+does not imply drilling: that role is represented by `DRILLED_BY`.
 
 | Property | Type | Real | Notes |
 |---|---|---|---|
 | `operatorId` | string, unique | yes | `CMP-` + company NPDID |
 | `name` | string | yes | |
-| `country` | string | yes | Nation code, e.g. `NO` |
+| `country` | string | partly | Nation code, e.g. `NO`; absent if unavailable for a history company |
 | `type`, `ticker`, `hqCity`, `employeeCount` | various | synthetic only | |
 
 ### Survey
@@ -140,9 +144,18 @@ Completed 2D, 3D and 4D seismic surveys.
 | `(Survey)-[:COVERS]->(Basin)` | — | 3,179 | `surveys.csv` `basin` |
 | `(Survey)-[:ACQUIRED_BY]->(Operator)` | `role` | 3,179 | `survey_operators.csv` |
 | `(Operator)-[:OPERATES_IN]->(Basin)` | — | 176 | Derived: basins where the company drilled a well |
+| `(Operator)-[:OPERATOR_OF]->(LicenceBlock)` | `validFrom` (date), `validTo` (nullable date) | 1,731 | `licence_operators.csv`: FactPages operatorship periods |
+| `(Operator)-[:LICENSEE_OF]->(LicenceBlock)` | `validFrom` (date), `validTo` (nullable date), `interestPct` (float, 0–100) | 18,522 | `licence_licensees.csv`: FactPages licensee periods with equity % |
 
 `DRILLED_BY` identifies the company that operated the drilling of that wellbore. It does not
 represent equity, the licensee group or today's licence operator.
+
+`OPERATOR_OF` and `LICENSEE_OF` model those licence roles separately, only for the existing
+598 licences. Dates are inclusive; a null `validTo` means current. Each relationship is keyed by
+company, licence and `validFrom`, with remaining properties updated on reload. The transform rejects
+missing start dates, inverted periods, duplicate keys within either history and invalid equity values.
+There is no derived current-operator property: query `OPERATOR_OF.validTo IS NULL`.
+Refreshes require a fresh database because removed records and period keys are not reconciled.
 
 `PENETRATES.topDepth_m` and `baseDepth_m` copy FactPages `lsuTopDepth` and `lsuBottomDepth`:
 measured depth along the wellbore from the kelly bushing (mMD RKB). These are FactPages

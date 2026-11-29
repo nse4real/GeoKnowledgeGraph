@@ -15,8 +15,10 @@ DAG overview:
   9. load_wells               — MERGE Well nodes from wells.csv.
  10. load_relationships       — Run 03_load_relationships.cypher.
  11. load_well_relationships  — Load generated block, operator, and formation edges.
- 12. validate_graph           — Check counts and required relationships for every well.
- 13. notify_completion        — Log a structured completion summary.
+ 12. load_survey_relationships — Link surveys and derive basin relationships.
+ 13. load_licence_relationships — Load operatorship and licensee periods.
+ 14. validate_graph           — Check counts and required relationships for every well.
+ 15. notify_completion        — Log a structured completion summary.
 
 Task dependency graph:
   validate_sources -> apply_constraints -> load_data_sources
@@ -24,6 +26,7 @@ Task dependency graph:
        -> operators -> wells
        -> formations / surveys
        -> load_relationships -> load_well_relationships
+       -> load_survey_relationships / load_licence_relationships
        -> validate_graph -> notify_completion
 
 JD mapping:
@@ -88,6 +91,8 @@ REQUIRED_CSV_FILES: list[str] = [
     "wells.csv",
     "well_operators.csv",
     "well_formations.csv",
+    "licence_operators.csv",
+    "licence_licensees.csv",
 ]
 
 # Cypher scripts that must exist.
@@ -336,7 +341,22 @@ with DAG(
             loader.close()
 
     # -----------------------------------------------------------------------
-    # Task 12 — Validate graph
+    # Task 13 — Licence history
+    # -----------------------------------------------------------------------
+
+    @task(task_id="load_licence_relationships")
+    def load_licence_relationships() -> int:
+        """Load operatorship and licensee periods for existing licences."""
+        loader = _get_loader()
+        try:
+            return loader.load_licence_relationships(
+                _data_dir() / "licence_operators.csv", _data_dir() / "licence_licensees.csv"
+            )
+        finally:
+            loader.close()
+
+    # -----------------------------------------------------------------------
+    # Task 14 — Validate graph
     # -----------------------------------------------------------------------
 
     @task(task_id="validate_graph")
@@ -376,7 +396,7 @@ with DAG(
         return counts
 
     # -----------------------------------------------------------------------
-    # Task 13 — Notify completion
+    # Task 15 — Notify completion
     # -----------------------------------------------------------------------
 
     @task(task_id="notify_completion")
@@ -424,6 +444,7 @@ with DAG(
     t_load_relationships = load_relationships()
     t_load_well_relationships = load_well_relationships()
     t_load_survey_relationships = load_survey_relationships()
+    t_load_licence_relationships = load_licence_relationships()
     t_validate_graph = validate_graph()
     t_notify = notify_completion(t_validate_graph)
 
@@ -436,6 +457,8 @@ with DAG(
     ]
     t_load_basins >> t_load_licence_blocks
     [t_load_licence_blocks, t_load_operators] >> t_load_wells
+    [t_load_licence_blocks, t_load_operators] >> t_load_licence_relationships
+    t_load_licence_relationships >> t_validate_graph
     [t_load_wells, t_load_formations, t_load_surveys] >> t_load_relationships
     (
         t_load_relationships

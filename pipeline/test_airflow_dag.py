@@ -37,9 +37,14 @@ class AirflowDagTests(unittest.TestCase):
                     "validate_sources", "apply_constraints", "load_data_sources", "load_basins",
                     "load_licence_blocks", "load_operators", "load_formations", "load_surveys",
                     "load_wells", "load_relationships", "load_well_relationships",
-                    "load_survey_relationships", "validate_graph", "notify_completion",
+                    "load_survey_relationships", "load_licence_relationships",
+                    "validate_graph", "notify_completion",
                 })
-                self.assertEqual(len(dag.topological_sort()), 14)
+                self.assertEqual(len(dag.topological_sort()), 15)
+                self.assertEqual(dag.get_task("load_licence_relationships").upstream_task_ids,
+                                 {"load_licence_blocks", "load_operators"})
+                self.assertIn("load_licence_relationships",
+                              dag.get_task("validate_graph").upstream_task_ids)
                 self.assertEqual(dag.get_task("notify_completion").upstream_task_ids, {"validate_graph"})
 
 

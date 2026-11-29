@@ -1,4 +1,4 @@
-"""Verify all 14 analytical queries against a reviewed, live-graph snapshot."""
+"""Verify all analytical queries against a reviewed, live-graph snapshot."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from neo4j_loader import split_cypher_statements
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT = ROOT / "cypher" / "expected_results.json"
-QUERY_IDS = [f"Q{i}" for i in range(1, 15)]
+QUERY_IDS = [f"Q{i}" for i in range(1, 17)]
 
 
 def normalize(value):
@@ -87,8 +87,8 @@ def main() -> int:
     statements = split_cypher_statements(
         (ROOT / "cypher" / "04_analytical_queries.cypher").read_text(encoding="utf-8")
     )
-    if len(statements) != 14:
-        print(f"FAIL: expected 14 query statements, found {len(statements)}")
+    if len(statements) != len(QUERY_IDS):
+        print(f"FAIL: expected {len(QUERY_IDS)} query statements, found {len(statements)}")
         return 1
     expected = {}
     if not args.write:
@@ -98,7 +98,7 @@ def main() -> int:
             return 1
         expected = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
         if set(expected) != set(QUERY_IDS):
-            print("FAIL: snapshot must contain exactly Q1 through Q14")
+            print(f"FAIL: snapshot must contain exactly {QUERY_IDS[0]} through {QUERY_IDS[-1]}")
             return 1
     required = ("NEO4J_URI", "NEO4J_USER", "NEO4J_PASSWORD")
     if any(not os.environ.get(key) for key in required):
@@ -137,7 +137,7 @@ def main() -> int:
         SNAPSHOT.write_text(json.dumps(snapshots, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
                             encoding="utf-8")
         print("Wrote cypher/expected_results.json; review its diff before accepting it.")
-    print("14/14 PASS")
+    print(f"{len(QUERY_IDS)}/{len(QUERY_IDS)} PASS")
     return 0
 
 

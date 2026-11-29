@@ -3,10 +3,16 @@
 import unittest
 from datetime import date
 
-from verify_queries import compare_results, normalize, query_snapshot
+from verify_queries import QUERY_IDS, ROOT, compare_results, normalize, query_snapshot
+from neo4j_loader import split_cypher_statements
 
 
 class VerifyQueriesTests(unittest.TestCase):
+    def test_query_ids_match_script(self):
+        script = (ROOT / "cypher" / "04_analytical_queries.cypher").read_text(encoding="utf-8")
+        self.assertEqual(len(split_cypher_statements(script)), len(QUERY_IDS))
+        self.assertEqual(QUERY_IDS, [f"Q{i}" for i in range(1, 17)])
+
     def test_all_rows_columns_and_counts_are_compared(self):
         baseline = query_snapshot("Q1", ["name", "value"], [
             {"name": "first", "value": 1}, {"name": "second", "value": 2},

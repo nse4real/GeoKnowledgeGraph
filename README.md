@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nse4real/GeoKnowledgeGraph/actions/workflows/ci.yml/badge.svg)](https://github.com/nse4real/GeoKnowledgeGraph/actions/workflows/ci.yml)
 
-A knowledge graph of real open geoscience data for one jurisdiction, the Norwegian Continental Shelf (NCS), published by the Norwegian Offshore Directorate. It models the three NCS main areas as `:Basin` nodes and production licences as `:LicenceBlock` nodes, alongside exploration wellbores, formation tops, drilling operators and seismic surveys.
+A knowledge graph of real open geoscience data for one jurisdiction, the Norwegian Continental Shelf (NCS), published by the Norwegian Offshore Directorate. It models the three NCS main areas as `:Basin` nodes and production licences as `:LicenceBlock` nodes, alongside exploration wellbores, formation tops, companies, licence operatorship and licensee histories with equity percentages, and seismic surveys.
 
 Built to demonstrate graph data modelling, metadata-driven ETL pipeline design, and domain knowledge in oil &amp; gas and frontier exploration data workflows.
 
@@ -20,7 +20,9 @@ From a checkout, with Docker running, Docker Compose and Python 3.12 on PATH:
 pwsh ./quickstart.ps1
 ```
 
-The script **resets the `geokg-quickstart` project's containers and data volume on every run**, starts Neo4j 5.26 with APOC, creates `.venv` if needed, installs `pipeline/requirements.txt`, runs unit tests, loads the committed NCS data, and compares all 14 queries with `cypher/expected_results.json`. Ports 7474 and 7687 must be free; stop any other Neo4j using them first. Airflow is optional and its parse test skips locally when it is not installed; CI runs it separately with Airflow 2.10.5.
+The script **resets the `geokg-quickstart` project's containers and data volume on every run**, starts Neo4j 5.26 with APOC, creates `.venv` if needed, installs `pipeline/requirements.txt`, runs unit tests, loads the committed NCS data, and compares all 16 queries with `cypher/expected_results.json`. Ports 7474 and 7687 must be free; stop any other Neo4j using them first. Airflow is optional and its parse test skips locally when it is not installed; CI runs it separately with Airflow 2.10.5.
+
+All 16 queries were verified on Neo4j 5.26 with the committed data in two fresh Quickstart runs (16/16 PASS each). Q1–Q14 results are unchanged. See [data/README.md](data/README.md) for the refreshed snapshot counts.
 
 Open [Neo4j Browser](http://localhost:7474) and sign in as `neo4j`. The script generates a password only when `NEO4J_PASSWORD` is unset. It keeps the password in `$env:NEO4J_PASSWORD` in the running shell, without printing it or writing a password file. You can set that environment variable beforehand to choose your own. On Linux/macOS, `pwsh ./quickstart.ps1` exits its child shell at completion; preset `NEO4J_PASSWORD` in the parent shell if you need to sign in afterwards.
 
@@ -59,17 +61,19 @@ This project demonstrates that capability applied to real open NCS data.
 
 ## Schema
 
-Seven node types and six relationship types, shown here with counts from the real NCS load. Full property tables, constraints and design decisions: [`schema/graph_schema.md`](schema/graph_schema.md).
+Seven node types and eight relationship types, shown here with counts from the real NCS load. The licence-history refresh added 160 companies (198 to 358), with no additional licences. Full property tables, constraints and design decisions: [`schema/graph_schema.md`](schema/graph_schema.md).
 
 ```mermaid
 graph LR
     Basin["Basin<br/>3"] -- "CONTAINS" --> LicenceBlock["LicenceBlock<br/>598"]
     LicenceBlock -- "CONTAINS" --> Well["Well<br/>2,015"]
-    Well -- "DRILLED_BY" --> Operator["Operator<br/>198"]
+    Well -- "DRILLED_BY" --> Operator["Operator (company)<br/>358"]
     Well -- "PENETRATES (25,347)<br/>top, base, fluid" --> Formation["Formation<br/>137"]
     Survey["Survey<br/>3,179"] -- "COVERS" --> Basin
     Survey -- "ACQUIRED_BY" --> Operator
     Operator -- "OPERATES_IN" --> Basin
+    Operator -- "OPERATOR_OF (1,731)<br/>validFrom, validTo" --> LicenceBlock
+    Operator -- "LICENSEE_OF (18,522)<br/>validFrom, validTo, interestPct" --> LicenceBlock
 ```
 
 Key decisions:
@@ -79,6 +83,7 @@ Key decisions:
 - **Distances and drilled formation order are computed in queries**, from coordinates and tops, so they never go stale.
 - **Provenance.** Every node carries a `sourceId`, and each domain-node ID embeds its FactPages NPDID. `data/sodir_manifest.json` records URLs, retrieval time and SHA-256 checksums of the upstream FactPages downloads.
 - **`uwi` on `Well`** holds the Norwegian NPDID, because Norway does not use UWIs.
+- **`:Operator` means company.** `DRILLED_BY` identifies a well's drilling company; `OPERATOR_OF` records licence operatorship periods and `LICENSEE_OF` records licensee periods with equity %. Period ends are inclusive; an absent `validTo` means current. Companies appearing only in licence history need no drilling or survey links.
 
 The synthetic demo (`cypher/02`, `03`) uses the same labels plus illustrative `NEAR_WELL`, `OVERLIES` and `JV_PARTNER_WITH` edges.
 
@@ -86,7 +91,7 @@ The synthetic demo (`cypher/02`, `03`) uses the same labels plus illustrative `N
 
 ## Analytical queries
 
-`cypher/04_analytical_queries.cypher` holds 14 queries over the real NCS graph. All 14 were run against Neo4j 5.26 with the committed data; each returns in under 350 ms on a laptop. Sample findings below come from those runs.
+`cypher/04_analytical_queries.cypher` holds 16 queries over the real NCS graph, all verified on Neo4j 5.26 with the committed data. All 16 run in about 3 s in total; Q1–Q14 each return in under 350 ms on a laptop. Sample findings below come from those runs.
 
 In this repository a discovery is a wellbore whose FactPages-reported result (content) is OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE; it is not the regulator's formal discovery register.
 
@@ -106,6 +111,8 @@ In this repository a discovery is a wellbore whose FactPages-reported result (co
 | Q12 | Seismic acquisition by area, type, decade | Grouped aggregation | 2D dominates the Barents Sea until the 1990s |
 | Q13 | Which companies report 4D seismic, and did they operate exploration drilling? | `COUNT {}` subquery | Equinor Energy AS: 74 4D surveys |
 | Q14 | Data quality gate (eight report-only checks) | `COUNT {}` checks unwound to rows | 5 formation bases below TD; 1 inverted interval (source data) |
+| Q15 | Operatorship timeline of one licence | Temporal relationship properties | PL 001: five operatorship periods, from Esso Exploration and Production Norway A/S (1965-09-01) to Vår Energi ASA (current, since 2022-01-28) |
+| Q16 | Partner network of overlapping licensee periods | Inclusive interval overlap, distinct licence count | Norsk Hydro Produksjon AS and Den norske stats oljeselskap a.s: 129 shared licences with overlapping licensee periods |
 
 ---
 
@@ -117,7 +124,7 @@ GeoKnowledgeGraph/
 │   ├── 01_create_constraints.cypher   # Constraints, range indexes, full-text indexes
 │   ├── 02_load_nodes.cypher           # MERGE statements for all 7 node types
 │   ├── 03_load_relationships.cypher   # MATCH + MERGE for all 9 relationship types
-│   └── 04_analytical_queries.cypher   # 14 analytical queries over the real NCS graph
+│   └── 04_analytical_queries.cypher   # 16 analytical queries over the real NCS graph
 ├── data/
 │   ├── data_sources.csv
 │   ├── basins.csv
@@ -127,7 +134,9 @@ GeoKnowledgeGraph/
 │   ├── surveys.csv
 │   ├── wells.csv
 │   ├── well_operators.csv
-│   └── well_formations.csv
+│   ├── well_formations.csv
+│   ├── licence_operators.csv          # 1,731 operatorship periods
+│   └── licence_licensees.csv          # 18,522 licensee periods
 ├── pipeline/
 │   ├── generate_synthetic_data.py     # Deterministic CSV generator (stdlib only)
 │   ├── neo4j_loader.py                # Class-based Python Neo4j ingestion utility
@@ -182,7 +191,7 @@ $env:NEO4J_URI = "bolt://localhost:7687"; $env:NEO4J_USER = "neo4j"
 .venv\Scripts\python pipeline/neo4j_loader.py data/synthetic   # or the synthetic demo
 ```
 
-The loader applies constraints, loads nodes and relationships with idempotent `MERGE`, and fails if any well is missing its licence, operator or formation links. Load one dataset per database.
+The loader applies constraints, loads nodes and relationships with idempotent `MERGE`, and fails if any well is missing its licence, operator or formation links. Licence-history CSVs are loaded when supplied (the synthetic demo has none); missing relationship endpoints fail the load. Load one dataset per database. Refreshes require a fresh database because the loader does not reconcile removed records or periods.
 
 ### 5. Load via Airflow DAG
 
