@@ -59,6 +59,8 @@ TABLES = (
     "wellbore_exploration_all",
     "wellbore_formation_top",
     "licence",
+    "licence_oper_hst",
+    "licence_licensee_hst",
     "company",
     "survey",
 )
@@ -128,6 +130,10 @@ HEADERS = {
         "shows", "fluid_type", "swc",
     ],
     "survey_operators.csv": ["survey_id", "operator_id"],
+    "licence_operators.csv": ["licence_id", "operator_id", "valid_from", "valid_to"],
+    "licence_licensees.csv": [
+        "licence_id", "operator_id", "valid_from", "valid_to", "interest_pct",
+    ],
 }
 
 
@@ -201,7 +207,9 @@ def transform(raw_dir: Path, out_dir: Path, as_of: date) -> dict[str, int]:
     wells_raw = _read(raw_dir, "wellbore_exploration_all")
     tops_raw = _read(raw_dir, "wellbore_formation_top")
     licences = {row["prlName"]: row for row in _read(raw_dir, "licence")}
-    companies = {row["cmpLongName"]: row for row in _read(raw_dir, "company")}
+    companies_raw = _read(raw_dir, "company")
+    companies = {row["cmpLongName"]: row for row in companies_raw}
+    companies_by_id = {row["cmpNpdidCompany"]: row for row in companies_raw}
     surveys_raw = _read(raw_dir, "survey")
 
     tops_by_well: dict[str, list[dict[str, str]]] = {}
@@ -330,6 +338,48 @@ def transform(raw_dir: Path, out_dir: Path, as_of: date) -> dict[str, int]:
         for name in sorted(used_companies)
     ]
 
+    licences_by_id = {row["licence_ref"]: row["block_id"] for row in licence_rows}
+    operators_by_id = {row["operator_id"]: row for row in operator_rows}
+    histories = {}
+    for table, prefix, filename in (
+        ("licence_oper_hst", "prlOper", "licence_operators.csv"),
+        ("licence_licensee_hst", "prlLicensee", "licence_licensees.csv"),
+    ):
+        rows, seen = [], set()
+        for row in _read(raw_dir, table):
+            licence_id = licences_by_id.get(row["prlNpdidLicence"])
+            if licence_id is None:
+                continue
+            company_id = row["cmpNpdidCompany"]
+            operator_id = f"CMP-{company_id}"
+            valid_from = _iso(row[f"{prefix}DateValidFrom"])
+            valid_to = _iso(row[f"{prefix}DateValidTo"])
+            if not valid_from or (valid_to and valid_to < valid_from):
+                raise ValueError(f"{table}: missing start or inverted period for {operator_id}, {licence_id}")
+            key = (operator_id, licence_id, valid_from)
+            if key in seen:
+                raise ValueError(f"{table}: duplicate period {key}")
+            seen.add(key)
+            period = {
+                "licence_id": licence_id, "operator_id": operator_id,
+                "valid_from": valid_from, "valid_to": valid_to,
+            }
+            if prefix == "prlLicensee":
+                interest = row["prlLicenseeInterest"]
+                if not 0 <= float(interest) <= 100:
+                    raise ValueError(f"{table}: interest outside 0..100 for {key}")
+                period["interest_pct"] = interest
+            rows.append(period)
+            if operator_id not in operators_by_id:
+                operators_by_id[operator_id] = {
+                    "operator_id": operator_id,
+                    "name": row["cmpLongName"],
+                    "country": companies_by_id.get(company_id, {}).get("cmpNationCode", ""),
+                    "source_id": SOURCE_ID,
+                }
+        histories[filename] = rows
+    operator_rows = sorted(operators_by_id.values(), key=lambda row: row["name"])
+
     basin_rows = [
         {
             "basin_id": basin_id,
@@ -357,6 +407,7 @@ def transform(raw_dir: Path, out_dir: Path, as_of: date) -> dict[str, int]:
         "well_operators.csv": well_ops,
         "well_formations.csv": well_fms,
         "survey_operators.csv": survey_ops,
+        **histories,
     }
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, rows in out.items():

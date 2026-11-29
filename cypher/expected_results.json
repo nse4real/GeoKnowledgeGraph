@@ -2671,5 +2671,157 @@
         "rows": 0
       }
     ]
+  },
+  "Q15": {
+    "row_count": 5,
+    "columns": [
+      "company",
+      "validFrom",
+      "validTo"
+    ],
+    "rows": [
+      {
+        "company": "Esso Exploration and Production Norway A/S",
+        "validFrom": "1965-09-01",
+        "validTo": "2004-09-30"
+      },
+      {
+        "company": "ExxonMobil Exploration and Production Norway AS",
+        "validFrom": "2004-10-01",
+        "validTo": "2017-10-31"
+      },
+      {
+        "company": "Point Resources AS",
+        "validFrom": "2017-11-01",
+        "validTo": "2018-12-09"
+      },
+      {
+        "company": "Vår Energi AS",
+        "validFrom": "2018-12-10",
+        "validTo": "2022-01-27"
+      },
+      {
+        "company": "Vår Energi ASA",
+        "validFrom": "2022-01-28",
+        "validTo": null
+      }
+    ]
+  },
+  "Q16": {
+    "row_count": 15,
+    "columns": [
+      "companyA",
+      "companyB",
+      "companyAId",
+      "companyBId",
+      "sharedLicences"
+    ],
+    "rows": [
+      {
+        "companyA": "Norsk Hydro Produksjon AS",
+        "companyAId": "CMP-430",
+        "companyB": "Den norske stats oljeselskap a.s",
+        "companyBId": "CMP-749",
+        "sharedLicences": 129
+      },
+      {
+        "companyA": "Petoro AS",
+        "companyAId": "CMP-1626839",
+        "companyB": "Statoil Petroleum AS",
+        "companyBId": "CMP-17237817",
+        "sharedLicences": 101
+      },
+      {
+        "companyA": "Petoro AS",
+        "companyAId": "CMP-1626839",
+        "companyB": "Equinor Energy AS",
+        "companyBId": "CMP-32011216",
+        "sharedLicences": 89
+      },
+      {
+        "companyA": "Statoil ASA (old)",
+        "companyAId": "CMP-1622484",
+        "companyB": "Norsk Hydro Produksjon AS",
+        "companyBId": "CMP-430",
+        "sharedLicences": 86
+      },
+      {
+        "companyA": "Statoil ASA (old)",
+        "companyAId": "CMP-1622484",
+        "companyB": "Statens Direkte Økonomiske Engasjement SDØE",
+        "companyBId": "CMP-1623450",
+        "sharedLicences": 86
+      },
+      {
+        "companyA": "Statens Direkte Økonomiske Engasjement SDØE",
+        "companyAId": "CMP-1623450",
+        "companyB": "Norsk Hydro Produksjon AS",
+        "companyBId": "CMP-430",
+        "sharedLicences": 78
+      },
+      {
+        "companyA": "Saga Petroleum ASA",
+        "companyAId": "CMP-716",
+        "companyB": "Den norske stats oljeselskap a.s",
+        "companyBId": "CMP-749",
+        "sharedLicences": 77
+      },
+      {
+        "companyA": "Petoro AS",
+        "companyAId": "CMP-1626839",
+        "companyB": "StatoilHydro Petroleum AS",
+        "companyBId": "CMP-4511658",
+        "sharedLicences": 70
+      },
+      {
+        "companyA": "Equinor Energy AS",
+        "companyAId": "CMP-32011216",
+        "companyB": "Vår Energi ASA",
+        "companyBId": "CMP-50000032",
+        "sharedLicences": 67
+      },
+      {
+        "companyA": "Statoil ASA (old)",
+        "companyAId": "CMP-1622484",
+        "companyB": "Petoro AS",
+        "companyBId": "CMP-1626839",
+        "sharedLicences": 62
+      },
+      {
+        "companyA": "Petoro AS",
+        "companyAId": "CMP-1626839",
+        "companyB": "StatoilHydro ASA",
+        "companyBId": "CMP-4511854",
+        "sharedLicences": 59
+      },
+      {
+        "companyA": "Petoro AS",
+        "companyAId": "CMP-1626839",
+        "companyB": "Norsk Hydro Produksjon AS",
+        "companyBId": "CMP-430",
+        "sharedLicences": 57
+      },
+      {
+        "companyA": "StatoilHydro Petroleum AS",
+        "companyAId": "CMP-4511658",
+        "companyB": "StatoilHydro ASA",
+        "companyBId": "CMP-4511854",
+        "sharedLicences": 57
+      },
+      {
+        "companyA": "Statoil Petroleum AS",
+        "companyAId": "CMP-17237817",
+        "companyB": "Total E&P Norge AS",
+        "companyBId": "CMP-2410708",
+        "sharedLicences": 56
+      },
+      {
+        "companyA": "Statoil ASA (old)",
+        "companyAId": "CMP-1622484",
+        "companyB": "Norsk Hydro Petroleum AS",
+        "companyBId": "CMP-4524355",
+        "sharedLicences": 53
+      }
+    ]
   }
 }

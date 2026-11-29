@@ -466,6 +466,34 @@ MERGE (b)-[:CONTAINS]->(lb)
 
 _SURVEY_OPERATOR_COLUMN_MAP = {"survey_id": "surveyId", "operator_id": "operatorId"}
 
+_LICENCE_OPERATOR_COLUMN_MAP = {
+    "licence_id": "licenceId", "operator_id": "operatorId",
+    "valid_from": "validFrom", "valid_to": "validTo",
+}
+_LICENCE_LICENSEE_COLUMN_MAP = {
+    "licence_id": "licenceId", "operator_id": "operatorId",
+    "valid_from": "validFrom", "valid_to": "validTo", "interest_pct": "interestPct",
+}
+
+_CYPHER_MERGE_LICENCE_OPERATOR = """
+UNWIND $rows AS row
+MATCH (o:Operator {operatorId: row.operatorId})
+MATCH (lb:LicenceBlock {blockId: row.licenceId})
+MERGE (o)-[r:OPERATOR_OF {validFrom: date(row.validFrom)}]->(lb)
+SET r.validTo = CASE row.validTo WHEN '' THEN null ELSE date(row.validTo) END
+RETURN count(*) AS matched
+"""
+
+_CYPHER_MERGE_LICENCE_LICENSEE = """
+UNWIND $rows AS row
+MATCH (o:Operator {operatorId: row.operatorId})
+MATCH (lb:LicenceBlock {blockId: row.licenceId})
+MERGE (o)-[r:LICENSEE_OF {validFrom: date(row.validFrom)}]->(lb)
+SET r.validTo = CASE row.validTo WHEN '' THEN null ELSE date(row.validTo) END,
+    r.interestPct = toFloat(row.interestPct)
+RETURN count(*) AS matched
+"""
+
 
 # ---------------------------------------------------------------------------
 # Neo4jLoader
@@ -816,6 +844,18 @@ class Neo4jLoader:
             session.run(_CYPHER_DERIVE_BASIN_BLOCKS).consume()
         return total
 
+    def load_licence_relationships(
+        self, licence_operators_csv_path: Path, licence_licensees_csv_path: Path
+    ) -> int:
+        """Load operatorship and licensee periods, rejecting missing endpoints."""
+        operators = self._read_csv(licence_operators_csv_path, _LICENCE_OPERATOR_COLUMN_MAP)
+        licensees = self._read_csv(licence_licensees_csv_path, _LICENCE_LICENSEE_COLUMN_MAP)
+        return self._execute_relationship_batch(
+            _CYPHER_MERGE_LICENCE_OPERATOR, operators, "Operator-OPERATOR_OF->LicenceBlock"
+        ) + self._execute_relationship_batch(
+            _CYPHER_MERGE_LICENCE_LICENSEE, licensees, "Operator-LICENSEE_OF->LicenceBlock"
+        )
+
     def run_cypher_file(self, cypher_path: Path) -> None:
         """Execute each statement in a Cypher script and surface its result."""
         if not cypher_path.exists():
@@ -928,6 +968,11 @@ def main() -> None:
         loader.load_survey_relationships(
             data_dir / "surveys.csv", data_dir / "survey_operators.csv"
         )
+        # The synthetic demo has no licence-history CSVs.
+        if (data_dir / "licence_operators.csv").exists() or (data_dir / "licence_licensees.csv").exists():
+            loader.load_licence_relationships(
+                data_dir / "licence_operators.csv", data_dir / "licence_licensees.csv"
+            )
 
         counts = loader.validate_graph(data_dir / "wells.csv")
         for label, count in sorted(counts.items()):

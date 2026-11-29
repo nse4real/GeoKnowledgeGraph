@@ -4,6 +4,7 @@ import csv
 import sys
 import tempfile
 import unittest
+from unittest.mock import MagicMock
 from datetime import date
 from pathlib import Path
 
@@ -45,9 +46,34 @@ RAW = {
     "licence": [
         {"prlName": "064", "prlMainArea": "Barents sea", "prlDateGranted": "01.06.1981",
          "prlNpdidLicence": "555"},
+        {"prlName": "999", "prlMainArea": "North sea", "prlDateGranted": "01.01.2000",
+         "prlNpdidLicence": "999"},
     ],
     "company": [
         {"cmpLongName": "Equinor Energy AS", "cmpNpdidCompany": "42", "cmpNationCode": "NO"},
+        {"cmpLongName": "History Company AS", "cmpNpdidCompany": "43", "cmpNationCode": "GB"},
+    ],
+    "licence_oper_hst": [
+        {"prlName": "064", "prlNpdidLicence": "555", "cmpNpdidCompany": "43",
+         "cmpLongName": "History Company AS", "prlOperDateValidFrom": "01.06.1981",
+         "prlOperDateValidTo": "27.01.2022"},
+        {"prlName": "064", "prlNpdidLicence": "555", "cmpNpdidCompany": "42",
+         "cmpLongName": "An earlier company name", "prlOperDateValidFrom": "28.01.2022",
+         "prlOperDateValidTo": ""},
+        # Unused licence: filtered before validating dates or adding its company.
+        {"prlName": "999", "prlNpdidLicence": "999", "cmpNpdidCompany": "99",
+         "cmpLongName": "Unused AS", "prlOperDateValidFrom": "", "prlOperDateValidTo": ""},
+    ],
+    "licence_licensee_hst": [
+        {"prlName": "064", "prlNpdidLicence": "555", "cmpNpdidCompany": "44",
+         "cmpLongName": "Partner AS", "prlLicenseeDateValidFrom": "01.06.1981",
+         "prlLicenseeDateValidTo": "", "prlLicenseeInterest": "90.000000"},
+        {"prlName": "064", "prlNpdidLicence": "555", "cmpNpdidCompany": "43",
+         "cmpLongName": "History Company AS", "prlLicenseeDateValidFrom": "01.06.1981",
+         "prlLicenseeDateValidTo": "27.01.2022", "prlLicenseeInterest": "10.000000"},
+        {"prlName": "999", "prlNpdidLicence": "999", "cmpNpdidCompany": "99",
+         "cmpLongName": "Unused AS", "prlLicenseeDateValidFrom": "",
+         "prlLicenseeDateValidTo": "", "prlLicenseeInterest": "invalid"},
     ],
     "survey": [
         {"seaName": "ST0001", "seaNpdidSurvey": "9", "seaStatus": "Ferdig",
@@ -102,9 +128,109 @@ class TransformTest(unittest.TestCase):
         self.assertEqual((survey["basin"], survey["year"]), ("NCS-BARENTS-SEA", "2001"))
 
     def test_headers_match_loader(self):
+        import neo4j_loader as loader
+
+        self.assertEqual(fetch.HEADERS["licence_operators.csv"],
+                         list(loader._LICENCE_OPERATOR_COLUMN_MAP))
+        self.assertEqual(fetch.HEADERS["licence_licensees.csv"],
+                         list(loader._LICENCE_LICENSEE_COLUMN_MAP))
         for name, header in fetch.HEADERS.items():
             with (self.out / name).open(encoding="utf-8") as fh:
                 self.assertEqual(fh.readline().strip().split(","), header, name)
+
+    def test_licence_history_and_company_preservation(self):
+        self.assertEqual(_read(self.out / "licence_operators.csv"), [
+            {"licence_id": "PL064", "operator_id": "CMP-43", "valid_from": "1981-06-01",
+             "valid_to": "2022-01-27"},
+            {"licence_id": "PL064", "operator_id": "CMP-42", "valid_from": "2022-01-28",
+             "valid_to": ""},
+        ])
+        partners = _read(self.out / "licence_licensees.csv")
+        self.assertEqual(len(partners), 2)
+        self.assertEqual(partners[0], {
+            "licence_id": "PL064", "operator_id": "CMP-44", "valid_from": "1981-06-01",
+            "valid_to": "", "interest_pct": "90.000000",
+        })
+        operators = _read(self.out / "operators.csv")
+        self.assertEqual([row["operator_id"] for row in operators], ["CMP-42", "CMP-43", "CMP-44"])
+        self.assertEqual([row["country"] for row in operators], ["NO", "GB", ""])
+        self.assertEqual((self.out / "operators.csv").read_bytes().splitlines()[1],
+                         b"CMP-42,Equinor Energy AS,NO,,,,,SODIR-FACTPAGES")
+        self.assertEqual(len(_read(self.out / "licence_blocks.csv")), 1)
+
+    def write_history(self, table, rows):
+        with (self.raw / f"{table}.csv").open("w", encoding="utf-8", newline="") as fh:
+            writer = csv.DictWriter(fh, fieldnames=list(RAW[table][0]))
+            writer.writeheader()
+            writer.writerows(rows)
+
+    def test_invalid_periods_fail(self):
+        for table, prefix in (("licence_oper_hst", "prlOper"),
+                              ("licence_licensee_hst", "prlLicensee")):
+            row = RAW[table][0]
+            for rows in (
+                [row, row],
+                [{**row, f"{prefix}DateValidFrom": ""}],
+                [{**row, f"{prefix}DateValidTo": "31.05.1981"}],
+            ):
+                with self.subTest(table=table, rows=rows):
+                    self.write_history(table, rows)
+                    with self.assertRaises(ValueError):
+                        fetch.transform(self.raw, self.out, date(2026, 11, 29))
+            self.write_history(table, RAW[table])
+
+    def test_invalid_interest_fails(self):
+        for interest in ("", "not a number", "NaN", "inf", "-0.1", "100.1"):
+            with self.subTest(interest=interest):
+                self.write_history("licence_licensee_hst", [
+                    {**RAW["licence_licensee_hst"][0], "prlLicenseeInterest": interest},
+                ])
+                with self.assertRaises(ValueError):
+                    fetch.transform(self.raw, self.out, date(2026, 11, 29))
+
+    def test_interest_boundaries_and_successive_periods(self):
+        row = RAW["licence_licensee_hst"][0]
+        self.write_history("licence_licensee_hst", [
+            {**row, "prlLicenseeDateValidTo": "27.01.2022", "prlLicenseeInterest": "0"},
+            {**row, "prlLicenseeDateValidFrom": "28.01.2022", "prlLicenseeInterest": "100"},
+        ])
+        fetch.transform(self.raw, self.out, date(2026, 11, 29))
+        self.assertEqual([r["interest_pct"] for r in _read(self.out / "licence_licensees.csv")],
+                         ["0", "100"])
+
+    def test_loader_counts_history_rows_and_passes_period_properties(self):
+        from neo4j_loader import Neo4jLoader
+
+        loader = Neo4jLoader.__new__(Neo4jLoader)
+        loader._batch_size = 500
+        loader._session = MagicMock()
+        session = loader._session.return_value.__enter__.return_value
+        session.run.return_value.single.return_value = {"matched": 2}
+        self.assertEqual(loader.load_licence_relationships(
+            self.out / "licence_operators.csv", self.out / "licence_licensees.csv"
+        ), 4)
+        periods = [call.kwargs["rows"] for call in session.run.call_args_list]
+        self.assertEqual(periods[0][0], {
+            "licenceId": "PL064", "operatorId": "CMP-43",
+            "validFrom": "1981-06-01", "validTo": "2022-01-27",
+        })
+        self.assertEqual(periods[1][0]["interestPct"], "90.000000")
+        self.assertIsNone(periods[1][0]["validTo"])
+
+    def test_loader_rejects_missing_history_endpoints(self):
+        from neo4j_loader import Neo4jLoader
+
+        for counts, relationship in (([0], "OPERATOR_OF"), ([2, 0], "LICENSEE_OF")):
+            with self.subTest(relationship=relationship):
+                loader = Neo4jLoader.__new__(Neo4jLoader)
+                loader._batch_size = 500
+                loader._session = MagicMock()
+                session = loader._session.return_value.__enter__.return_value
+                session.run.return_value.single.side_effect = [{"matched": n} for n in counts]
+                with self.assertRaisesRegex(ValueError, relationship + ".*unmatched endpoints"):
+                    loader.load_licence_relationships(
+                        self.out / "licence_operators.csv", self.out / "licence_licensees.csv"
+                    )
 
 
 if __name__ == "__main__":

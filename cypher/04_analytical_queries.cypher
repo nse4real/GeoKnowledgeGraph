@@ -337,3 +337,38 @@ UNWIND range(0, size(checks) - 1) AS i
 WITH i, checks[i] AS c
 RETURN c.check AS check, c.rows AS rows
 ORDER BY i;
+
+
+// =============================================================================
+// G — LICENCE HISTORY
+// =============================================================================
+
+// ---------------------------------------------------------------------------
+// Q15 — Operatorship timeline of one licence
+// ---------------------------------------------------------------------------
+// Business context: FactPages operatorship periods for a production licence;
+// dates are inclusive and a null end date denotes the current period.
+// Cypher features : anchored lookup, temporal relationship properties.
+// ---------------------------------------------------------------------------
+WITH 'PL 001' AS licenceName
+MATCH (o:Operator)-[p:OPERATOR_OF]->(lb:LicenceBlock {name: licenceName})
+RETURN o.name AS company, p.validFrom AS validFrom, p.validTo AS validTo
+ORDER BY validFrom, company, o.operatorId, validTo, lb.blockId;
+
+
+// ---------------------------------------------------------------------------
+// Q16 — Partner network: companies with overlapping licensee periods
+// ---------------------------------------------------------------------------
+// Business context: count distinct licences shared at overlapping times.
+// FactPages end dates are inclusive; an open end extends indefinitely.
+// Cypher features : symmetric pattern, interval overlap, distinct aggregation.
+// ---------------------------------------------------------------------------
+MATCH (a:Operator)-[pa:LICENSEE_OF]->(lb:LicenceBlock)<-[pb:LICENSEE_OF]-(b:Operator)
+WHERE a.operatorId < b.operatorId
+  AND pa.validFrom <= coalesce(pb.validTo, date('9999-12-31'))
+  AND pb.validFrom <= coalesce(pa.validTo, date('9999-12-31'))
+RETURN a.name AS companyA, b.name AS companyB,
+       a.operatorId AS companyAId, b.operatorId AS companyBId,
+       count(DISTINCT lb) AS sharedLicences
+ORDER BY sharedLicences DESC, companyA, companyB, companyAId, companyBId
+LIMIT 15;

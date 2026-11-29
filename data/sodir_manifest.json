@@ -2,7 +2,7 @@
   "source_id": "SODIR-FACTPAGES",
   "publisher": "Norwegian Offshore Directorate (Sokkeldirektoratet)",
   "licence": "NLOD 2.0 https://data.norge.no/nlod/en/2.0",
-  "retrieved_at": "2026-11-29T19:16:47+00:00",
+  "retrieved_at": "2026-11-29T21:39:14+00:00",
   "tables": {
     "wellbore_exploration_all": {
       "url": "https://factpages.sodir.no/public?/Factpages/external/tableview/wellbore_exploration_all&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
@@ -19,6 +19,16 @@
       "sha256": "85e65d0b3e576bd1c9913c149bed123fefdb8ba87660493e47bd722993b7cce5",
       "rows": 1814
     },
+    "licence_oper_hst": {
+      "url": "https://factpages.sodir.no/public?/Factpages/external/tableview/licence_oper_hst&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
+      "sha256": "34b2950c3ff4e8cd42a9e9db204a37f1c7715330029ebabfdfb28025c3a4dcf9",
+      "rows": 3942
+    },
+    "licence_licensee_hst": {
+      "url": "https://factpages.sodir.no/public?/Factpages/external/tableview/licence_licensee_hst&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
+      "sha256": "facbdf91dcca7ba42471a6412ff134950e649436c66770cbbed507e8893e2956",
+      "rows": 33373
+    },
     "company": {
       "url": "https://factpages.sodir.no/public?/Factpages/external/tableview/company&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
       "sha256": "36826079f0384eb318937909a5b74028bafd6690bc151bbc194e059946a6b5e9",
@@ -34,12 +44,14 @@
     "data_sources.csv": 1,
     "basins.csv": 3,
     "licence_blocks.csv": 598,
-    "operators.csv": 198,
+    "operators.csv": 358,
     "formations.csv": 137,
     "surveys.csv": 3179,
     "wells.csv": 2015,
     "well_operators.csv": 2015,
     "well_formations.csv": 25347,
-    "survey_operators.csv": 3179
+    "survey_operators.csv": 3179,
+    "licence_operators.csv": 1731,
+    "licence_licensees.csv": 18522
   }
 }
