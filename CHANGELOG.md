@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.2.0] - 2026-11-29
 
 ### Added
 
@@ -29,4 +29,5 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 - Domain-truth documentation.
 
+[0.2.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.2.0
 [0.1.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.1.0
