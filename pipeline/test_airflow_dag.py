@@ -20,7 +20,6 @@ class AirflowDagTests(unittest.TestCase):
             with patch.dict(os.environ, {
                 "AIRFLOW_HOME": home,
                 "AIRFLOW__CORE__LOAD_EXAMPLES": "False",
-                "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN": "sqlite:///:memory:",
             }):
                 from airflow.models import DagBag, Variable
 
