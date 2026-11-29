@@ -77,7 +77,7 @@ Key decisions:
 - **Formation depths live on `PENETRATES`.** A formation's depth differs in every well, so the FactPages-reported measured top and base are properties of the well–formation intersection.
 - **`Basin → LicenceBlock → Well` hierarchy.** Regulators award acreage as licences, so queries can roll wells up by licence and area.
 - **Distances and drilled formation order are computed in queries**, from coordinates and tops, so they never go stale.
-- **Provenance.** Every node carries a `sourceId`, and each domain-node ID embeds its FactPages NPDID. `data/sodir_manifest.json` records URLs, retrieval time and checksums.
+- **Provenance.** Every node carries a `sourceId`, and each domain-node ID embeds its FactPages NPDID. `data/sodir_manifest.json` records URLs, retrieval time and SHA-256 checksums of the upstream FactPages downloads.
 - **`uwi` on `Well`** holds the Norwegian NPDID, because Norway does not use UWIs.
 
 The synthetic demo (`cypher/02`, `03`) uses the same labels plus illustrative `NEAR_WELL`, `OVERLIES` and `JV_PARTNER_WITH` edges.
@@ -203,7 +203,7 @@ ORDER BY p.topDepth_m;
 
 ## Data
 
-**Real data (default, `data/`).** Exploration wellbores, formation tops, production licences, companies and completed seismic surveys from the [Norwegian Offshore Directorate FactPages](https://factpages.sodir.no), used under the [Norwegian Licence for Open Government Data (NLOD) 2.0](https://data.norge.no/nlod/en/2.0). Retrieval time, source URLs and SHA-256 checksums are in `data/sodir_manifest.json`. In this dataset a `Basin` is one of the three NCS main areas (North Sea, Norwegian Sea, Barents Sea) and a `LicenceBlock` is a production licence.
+**Real data (default, `data/`).** Exploration wellbores, formation tops, production licences, companies and completed seismic surveys from the [Norwegian Offshore Directorate FactPages](https://factpages.sodir.no), used under the [Norwegian Licence for Open Government Data (NLOD) 2.0](https://data.norge.no/nlod/en/2.0). Retrieval time, source URLs and SHA-256 checksums of the upstream FactPages downloads are in `data/sodir_manifest.json`. In this dataset a `Basin` is one of the three NCS main areas (North Sea, Norwegian Sea, Barents Sea) and a `LicenceBlock` is a production licence.
 
 **Synthetic data (`data/synthetic/`, and `cypher/02`/`03`).** Hand-written demo nodes plus generated `SYN-` wells. The hand-written records reuse real basin, field and company names with invented geology and ownership; treat them as illustrative only, not as facts about those fields.
 
@@ -246,4 +246,6 @@ Install these from `pipeline/requirements.txt`. The optional DAG uses the Neo4j 
 
 ## Licence
 
-MIT. All synthetic data is freely reusable.
+- Code: [MIT](LICENSE).
+- Real NCS data (`data/*.csv` and `data/sodir_manifest.json`): [NLOD 2.0](https://data.norge.no/nlod/en/2.0). The CSVs are a filtered, transformed extract of FactPages; changes are described in [data/README.md](data/README.md). Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate. Source: [FactPages](https://factpages.sodir.no).
+- `data/synthetic/` is illustrative data authored and generated in this repository; MIT like the code.

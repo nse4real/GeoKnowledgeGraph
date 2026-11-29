@@ -4,7 +4,8 @@
 
 Source: [Norwegian Offshore Directorate FactPages](https://factpages.sodir.no), published under the
 [Norwegian Licence for Open Government Data (NLOD) 2.0](https://data.norge.no/nlod/en/2.0).
-Retrieved 2026-11-29T19:16:47+00:00. Source URLs, SHA-256 checksums and row counts are in `sodir_manifest.json`.
+Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate.
+Retrieved 2026-11-29T19:16:47+00:00. Source URLs, SHA-256 checksums of the upstream FactPages downloads and row counts are in `sodir_manifest.json`.
 
 Refresh (downloads to `data/raw/sodir/`, which is git-ignored, then rewrites the CSVs):
 
