@@ -28,10 +28,10 @@ python pipeline/fetch_sodir_data.py --offline  # re-transform existing raw files
 
 What is kept and how it maps to the graph:
 
-- **Well**: drilled exploration wellbores with a total depth, a known production licence and at least one formation top. `uwi` holds the Norwegian NPDID (Norway has no UWI).
+- **Well**: drilled exploration wellbores with a total depth, a known production licence and at least one formation top. `uwi` holds the Norwegian NPDID (Norway has no UWI). `Well.tdM` is the total measured length from the kelly bushing to total depth (driller's depth); `Well.waterDepthM` is the FactPages water depth from mean sea level to the sea floor.
 - **Formation**: formation-level lithostratigraphic units; `domain_tags` holds the parent group.
 - **Well.content**: the well result FactPages reports (OIL, GAS, OIL/GAS, DRY, SHOWS...).
-- **PENETRATES**: per-well formation top and base depths, copied as FactPages reports them. `fluid_type` is set to the well result when FactPages names that formation as hydrocarbon-bearing (1,311 intervals). Hydrocarbons reported only at group level (e.g. BRENT GP) are not assigned to a formation.
+- **PENETRATES**: `topDepth_m` and `baseDepth_m` (`top_depth_m` and `base_depth_m` in the CSV) copy FactPages `lsuTopDepth` and `lsuBottomDepth`: measured depth along the wellbore from the kelly bushing (mMD RKB). These are FactPages interpretations and may change. `Well.tdM` has the same kelly-bushing reference, so `baseDepth_m <= tdM` is a valid check. In deviated wells, faults or salt, a top might not be a true stratigraphic top. A formation can have several tops in one well; the transform keeps the first one. See the [FactPages wellbore attributes](https://factpages.sodir.no/en/wellbore/Attributes). `fluid_type` is set to the well result when FactPages names that formation as hydrocarbon-bearing (1,311 intervals). Hydrocarbons reported only at group level (e.g. BRENT GP) are not assigned to a formation.
 - **LicenceBlock**: production licences (`PL064` etc.). **Basin**: the three NCS main areas.
 - **Operator**: drilling operators and survey companies. `DRILLED_BY.stake_pct` is empty: FactPages gives the drilling operator, not equity.
 - **Survey**: completed 2D/3D/4D conventional and ocean-bottom seismic surveys, linked to their area and reporting company.

@@ -1,6 +1,6 @@
 # GeoKnowledgeGraph
 
-A production-grade knowledge graph for geoscience data — modelling relationships between seismic surveys, wells, geological formations, operators, and sedimentary basins across five global exploration provinces.
+A knowledge graph of real open geoscience data for one jurisdiction, the Norwegian Continental Shelf (NCS), published by the Norwegian Offshore Directorate. It models the three NCS main areas as `:Basin` nodes and production licences as `:LicenceBlock` nodes, alongside exploration wellbores, formation tops, drilling operators and seismic surveys.
 
 Built to demonstrate graph data modelling, metadata-driven ETL pipeline design, and domain knowledge in oil &amp; gas and frontier exploration data workflows.
 
@@ -8,9 +8,9 @@ Built to demonstrate graph data modelling, metadata-driven ETL pipeline design, 
 
 ## Why a graph?
 
-Upstream geoscience data is inherently relational in ways that a tabular schema struggles with. A well does not simply exist in a basin — it was drilled by an operator holding a licence in a specific block, penetrated a sequence of formations at specific depths, and sits within the footprint of a seismic survey acquired years earlier by a JV consortium. A knowledge graph encodes these relationships as first-class citizens, enabling traversal queries that would require four or five joins in a relational schema to express as natural, readable Cypher.
+Upstream geoscience data is inherently relational in ways that a tabular schema struggles with. A well does not simply exist in an NCS main area — it was drilled by a company within a production licence and penetrated a sequence of formations at reported measured depths. Wells can be compared by their surface coordinates, while seismic surveys connect separately to their NCS main area and reporting company. A knowledge graph encodes these relationships as first-class citizens, enabling traversal queries that would require four or five joins in a relational schema to express as natural, readable Cypher.
 
-This project demonstrates that capability applied to realistic upstream data.
+This project demonstrates that capability applied to real open NCS data.
 
 ---
 
@@ -45,10 +45,10 @@ graph LR
 
 Key decisions:
 
-- **Formation depths live on `PENETRATES`.** A formation's depth differs in every well, so the real top and base are properties of the well–formation intersection.
+- **Formation depths live on `PENETRATES`.** A formation's depth differs in every well, so the FactPages-reported measured top and base are properties of the well–formation intersection.
 - **`Basin → LicenceBlock → Well` hierarchy.** Regulators award acreage as licences, so queries can roll wells up by licence and area.
-- **Distances and stratigraphic order are computed in queries**, from coordinates and tops, so they never go stale.
-- **Provenance.** Every node carries a `sourceId`, and its ID embeds the FactPages NPDID. `data/sodir_manifest.json` records URLs, retrieval time and checksums.
+- **Distances and drilled formation order are computed in queries**, from coordinates and tops, so they never go stale.
+- **Provenance.** Every node carries a `sourceId`, and each domain-node ID embeds its FactPages NPDID. `data/sodir_manifest.json` records URLs, retrieval time and checksums.
 - **`uwi` on `Well`** holds the Norwegian NPDID, because Norway does not use UWIs.
 
 The synthetic demo (`cypher/02`, `03`) uses the same labels plus illustrative `NEAR_WELL`, `OVERLIES` and `JV_PARTNER_WITH` edges.
@@ -59,22 +59,24 @@ The synthetic demo (`cypher/02`, `03`) uses the same labels plus illustrative `N
 
 `cypher/04_analytical_queries.cypher` holds 14 queries over the real NCS graph. All 14 were run against Neo4j 5.26 with the committed data; each returns in under 350 ms on a laptop. Sample findings below come from those runs.
 
+In this repository a discovery is a wellbore whose FactPages-reported result (content) is OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE; it is not the regulator's formal discovery register.
+
 | # | Question | Cypher feature | Sample finding |
 |---|---|---|---|
-| Q1 | Wildcat discovery rate by area and decade | Basin→licence→well path, conditional aggregation | Barents Sea: 39% in the 1980s, 52% in the 2010s |
-| Q2 | Top hydrocarbon-bearing formations per area | Ordered `collect()[0..5]` top-N | North Sea: Tarbert Fm (76 wells); Norwegian Sea: Garn Fm; Barents Sea: Stø Fm |
-| Q3 | Company exploration league table | `WITH ... WHERE` after aggregation | Den norske stats oljeselskap: 268 wells, 63% success |
+| Q1 | Wildcat discovery rate by area and decade — share of wildcats that are discoveries under the repository definition, not a formal discovery count | Basin→licence→well path, conditional aggregation | Barents Sea: 39% in the 1980s, 52% in the 2010s |
+| Q2 | Top hydrocarbon-bearing formations per area — formation-level only; group-level hydrocarbon reports are not counted | Ordered `collect()[0..5]` top-N | North Sea: Tarbert Fm (76 wells); Norwegian Sea: Garn Fm; Barents Sea: Stø Fm |
+| Q3 | Company exploration league table — companies are drilling operators (legal entities), not equity holders; discovery uses the repository definition | `WITH ... WHERE` after aggregation | Den norske stats oljeselskap: 268 wells, 63% success |
 | Q4 | Stratigraphic column of one well | Relationship properties | 7120/8-1: Torsk → Kveite → Kolmule → … |
 | Q5 | Formation depth window per area | `percentileCont` | Kolmule Fm, Barents Sea: median top 676 m (141 wells) |
-| Q6 | Which formation sits on which, derived from wells | Ordered `collect` + index pairs | Balder over Sele in 1,099 wells |
-| Q7 | Offset wells within 25 km | `point.distance()` computed at query time | 12 offsets around 7120/8-1 |
-| Q8 | Dry wildcats closest to a discovery | Spatial nearest neighbour | 7122/7-5 (dry) is 1.6 km from 7122/7-6 (oil/gas) |
-| Q9 | Licence scorecard | Hierarchy aggregation | PL 050: 61 wells, 49 discoveries |
+| Q6 | Most common drilled succession — formation B directly below formation A in the drilled order; not proof of stratigraphic superposition (deviation, faults, repeats); tied tops are ordered by name, an approximation | Ordered `collect` + index pairs | Balder directly above Sele in the drilled order in 1,099 wells |
+| Q7 | Offset wells within 25 km — WGS84 geodesic distance between surface well locations (Neo4j point.distance), not seismic coverage or reservoir connectivity | `point.distance()` computed at query time | 12 offsets around 7120/8-1 |
+| Q8 | Dry Barents Sea wildcats closest to a discovery under the repository definition — WGS84 geodesic distance between surface well locations (Neo4j point.distance), not seismic coverage or reservoir connectivity | Spatial nearest neighbour | 7122/7-5 (dry) is 1.6 km from 7122/7-6 (oil/gas) |
+| Q9 | Licence scorecard — discoveries use the repository definition | Hierarchy aggregation | PL 050: 61 wells, 49 discoveries |
 | Q10 | Companies that drilled on the same licence | Symmetric pattern, de-duplicated | Statoil entities share up to 17 licences |
 | Q11 | Shortest company-to-company route | Bounded `shortestPath()` with path predicate | Lundin → Norsk Hydro in 8 hops |
 | Q12 | Seismic acquisition by area, type, decade | Grouped aggregation | 2D dominates the Barents Sea until the 1990s |
-| Q13 | Who shoots 4D seismic, and do they drill? | `COUNT {}` subquery | Equinor Energy AS: 74 4D surveys |
-| Q14 | Data quality gate | `COUNT {}` checks unwound to rows | 5 formation bases below TD; 1 inverted interval (source data) |
+| Q13 | Which companies report 4D seismic, and did they operate exploration drilling? | `COUNT {}` subquery | Equinor Energy AS: 74 4D surveys |
+| Q14 | Data quality gate (eight report-only checks) | `COUNT {}` checks unwound to rows | 5 formation bases below TD; 1 inverted interval (source data) |
 
 ---
 

@@ -25,6 +25,18 @@ Which records are kept:
   - Formation-level lithostratigraphic tops for those wells. Depths are copied
     as FactPages reports them; no conversion is applied.
   - Completed 2D/3D/4D seismic surveys.
+
+Depth semantics (https://factpages.sodir.no/en/wellbore/Attributes):
+  - top_depth_m and base_depth_m (PENETRATES.topDepth_m/baseDepth_m) copy
+    FactPages lsuTopDepth/lsuBottomDepth: measured depth along the wellbore from
+    the kelly bushing (mMD RKB). These FactPages interpretations may change.
+  - In deviated wells, faults or salt, a top might not be a true stratigraphic
+    top. A formation can have several tops in one well; the transform keeps the
+    first one.
+  - td_m (Well.tdM) is total measured length from the kelly bushing to total
+    depth (driller's depth), with the same reference, so base <= TD is a valid
+    check. water_depth_m (Well.waterDepthM) is FactPages water depth from mean
+    sea level to the sea floor.
 """
 
 from __future__ import annotations

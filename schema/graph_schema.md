@@ -62,6 +62,9 @@ In the real data this is a production licence.
 ### Well
 
 Exploration wellbores that were drilled, have a total depth, a known licence and at least one formation top.
+`tdM` is the total measured length from the kelly bushing to total depth (driller's depth).
+`waterDepthM` is the FactPages water depth from mean sea level to the sea floor. See the
+[FactPages wellbore attributes](https://factpages.sodir.no/en/wellbore/Attributes).
 
 | Property | Type | Real | Notes |
 |---|---|---|---|
@@ -138,12 +141,19 @@ Completed 2D, 3D and 4D seismic surveys.
 | `(Survey)-[:ACQUIRED_BY]->(Operator)` | `role` | 3,179 | `survey_operators.csv` |
 | `(Operator)-[:OPERATES_IN]->(Basin)` | — | 176 | Derived: basins where the company drilled a well |
 
-`PENETRATES` depths are copied exactly as FactPages reports them. `fluidType` holds the well result
-on the 1,311 formations FactPages names as hydrocarbon-bearing. Hydrocarbons reported only at group
-level (e.g. `BRENT GP`) are not pushed down to a single formation.
+`DRILLED_BY` identifies the company that operated the drilling of that wellbore. It does not
+represent equity, the licensee group or today's licence operator.
+
+`PENETRATES.topDepth_m` and `baseDepth_m` copy FactPages `lsuTopDepth` and `lsuBottomDepth`:
+measured depth along the wellbore from the kelly bushing (mMD RKB). These are FactPages
+interpretations and may change. `Well.tdM` has the same kelly-bushing reference, so
+`baseDepth_m <= tdM` is a valid check. In deviated wells, faults or salt, a top might not be a true
+stratigraphic top. A formation can have several tops in one well; the transform keeps the first one.
+`fluidType` holds the well result on the 1,311 formations FactPages names as hydrocarbon-bearing.
+Hydrocarbons reported only at group level (e.g. `BRENT GP`) are not pushed down to a single formation.
 
 The synthetic demo (`cypher/03`) also creates `NEAR_WELL`, `OVERLIES` and `JV_PARTNER_WITH`. The real
-graph does not store these: distances and stratigraphic order are computed at query time instead
+graph does not store these: distances and drilled formation order are computed at query time instead
 (queries Q6–Q8 in `cypher/04_analytical_queries.cypher`).
 
 ## Constraints and indexes
@@ -162,11 +172,11 @@ this costs nothing measurable; at national scale add `CREATE INDEX FOR (w:Well) 
 ## Design decisions
 
 - **Depths on the relationship, not the formation.** A formation's depth differs in every well, so
-  the real top and base sit on `PENETRATES`.
+  the FactPages-reported measured top and base sit on `PENETRATES`.
 - **Hierarchy as edges, keys as properties.** `Basin → LicenceBlock → Well` is modelled as edges for
   traversal. `Well.basin` and `Well.blockId` are kept as indexed properties for cheap filters.
 - **Derived edges only where they are cheap and exact.** `OPERATES_IN` and `Basin-CONTAINS` are
-  derived on load. Distances and stratigraphic order are computed in queries, so they can never go
-  stale.
+  derived on load. Distances and drilled formation order are computed in queries, so they can never
+  go stale.
 - **Source IDs kept.** Every ID embeds the FactPages NPDID, so any node can be traced back to its
   FactPages record.
