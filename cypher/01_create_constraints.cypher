@@ -69,6 +69,15 @@ CREATE CONSTRAINT datasource_id IF NOT EXISTS
   FOR (ds:DataSource)
   REQUIRE ds.sourceId IS UNIQUE;
 
+// Official FactPages discovery register entries and fields, keyed by NPDID.
+CREATE CONSTRAINT discovery_id IF NOT EXISTS
+  FOR (d:Discovery)
+  REQUIRE d.discoveryId IS UNIQUE;
+
+CREATE CONSTRAINT field_id IF NOT EXISTS
+  FOR (f:Field)
+  REQUIRE f.fieldId IS UNIQUE;
+
 
 // -----------------------------------------------------------------------------
 // SECTION 2 — PROPERTY EXISTENCE CONSTRAINTS  (Neo4j Enterprise only)

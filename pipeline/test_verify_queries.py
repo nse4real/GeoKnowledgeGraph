@@ -11,7 +11,7 @@ class VerifyQueriesTests(unittest.TestCase):
     def test_query_ids_match_script(self):
         script = (ROOT / "cypher" / "04_analytical_queries.cypher").read_text(encoding="utf-8")
         self.assertEqual(len(split_cypher_statements(script)), len(QUERY_IDS))
-        self.assertEqual(QUERY_IDS, [f"Q{i}" for i in range(1, 17)])
+        self.assertEqual(QUERY_IDS, [f"Q{i}" for i in range(1, 19)])
 
     def test_all_rows_columns_and_counts_are_compared(self):
         baseline = query_snapshot("Q1", ["name", "value"], [

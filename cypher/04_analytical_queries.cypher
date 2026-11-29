@@ -372,3 +372,44 @@ RETURN a.name AS companyA, b.name AS companyB,
        count(DISTINCT lb) AS sharedLicences
 ORDER BY sharedLicences DESC, companyA, companyB, companyAId, companyBId
 LIMIT 15;
+
+
+// =============================================================================
+// H — DISCOVERY REGISTER AND FIELDS
+// =============================================================================
+
+// ---------------------------------------------------------------------------
+// Q17 — Discovery definition check: distinct loaded wells in each category
+// ---------------------------------------------------------------------------
+// The repository's well-result definition is unchanged. The register definition
+// means a well has at least one DISCOVERED edge. Null content is not a repository
+// discovery; OPTIONAL MATCH retains categories with zero matching wells.
+// ---------------------------------------------------------------------------
+WITH [
+  {category: 'both', repo: true, register: true},
+  {category: 'well result only', repo: true, register: false},
+  {category: 'register only', repo: false, register: true}
+] AS categories
+UNWIND range(0, size(categories) - 1) AS i
+WITH i, categories[i] AS c
+OPTIONAL MATCH (w:Well)
+WHERE coalesce(w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'], false) = c.repo
+  AND EXISTS { (w)-[:DISCOVERED]->(:Discovery) } = c.register
+WITH i, c.category AS category, count(DISTINCT w) AS wells
+RETURN category, wells
+ORDER BY i;
+
+
+// ---------------------------------------------------------------------------
+// Q18 — Fields ranked by loaded discovery register entries
+// ---------------------------------------------------------------------------
+// Counts and earliest year cover only entries linked to loaded discovery wells,
+// not the entire register. OPERATED_BY represents the current field operator.
+// ---------------------------------------------------------------------------
+MATCH (d:Discovery)-[:PART_OF]->(f:Field)
+WITH f, count(DISTINCT d) AS loadedDiscoveries, min(d.discoveryYear) AS earliestDiscoveryYear
+OPTIONAL MATCH (f)-[:OPERATED_BY]->(o:Operator)
+RETURN f.name AS field, o.name AS operator, f.status AS status,
+       loadedDiscoveries, earliestDiscoveryYear
+ORDER BY loadedDiscoveries DESC, field, f.fieldId, o.operatorId
+LIMIT 15;

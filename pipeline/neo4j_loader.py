@@ -494,6 +494,66 @@ SET r.validTo = CASE row.validTo WHEN '' THEN null ELSE date(row.validTo) END,
 RETURN count(*) AS matched
 """
 
+_DISCOVERY_COLUMN_MAP = {
+    "discovery_id": "discoveryId", "name": "name", "well_id": "wellId",
+    "discovery_year": "discoveryYear", "hc_type": "hcType", "status": "status",
+    "field_id": "fieldId", "source_id": "sourceId",
+}
+_FIELD_COLUMN_MAP = {
+    "field_id": "fieldId", "name": "name", "status": "status", "hc_type": "hcType",
+    "main_area": "mainArea", "operator_id": "operatorId", "source_id": "sourceId",
+}
+
+_CYPHER_MERGE_DISCOVERY = """
+UNWIND $rows AS row
+MERGE (d:Discovery {discoveryId: row.discoveryId})
+SET d += {
+  name          : row.name,
+  discoveryYear : toInteger(row.discoveryYear),
+  hcType        : row.hcType,
+  status        : row.status,
+  sourceId      : row.sourceId,
+  loadedAt      : datetime()
+}
+"""
+
+_CYPHER_MERGE_FIELD = """
+UNWIND $rows AS row
+MERGE (f:Field {fieldId: row.fieldId})
+SET f += {
+  name      : row.name,
+  status    : row.status,
+  hcType    : row.hcType,
+  mainArea  : row.mainArea,
+  sourceId  : row.sourceId,
+  loadedAt  : datetime()
+}
+"""
+
+_CYPHER_MERGE_WELL_DISCOVERY = """
+UNWIND $rows AS row
+MATCH (w:Well {wellId: row.wellId})
+MATCH (d:Discovery {discoveryId: row.discoveryId})
+MERGE (w)-[:DISCOVERED]->(d)
+RETURN count(*) AS matched
+"""
+
+_CYPHER_MERGE_DISCOVERY_FIELD = """
+UNWIND $rows AS row
+MATCH (d:Discovery {discoveryId: row.discoveryId})
+MATCH (f:Field {fieldId: row.fieldId})
+MERGE (d)-[:PART_OF]->(f)
+RETURN count(*) AS matched
+"""
+
+_CYPHER_MERGE_FIELD_OPERATOR = """
+UNWIND $rows AS row
+MATCH (f:Field {fieldId: row.fieldId})
+MATCH (o:Operator {operatorId: row.operatorId})
+MERGE (f)-[:OPERATED_BY]->(o)
+RETURN count(*) AS matched
+"""
+
 
 # ---------------------------------------------------------------------------
 # Neo4jLoader
@@ -856,6 +916,25 @@ class Neo4jLoader:
             _CYPHER_MERGE_LICENCE_LICENSEE, licensees, "Operator-LICENSEE_OF->LicenceBlock"
         )
 
+    def load_discoveries_and_fields(self, discoveries_csv_path: Path, fields_csv_path: Path) -> int:
+        """Load register entries, fields and current operators; reject missing endpoints."""
+        discoveries = self._read_csv(discoveries_csv_path, _DISCOVERY_COLUMN_MAP)
+        fields = self._read_csv(fields_csv_path, _FIELD_COLUMN_MAP)
+        total = self._execute_batch(_CYPHER_MERGE_DISCOVERY, discoveries, "Discovery")
+        total += self._execute_batch(_CYPHER_MERGE_FIELD, fields, "Field")
+        total += self._execute_relationship_batch(
+            _CYPHER_MERGE_WELL_DISCOVERY, discoveries, "Well-DISCOVERED->Discovery"
+        )
+        total += self._execute_relationship_batch(
+            _CYPHER_MERGE_DISCOVERY_FIELD,
+            [row for row in discoveries if row["fieldId"]], "Discovery-PART_OF->Field",
+        )
+        total += self._execute_relationship_batch(
+            _CYPHER_MERGE_FIELD_OPERATOR,
+            [row for row in fields if row["operatorId"]], "Field-OPERATED_BY->Operator",
+        )
+        return total
+
     def run_cypher_file(self, cypher_path: Path) -> None:
         """Execute each statement in a Cypher script and surface its result."""
         if not cypher_path.exists():
@@ -925,7 +1004,7 @@ class Neo4jLoader:
             except Neo4jError:
                 # APOC may not be available — fall back to individual counts.
                 labels = ["Basin", "Well", "Survey", "Formation", "Operator",
-                          "LicenceBlock", "DataSource"]
+                          "LicenceBlock", "DataSource", "Discovery", "Field"]
                 counts = {}
                 for label in labels:
                     count_result = session.run(f"MATCH (n:{label}) RETURN count(n) AS c")
@@ -972,6 +1051,11 @@ def main() -> None:
         if (data_dir / "licence_operators.csv").exists() or (data_dir / "licence_licensees.csv").exists():
             loader.load_licence_relationships(
                 data_dir / "licence_operators.csv", data_dir / "licence_licensees.csv"
+            )
+        # The synthetic demo has neither file; a partial pair fails in _read_csv.
+        if (data_dir / "discoveries.csv").exists() or (data_dir / "fields.csv").exists():
+            loader.load_discoveries_and_fields(
+                data_dir / "discoveries.csv", data_dir / "fields.csv"
             )
 
         counts = loader.validate_graph(data_dir / "wells.csv")

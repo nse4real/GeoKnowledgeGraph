@@ -25,6 +25,8 @@ Which records are kept:
   - Formation-level lithostratigraphic tops for those wells. Depths are copied
     as FactPages reports them; no conversion is applied.
   - Completed 2D/3D/4D seismic surveys.
+  - Official discovery register entries whose discovery wellbore is loaded,
+    and their referenced fields with current operators.
 
 Depth semantics (https://factpages.sodir.no/en/wellbore/Attributes):
   - top_depth_m and base_depth_m (PENETRATES.topDepth_m/baseDepth_m) copy
@@ -63,6 +65,8 @@ TABLES = (
     "licence_licensee_hst",
     "company",
     "survey",
+    "discovery",
+    "field",
 )
 TABLE_URL = (
     "https://factpages.sodir.no/public?/Factpages/external/tableview/{table}"
@@ -133,6 +137,13 @@ HEADERS = {
     "licence_operators.csv": ["licence_id", "operator_id", "valid_from", "valid_to"],
     "licence_licensees.csv": [
         "licence_id", "operator_id", "valid_from", "valid_to", "interest_pct",
+    ],
+    "discoveries.csv": [
+        "discovery_id", "name", "well_id", "discovery_year", "hc_type", "status",
+        "field_id", "source_id",
+    ],
+    "fields.csv": [
+        "field_id", "name", "status", "hc_type", "main_area", "operator_id", "source_id",
     ],
 }
 
@@ -378,6 +389,60 @@ def transform(raw_dir: Path, out_dir: Path, as_of: date) -> dict[str, int]:
                     "source_id": SOURCE_ID,
                 }
         histories[filename] = rows
+    loaded_wells = {row["well_id"] for row in wells}
+    discoveries, seen_discoveries, used_fields = [], set(), set()
+    for row in _read(raw_dir, "discovery"):
+        discovery_npdid = row["dscNpdidDiscovery"]
+        well_npdid = row["wlbNpdidWellbore"]
+        if not discovery_npdid or not well_npdid:
+            raise ValueError("discovery: blank discovery or wellbore NPDID")
+        discovery_id = f"DSC-{discovery_npdid}"
+        if discovery_id in seen_discoveries:
+            raise ValueError(f"discovery: duplicate discovery_id {discovery_id}")
+        seen_discoveries.add(discovery_id)
+        well_id = f"WLB-{well_npdid}"
+        if well_id not in loaded_wells:
+            continue
+        try:
+            year = int(row["dscDiscoveryYear"])
+        except ValueError as exc:
+            raise ValueError(f"discovery: non-integer discovery_year for {discovery_id}") from exc
+        field_id = f"FLD-{row['fldNpdidField']}" if row["fldNpdidField"] else ""
+        if field_id:
+            used_fields.add(field_id)
+        discoveries.append({
+            "discovery_id": discovery_id, "name": row["dscName"], "well_id": well_id,
+            "discovery_year": year, "hc_type": row["dscHcType"],
+            "status": row["dscCurrentActivityStatus"], "field_id": field_id,
+            "source_id": SOURCE_ID,
+        })
+
+    fields, seen_fields = [], set()
+    for row in _read(raw_dir, "field"):
+        if not row["fldNpdidField"]:
+            raise ValueError("field: blank field NPDID")
+        field_id = f"FLD-{row['fldNpdidField']}"
+        if field_id in seen_fields:
+            raise ValueError(f"field: duplicate field_id {field_id}")
+        seen_fields.add(field_id)
+        if field_id not in used_fields:
+            continue
+        company_id = row["cmpNpdidCompany"]
+        operator_id = f"CMP-{company_id}" if company_id else ""
+        fields.append({
+            "field_id": field_id, "name": row["fldName"],
+            "status": row["fldCurrentActivitySatus"], "hc_type": row["fldHcType"],
+            "main_area": row["fldMainArea"], "operator_id": operator_id,
+            "source_id": SOURCE_ID,
+        })
+        if operator_id and operator_id not in operators_by_id:
+            operators_by_id[operator_id] = {
+                "operator_id": operator_id, "name": row["cmpLongName"],
+                "country": companies_by_id.get(company_id, {}).get("cmpNationCode", ""),
+                "source_id": SOURCE_ID,
+            }
+    if missing_fields := used_fields - seen_fields:
+        raise ValueError(f"discovery: field_id not found in field table: {sorted(missing_fields)}")
     operator_rows = sorted(operators_by_id.values(), key=lambda row: row["name"])
 
     basin_rows = [
@@ -407,6 +472,8 @@ def transform(raw_dir: Path, out_dir: Path, as_of: date) -> dict[str, int]:
         "well_operators.csv": well_ops,
         "well_formations.csv": well_fms,
         "survey_operators.csv": survey_ops,
+        "discoveries.csv": discoveries,
+        "fields.csv": fields,
         **histories,
     }
     out_dir.mkdir(parents=True, exist_ok=True)

@@ -4,7 +4,7 @@ import csv
 import sys
 import tempfile
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 from datetime import date
 from pathlib import Path
 
@@ -52,6 +52,7 @@ RAW = {
     "company": [
         {"cmpLongName": "Equinor Energy AS", "cmpNpdidCompany": "42", "cmpNationCode": "NO"},
         {"cmpLongName": "History Company AS", "cmpNpdidCompany": "43", "cmpNationCode": "GB"},
+        {"cmpLongName": "Z Field Operator AS", "cmpNpdidCompany": "45", "cmpNationCode": "NO"},
     ],
     "licence_oper_hst": [
         {"prlName": "064", "prlNpdidLicence": "555", "cmpNpdidCompany": "43",
@@ -86,6 +87,34 @@ RAW = {
          "Ordinær seismisk undersøkelse", "seaSurveyTypePart": "2D",
          "seaCompanyReported": "Equinor Energy AS", "seaDateStarting": "",
          "seaPlanFromDate": "01.01.2010", "sea3DKm2": ""},
+    ],
+    "discovery": [
+        {"dscNpdidDiscovery": "1", "dscName": "First", "wlbNpdidWellbore": "100",
+         "dscDiscoveryYear": "1984", "dscHcType": "GAS", "dscCurrentActivityStatus": "Producing",
+         "fldNpdidField": "500"},
+        {"dscNpdidDiscovery": "2", "dscName": "Second", "wlbNpdidWellbore": "100",
+         "dscDiscoveryYear": "1985", "dscHcType": "OIL", "dscCurrentActivityStatus": "Shut down",
+         "fldNpdidField": "501"},
+        {"dscNpdidDiscovery": "3", "dscName": "Third", "wlbNpdidWellbore": "100",
+         "dscDiscoveryYear": "1986", "dscHcType": "GAS",
+         "dscCurrentActivityStatus": "Included in other discovery", "fldNpdidField": ""},
+        {"dscNpdidDiscovery": "4", "dscName": "Not drilled", "wlbNpdidWellbore": "101",
+         "dscDiscoveryYear": "2000", "dscHcType": "OIL", "dscCurrentActivityStatus": "",
+         "fldNpdidField": "999"},
+        {"dscNpdidDiscovery": "5", "dscName": "No tops", "wlbNpdidWellbore": "102",
+         "dscDiscoveryYear": "2000", "dscHcType": "OIL", "dscCurrentActivityStatus": "",
+         "fldNpdidField": ""},
+    ],
+    "field": [
+        {"fldNpdidField": "500", "fldName": "First field", "fldCurrentActivitySatus": "Producing",
+         "fldHcType": "GAS", "fldMainArea": "Barents sea", "cmpNpdidCompany": "45",
+         "cmpLongName": "Z Field Operator AS"},
+        {"fldNpdidField": "501", "fldName": "Second field", "fldCurrentActivitySatus": "Shut down",
+         "fldHcType": "OIL", "fldMainArea": "Barents sea", "cmpNpdidCompany": "",
+         "cmpLongName": ""},
+        {"fldNpdidField": "999", "fldName": "Unused field", "fldCurrentActivitySatus": "",
+         "fldHcType": "OIL", "fldMainArea": "North sea", "cmpNpdidCompany": "99",
+         "cmpLongName": "Unused AS"},
     ],
 }
 
@@ -134,6 +163,8 @@ class TransformTest(unittest.TestCase):
                          list(loader._LICENCE_OPERATOR_COLUMN_MAP))
         self.assertEqual(fetch.HEADERS["licence_licensees.csv"],
                          list(loader._LICENCE_LICENSEE_COLUMN_MAP))
+        self.assertEqual(fetch.HEADERS["discoveries.csv"], list(loader._DISCOVERY_COLUMN_MAP))
+        self.assertEqual(fetch.HEADERS["fields.csv"], list(loader._FIELD_COLUMN_MAP))
         for name, header in fetch.HEADERS.items():
             with (self.out / name).open(encoding="utf-8") as fh:
                 self.assertEqual(fh.readline().strip().split(","), header, name)
@@ -152,8 +183,9 @@ class TransformTest(unittest.TestCase):
             "valid_to": "", "interest_pct": "90.000000",
         })
         operators = _read(self.out / "operators.csv")
-        self.assertEqual([row["operator_id"] for row in operators], ["CMP-42", "CMP-43", "CMP-44"])
-        self.assertEqual([row["country"] for row in operators], ["NO", "GB", ""])
+        self.assertEqual([row["operator_id"] for row in operators],
+                         ["CMP-42", "CMP-43", "CMP-44", "CMP-45"])
+        self.assertEqual([row["country"] for row in operators], ["NO", "GB", "", "NO"])
         self.assertEqual((self.out / "operators.csv").read_bytes().splitlines()[1],
                          b"CMP-42,Equinor Energy AS,NO,,,,,SODIR-FACTPAGES")
         self.assertEqual(len(_read(self.out / "licence_blocks.csv")), 1)
@@ -231,6 +263,156 @@ class TransformTest(unittest.TestCase):
                     loader.load_licence_relationships(
                         self.out / "licence_operators.csv", self.out / "licence_licensees.csv"
                     )
+
+    def test_discoveries_and_fields_filter_and_preserve_source(self):
+        discoveries = _read(self.out / "discoveries.csv")
+        fields = _read(self.out / "fields.csv")
+        self.assertEqual(self.counts["discoveries.csv"], 3)
+        self.assertEqual(self.counts["fields.csv"], 2)
+        self.assertEqual([r["discovery_id"] for r in discoveries], ["DSC-1", "DSC-2", "DSC-3"])
+        self.assertEqual({r["well_id"] for r in discoveries}, {"WLB-100"})
+        self.assertEqual(discoveries[0], {
+            "discovery_id": "DSC-1", "name": "First", "well_id": "WLB-100",
+            "discovery_year": "1984", "hc_type": "GAS", "status": "Producing",
+            "field_id": "FLD-500", "source_id": fetch.SOURCE_ID,
+        })
+        self.assertEqual(discoveries[2]["field_id"], "")
+        self.assertEqual(discoveries[2]["status"], "Included in other discovery")
+        self.assertEqual(fields, [
+            {"field_id": "FLD-500", "name": "First field", "status": "Producing",
+             "hc_type": "GAS", "main_area": "Barents sea", "operator_id": "CMP-45",
+             "source_id": fetch.SOURCE_ID},
+            {"field_id": "FLD-501", "name": "Second field", "status": "Shut down",
+             "hc_type": "OIL", "main_area": "Barents sea", "operator_id": "",
+             "source_id": fetch.SOURCE_ID},
+        ])
+
+    def test_field_operator_preserves_existing_company_and_allows_unknown_country(self):
+        field = RAW["field"][0]
+        for company_id, name, country in (("42", "Equinor Energy AS", "NO"),
+                                          ("46", "Field source name", "")):
+            with self.subTest(company_id=company_id):
+                self.write_history("field", [
+                    {**field, "cmpNpdidCompany": company_id, "cmpLongName": "Field source name"},
+                    RAW["field"][1],
+                ])
+                fetch.transform(self.raw, self.out, date(2026, 11, 29))
+                operators = _read(self.out / "operators.csv")
+                operator = next(r for r in operators if r["operator_id"] == f"CMP-{company_id}")
+                self.assertEqual((operator["name"], operator["country"]), (name, country))
+                self.assertEqual(sum(r["operator_id"] == f"CMP-{company_id}" for r in operators), 1)
+
+    def test_invalid_discovery_and_field_rows_fail(self):
+        discovery, field = RAW["discovery"][0], RAW["field"][0]
+        cases = [
+            ("discovery", [discovery, discovery], "duplicate discovery_id"),
+            ("discovery", [{**discovery, "dscNpdidDiscovery": " "}], "blank"),
+            ("discovery", [{**discovery, "wlbNpdidWellbore": ""}], "blank"),
+            ("discovery", [{**discovery, "fldNpdidField": "404"}], "field_id not found"),
+            ("field", [field, field], "duplicate field_id"),
+            ("field", [{**field, "fldNpdidField": ""}], "blank"),
+        ]
+        cases.extend(("discovery", [{**discovery, "dscDiscoveryYear": year}], "non-integer")
+                     for year in ("", "1984.0", "not a year", "NaN"))
+        for table, rows, message in cases:
+            with self.subTest(table=table, rows=rows):
+                self.write_history(table, rows)
+                with self.assertRaisesRegex(ValueError, message):
+                    fetch.transform(self.raw, self.out, date(2026, 11, 29))
+                self.write_history(table, RAW[table])
+
+    def test_loader_maps_nodes_and_skips_optional_edges(self):
+        import neo4j_loader as module
+
+        loader = module.Neo4jLoader.__new__(module.Neo4jLoader)
+        loader._batch_size = 500
+        loader._session = MagicMock()
+        session = loader._session.return_value.__enter__.return_value
+        session.run.return_value.single.side_effect = [{"matched": n} for n in (3, 2, 1)]
+        self.assertEqual(loader.load_discoveries_and_fields(
+            self.out / "discoveries.csv", self.out / "fields.csv"
+        ), 11)
+        calls = session.run.call_args_list
+        self.assertEqual(calls[0].args[0], module._CYPHER_MERGE_DISCOVERY)
+        self.assertEqual(calls[0].kwargs["rows"][0], {
+            "discoveryId": "DSC-1", "name": "First", "wellId": "WLB-100",
+            "discoveryYear": "1984", "hcType": "GAS", "status": "Producing",
+            "fieldId": "FLD-500", "sourceId": fetch.SOURCE_ID,
+        })
+        self.assertEqual(calls[1].args[0], module._CYPHER_MERGE_FIELD)
+        self.assertEqual(calls[1].kwargs["rows"][0]["mainArea"], "Barents sea")
+        self.assertEqual(calls[1].kwargs["rows"][0]["sourceId"], fetch.SOURCE_ID)
+        self.assertEqual([len(c.kwargs["rows"]) for c in calls[2:]], [3, 2, 1])
+        self.assertEqual(calls[4].kwargs["rows"][0]["operatorId"], "CMP-45")
+
+    def test_loader_rejects_missing_discovery_field_endpoints(self):
+        from neo4j_loader import Neo4jLoader
+
+        for counts, relationship in (([0], "DISCOVERED"), ([3, 0], "PART_OF"),
+                                      ([3, 2, 0], "OPERATED_BY")):
+            with self.subTest(relationship=relationship):
+                loader = Neo4jLoader.__new__(Neo4jLoader)
+                loader._batch_size = 500
+                loader._session = MagicMock()
+                session = loader._session.return_value.__enter__.return_value
+                session.run.return_value.single.side_effect = [{"matched": n} for n in counts]
+                with self.assertRaisesRegex(ValueError, relationship + ".*unmatched endpoints"):
+                    loader.load_discoveries_and_fields(
+                        self.out / "discoveries.csv", self.out / "fields.csv"
+                    )
+
+    def test_loader_accepts_empty_discovery_field_files(self):
+        from neo4j_loader import Neo4jLoader
+
+        for name in ("discoveries.csv", "fields.csv"):
+            fetch._write(self.out, name, [])
+        loader = Neo4jLoader.__new__(Neo4jLoader)
+        loader._batch_size = 500
+        loader._session = MagicMock()
+        self.assertEqual(loader.load_discoveries_and_fields(
+            self.out / "discoveries.csv", self.out / "fields.csv"
+        ), 0)
+        loader._session.assert_not_called()
+
+    def test_cli_optional_discovery_field_pair(self):
+        import neo4j_loader as module
+
+        for present in ((), ("discoveries.csv",), ("fields.csv",),
+                        ("discoveries.csv", "fields.csv")):
+            with self.subTest(present=present), tempfile.TemporaryDirectory() as tmp:
+                data_dir = Path(tmp)
+                for name in present:
+                    fetch._write(data_dir, name, [])
+                loader = MagicMock()
+                real_loader = module.Neo4jLoader.__new__(module.Neo4jLoader)
+                real_loader._batch_size = 500
+                real_loader._session = MagicMock()
+                loader.load_discoveries_and_fields.side_effect = real_loader.load_discoveries_and_fields
+                with patch.object(module.Neo4jLoader, "from_env") as factory, \
+                     patch.object(sys, "argv", ["neo4j_loader.py", str(data_dir)]):
+                    factory.return_value.__enter__.return_value = loader
+                    if len(present) == 1:
+                        with self.assertRaises(FileNotFoundError):
+                            module.main()
+                        loader.validate_graph.assert_not_called()
+                    else:
+                        module.main()
+                        self.assertEqual(loader.load_discoveries_and_fields.call_count, bool(present))
+                        loader.validate_graph.assert_called_once()
+                real_loader._session.assert_not_called()
+
+    def test_node_count_fallback_includes_discovery_and_field(self):
+        from neo4j.exceptions import Neo4jError
+        from neo4j_loader import Neo4jLoader
+
+        loader = Neo4jLoader.__new__(Neo4jLoader)
+        loader._session = MagicMock()
+        session = loader._session.return_value.__enter__.return_value
+        result = MagicMock()
+        result.single.return_value = {"c": 0}
+        session.run.side_effect = [Neo4jError("APOC unavailable")] + [result] * 9
+        counts = loader.get_node_counts()
+        self.assertEqual((counts["Discovery"], counts["Field"]), (0, 0))
 
 
 if __name__ == "__main__":
