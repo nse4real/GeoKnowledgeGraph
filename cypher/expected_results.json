@@ -2823,5 +2823,143 @@
         "sharedLicences": 53
       }
     ]
+  },
+  "Q17": {
+    "row_count": 3,
+    "columns": [
+      "category",
+      "wells"
+    ],
+    "rows": [
+      {
+        "category": "both",
+        "wells": 583
+      },
+      {
+        "category": "well result only",
+        "wells": 593
+      },
+      {
+        "category": "register only",
+        "wells": 1
+      }
+    ]
+  },
+  "Q18": {
+    "row_count": 15,
+    "columns": [
+      "field",
+      "operator",
+      "status",
+      "loadedDiscoveries",
+      "earliestDiscoveryYear"
+    ],
+    "rows": [
+      {
+        "earliestDiscoveryYear": 1978,
+        "field": "GULLFAKS SØR",
+        "loadedDiscoveries": 15,
+        "operator": "Equinor Energy AS",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 1984,
+        "field": "OSEBERG SØR",
+        "loadedDiscoveries": 13,
+        "operator": "Equinor Energy AS",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 1979,
+        "field": "OSEBERG",
+        "loadedDiscoveries": 12,
+        "operator": "Equinor Energy AS",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 1997,
+        "field": "MUNIN",
+        "loadedDiscoveries": 11,
+        "operator": "Aker BP ASA",
+        "status": "Approved for production"
+      },
+      {
+        "earliestDiscoveryYear": 1981,
+        "field": "SNØHVIT",
+        "loadedDiscoveries": 9,
+        "operator": "Equinor Energy AS",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 1990,
+        "field": "FRAM",
+        "loadedDiscoveries": 8,
+        "operator": "Equinor Energy AS",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 2011,
+        "field": "JOHAN CASTBERG",
+        "loadedDiscoveries": 7,
+        "operator": "Equinor Energy AS",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 1981,
+        "field": "ÅSGARD",
+        "loadedDiscoveries": 7,
+        "operator": "Equinor Energy AS",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 1974,
+        "field": "ALVHEIM",
+        "loadedDiscoveries": 6,
+        "operator": "Aker BP ASA",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 1967,
+        "field": "BALDER",
+        "loadedDiscoveries": 6,
+        "operator": "Vår Energi ASA",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 1978,
+        "field": "GULLFAKS",
+        "loadedDiscoveries": 6,
+        "operator": "Equinor Energy AS",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 2001,
+        "field": "HALTEN ØST",
+        "loadedDiscoveries": 6,
+        "operator": "Equinor Energy AS",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 1995,
+        "field": "KRISTIN",
+        "loadedDiscoveries": 5,
+        "operator": "Equinor Energy AS",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 1987,
+        "field": "TORDIS",
+        "loadedDiscoveries": 5,
+        "operator": "Equinor Energy AS",
+        "status": "Producing"
+      },
+      {
+        "earliestDiscoveryYear": 2000,
+        "field": "URD",
+        "loadedDiscoveries": 5,
+        "operator": "Equinor Energy AS",
+        "status": "Producing"
+      }
+    ]
   }
 }

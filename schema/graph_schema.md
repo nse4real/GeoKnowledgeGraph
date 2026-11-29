@@ -1,7 +1,7 @@
 # Graph schema
 
-The property graph that `pipeline/neo4j_loader.py` builds. The counts are from loading the committed
-real-data CSVs (Norwegian Offshore Directorate FactPages) into Neo4j 5.26.
+The property graph that `pipeline/neo4j_loader.py` builds. Counts are verified from a fresh real-data
+load into Neo4j 5.26 (587 discoveries, 134 fields, 358 companies total). Source: [Norwegian Offshore Directorate FactPages](https://factpages.sodir.no).
 
 ## Diagram
 
@@ -12,12 +12,17 @@ graph LR
     Well["Well<br/>2,015"]
     Formation["Formation<br/>137"]
     Operator["Operator (company)<br/>358"]
+    Discovery["Discovery<br/>587"]
+    Field["Field<br/>134"]
     Survey["Survey<br/>3,179"]
     DataSource["DataSource<br/>1"]
 
     Basin -- "CONTAINS (598)" --> LicenceBlock
     LicenceBlock -- "CONTAINS (2,015)" --> Well
     Well -- "DRILLED_BY (2,015)" --> Operator
+    Well -- "DISCOVERED (587)" --> Discovery
+    Discovery -- "PART_OF (319)" --> Field
+    Field -- "OPERATED_BY (123, current)" --> Operator
     Well -- "PENETRATES (25,347)<br/>topDepth_m, baseDepth_m, fluidType" --> Formation
     Survey -- "COVERS (3,179)" --> Basin
     Survey -- "ACQUIRED_BY (3,179)" --> Operator
@@ -83,6 +88,30 @@ Exploration wellbores that were drilled, have a total depth, a known licence and
 | `confidential` | boolean | yes | True when the release date is after the retrieval date |
 | `hdp` | boolean | yes | Maximum inclination ≥ 60° |
 
+### Discovery
+
+An official FactPages discovery register entry, kept only when its discovery wellbore is a loaded
+Well (587 entries). Multiple discoveries may share a well. Status, including "Included in other
+discovery", stays a property; it does not imply additional relationships. This differs from the
+well-result definition retained by Q1/Q3/Q9.
+
+| Property | Type | Real | Notes |
+|---|---|---|---|
+| `discoveryId` | string, unique | yes | `DSC-` + discovery NPDID |
+| `name`, `hcType`, `status` | string | yes | FactPages register attributes |
+| `discoveryYear` | integer | yes | FactPages discovery year |
+
+### Field
+
+A FactPages field referenced by at least one loaded discovery (134 fields).
+
+| Property | Type | Real | Notes |
+|---|---|---|---|
+| `fieldId` | string, unique | yes | `FLD-` + field NPDID |
+| `name`, `status`, `hcType`, `mainArea` | string | yes | FactPages field attributes |
+
+Both new node types carry `sourceId` and `loadedAt`, like the existing entities.
+
 ### Formation
 
 Formation-level lithostratigraphic units.
@@ -146,6 +175,9 @@ Completed 2D, 3D and 4D seismic surveys.
 | `(Operator)-[:OPERATES_IN]->(Basin)` | — | 176 | Derived: basins where the company drilled a well |
 | `(Operator)-[:OPERATOR_OF]->(LicenceBlock)` | `validFrom` (date), `validTo` (nullable date) | 1,731 | `licence_operators.csv`: FactPages operatorship periods |
 | `(Operator)-[:LICENSEE_OF]->(LicenceBlock)` | `validFrom` (date), `validTo` (nullable date), `interestPct` (float, 0–100) | 18,522 | `licence_licensees.csv`: FactPages licensee periods with equity % |
+| `(Well)-[:DISCOVERED]->(Discovery)` | — | 587 | `discoveries.csv`: the register's discovery wellbore |
+| `(Discovery)-[:PART_OF]->(Field)` | — | 319 | `discoveries.csv`: only non-empty `field_id` |
+| `(Field)-[:OPERATED_BY]->(Operator)` | — | 123 | `fields.csv`: current operator only; 11 fields have no operator ID |
 
 `DRILLED_BY` identifies the company that operated the drilling of that wellbore. It does not
 represent equity, the licensee group or today's licence operator.
@@ -156,6 +188,13 @@ company, licence and `validFrom`, with remaining properties updated on reload. T
 missing start dates, inverted periods, duplicate keys within either history and invalid equity values.
 There is no derived current-operator property: query `OPERATOR_OF.validTo IS NULL`.
 Refreshes require a fresh database because removed records and period keys are not reconciled.
+
+`OPERATED_BY` represents the current field operator only, with no field operatorship history.
+Empty field or operator IDs emit no optional edge. Discovery and field IDs must be non-blank and
+unique; discovery wellbore IDs must be non-blank, discovery years integers, and referenced fields
+must exist in the source field table. The loader rejects missing relationship endpoints.
+Refreshes require a fresh database: changed `PART_OF` and `OPERATED_BY` edges are not reconciled.
+Q18's discovery count and earliest year cover loaded register entries only.
 
 `PENETRATES.topDepth_m` and `baseDepth_m` copy FactPages `lsuTopDepth` and `lsuBottomDepth`:
 measured depth along the wellbore from the kelly bushing (mMD RKB). These are FactPages
@@ -173,8 +212,8 @@ graph does not store these: distances and drilled formation order are computed a
 
 From `cypher/01_create_constraints.cypher`:
 
-- **7 uniqueness constraints**, one per node key: `basinId`, `blockId`, `wellId`, `formationId`,
-  `operatorId`, `surveyId`, `sourceId`. `MERGE` relies on them to stay idempotent and fast.
+- **9 uniqueness constraints**, one per node key: `basinId`, `blockId`, `wellId`, `formationId`,
+  `operatorId`, `surveyId`, `sourceId`, `discoveryId`, `fieldId`. `MERGE` relies on them to stay idempotent and fast.
 - **17 range indexes** on filter properties, for example `Well.basin`, `Well.status`,
   `Well.wellType`, `Survey.type` and `Survey.year`.
 - **3 full-text indexes** for fuzzy name search; query them with `db.index.fulltext.queryNodes`.
