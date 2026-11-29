@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+type: software
+title: GeoKnowledgeGraph
+authors:
+  - family-names: Udoh
+    given-names: Nsenam
+version: 0.1.0
+date-released: 2026-11-29
+license: MIT
+repository-code: https://github.com/nse4real/GeoKnowledgeGraph
+message: "If you use this software, please cite it as below."
+references:
+  - type: data
+    title: Norwegian Offshore Directorate FactPages
+    authors:
+      - name: Norwegian Offshore Directorate
+    url: https://factpages.sodir.no
+    notes: "Licensed under NLOD 2.0: https://data.norge.no/nlod/en/2.0"
