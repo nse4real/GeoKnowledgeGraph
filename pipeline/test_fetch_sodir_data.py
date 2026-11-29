@@ -1,9 +1,12 @@
 """Offline test of the FactPages transform using tiny hand-made raw tables."""
 
 import csv
+import hashlib
+import io
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import MagicMock, patch
 from datetime import date
 from pathlib import Path
@@ -12,6 +15,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_sodir_data as fetch  # noqa: E402
 
 RAW = {
+    "seaArea": [
+        {"seaNpdidSurvey": "9", "seaNetGross": "net",
+         "seaAreaGeometryWKT": "POLYGON ((0 0, 40 0, 40 80, 0 80, 0 0))"},
+        {"seaNpdidSurvey": "9", "seaNetGross": "gross", "seaAreaGeometryWKT": "invalid"},
+        {"seaNpdidSurvey": "10", "seaNetGross": "net",
+         "seaAreaGeometryWKT": "POLYGON ((0 0, 40 0, 40 80, 0 80, 0 0))"},
+        {"seaNpdidSurvey": "999", "seaNetGross": "net", "seaAreaGeometryWKT": "invalid"},
+    ],
     "wellbore_exploration_all": [
         # kept
         {"wlbWellboreName": "7120/8-1", "wlbDrillingOperator": "Equinor Energy AS",
@@ -165,6 +176,8 @@ class TransformTest(unittest.TestCase):
                          list(loader._LICENCE_LICENSEE_COLUMN_MAP))
         self.assertEqual(fetch.HEADERS["discoveries.csv"], list(loader._DISCOVERY_COLUMN_MAP))
         self.assertEqual(fetch.HEADERS["fields.csv"], list(loader._FIELD_COLUMN_MAP))
+        self.assertEqual(fetch.HEADERS["well_survey_outlines.csv"],
+                         list(loader._WELL_SURVEY_OUTLINE_COLUMN_MAP))
         for name, header in fetch.HEADERS.items():
             with (self.out / name).open(encoding="utf-8") as fh:
                 self.assertEqual(fh.readline().strip().split(","), header, name)
@@ -401,6 +414,92 @@ class TransformTest(unittest.TestCase):
                         loader.validate_graph.assert_called_once()
                 real_loader._session.assert_not_called()
 
+    def test_outline_transform_filters_and_sorts(self):
+        self.assertEqual(self.counts["well_survey_outlines.csv"], 1)
+        self.assertEqual(_read(self.out / "well_survey_outlines.csv"),
+                         [{"well_id": "WLB-100", "survey_id": "SEA-9"}])
+        self.write_history("seaArea", [RAW["seaArea"][2], RAW["seaArea"][0]])
+        wells = [{"well_id": name, "latitude": "71", "longitude": "21"}
+                 for name in ("WLB-2", "WLB-1")]
+        self.assertEqual(fetch._well_survey_outlines(
+            self.raw, wells, [{"survey_id": "SEA-9"}, {"survey_id": "SEA-10"}]
+        ), [{"well_id": well, "survey_id": survey}
+            for well in ("WLB-1", "WLB-2") for survey in ("SEA-10", "SEA-9")])
+
+    def test_outline_empty_and_invalid_rows(self):
+        net = RAW["seaArea"][0]
+        for geometry in ("", "POLYGON EMPTY", "MULTIPOLYGON EMPTY"):
+            self.write_history("seaArea", [{**net, "seaAreaGeometryWKT": geometry}])
+            counts = fetch.transform(self.raw, self.out, date(2026, 11, 29))
+            self.assertEqual(counts["well_survey_outlines.csv"], 0)
+        for rows, message in (([net, net], "duplicate net row"),
+                              ([RAW["seaArea"][1]], "no net row"),
+                              ([{**net, "seaAreaGeometryWKT": "bad"}], "WKT")):
+            with self.subTest(message=message):
+                self.write_history("seaArea", rows)
+                with self.assertRaisesRegex(ValueError, message):
+                    fetch.transform(self.raw, self.out, date(2026, 11, 29))
+        (self.raw / "seaArea.csv").unlink()
+        with self.assertRaisesRegex(ValueError, "re-run the fetch"):
+            fetch.transform(self.raw, self.out, date(2026, 11, 29))
+
+    def test_outline_invalid_loaded_coordinates(self):
+        for key in ("wlbNsDecDeg", "wlbEwDecDeg"):
+            for value in ("", "no", "NaN", "inf"):
+                with self.subTest(key=key, value=value):
+                    self.write_history("wellbore_exploration_all", [
+                        {**RAW["wellbore_exploration_all"][0], key: value}
+                    ])
+                    with self.assertRaisesRegex(ValueError, "latitude/longitude.*WLB-100"):
+                        fetch.transform(self.raw, self.out, date(2026, 11, 29))
+
+    def test_outline_large_wkt_cell(self):
+        geometry = "POLYGON ((" + "20 71," * 30000 + "20 71))"
+        self.write_history("seaArea", [{**RAW["seaArea"][0], "seaAreaGeometryWKT": geometry}])
+        with patch.object(csv, "field_size_limit", wraps=csv.field_size_limit) as limit:
+            fetch.transform(self.raw, self.out, date(2026, 11, 29))
+            limit.assert_called_with(2**31 - 1)
+
+    def test_outline_loader_rerun_empty_and_unmatched(self):
+        import neo4j_loader as module
+
+        loader = module.Neo4jLoader.__new__(module.Neo4jLoader)
+        loader._batch_size = 500
+        loader._session = MagicMock()
+        session = loader._session.return_value.__enter__.return_value
+        session.run.return_value.single.return_value = {"matched": 1}
+        path = self.out / "well_survey_outlines.csv"
+        for _ in range(2):
+            self.assertEqual(loader.load_well_survey_outlines(path), 1)
+        for call in session.run.call_args_list:
+            self.assertIn("MATCH (w:Well {wellId: row.wellId})", call.args[0])
+            self.assertIn("MATCH (s:Survey {surveyId: row.surveyId})", call.args[0])
+            self.assertIn("MERGE (w)-[:WITHIN_SURVEY_OUTLINE]->(s)", call.args[0])
+            self.assertEqual(call.kwargs["rows"], [{"wellId": "WLB-100", "surveyId": "SEA-9"}])
+        session.run.return_value.single.return_value = {"matched": 0}
+        with self.assertRaisesRegex(ValueError, "WITHIN_SURVEY_OUTLINE.*unmatched endpoints"):
+            loader.load_well_survey_outlines(path)
+        fetch._write(self.out, "well_survey_outlines.csv", [])
+        loader._session.reset_mock()
+        self.assertEqual(loader.load_well_survey_outlines(path), 0)
+        loader._session.assert_not_called()
+
+    def test_cli_optional_outline_file(self):
+        import neo4j_loader as module
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "well_survey_outlines.csv"
+            for present in (False, True):
+                if present:
+                    fetch._write(Path(tmp), path.name, [])
+                with patch.object(module.Neo4jLoader, "from_env") as factory, \
+                     patch.object(sys, "argv", ["neo4j_loader.py", tmp]):
+                    loader = factory.return_value.__enter__.return_value
+                    module.main()
+                    self.assertEqual(loader.load_well_survey_outlines.call_count, int(present))
+                    if present:
+                        loader.load_well_survey_outlines.assert_called_once_with(path)
+
     def test_node_count_fallback_includes_discovery_and_field(self):
         from neo4j.exceptions import Neo4jError
         from neo4j_loader import Neo4jLoader
@@ -413,6 +512,69 @@ class TransformTest(unittest.TestCase):
         session.run.side_effect = [Neo4jError("APOC unavailable")] + [result] * 9
         counts = loader.get_node_counts()
         self.assertEqual((counts["Discovery"], counts["Field"]), (0, 0))
+
+
+class OutlineGeometryTest(unittest.TestCase):
+    def test_square_and_boundaries(self):
+        polygons = fetch._parse_outline(" polygon ((0 0, 4e0 0, 4 4, 0 4, 0 0)) \n")
+        for point in ((2, 2), (0, 2), (4, 4), (0, 0), (2, 4)):
+            self.assertTrue(fetch._within_outline(*point, polygons), point)
+        with patch.object(fetch, "_ring_location", side_effect=AssertionError("bbox failed")):
+            self.assertFalse(fetch._within_outline(5, 2, polygons))
+        triangle = fetch._parse_outline("POLYGON ((0 0, 4 0, 0 4, 0 0))")
+        self.assertFalse(fetch._within_outline(3, 3, triangle))  # within bbox, outside ring
+        self.assertTrue(fetch._within_outline(2, 2, triangle))  # diagonal edge
+
+    def test_multipolygon_hole_nesting(self):
+        polygons = fetch._parse_outline(
+            "MULTIPOLYGON (((0 0, 4 0, 4 4, 0 4, 0 0),"
+            "(1 1, 3 1, 3 3, 1 3, 1 1)), ((10 10, 12 10, 12 12, 10 12, 10 10)))"
+        )
+        for point, inside in (((.5, .5), True), ((2, 2), False), ((1, 2), True),
+                              ((1, 1), True), ((11, 11), True), ((6, 6), False)):
+            self.assertEqual(fetch._within_outline(*point, polygons), inside, point)
+        for wkt in ("", "POLYGON EMPTY", "MULTIPOLYGON EMPTY"):
+            self.assertFalse(fetch._within_outline(0, 0, fetch._parse_outline(wkt)))
+
+    def test_invalid_wkt(self):
+        square = "POLYGON ((0 0, 4 0, 4 4, 0 0))"
+        cases = ("POINT (0 0)", "POLYGON Z ((0 0 0, 1 0 0, 1 1 0, 0 0 0))",
+                 "POLYGON ()", "MULTIPOLYGON ()", "POLYGON ((0 0, 1 0, 0 0))",
+                 "POLYGON ((0 0, 1 0, 1 1, 0 1))", square + " junk", square + ")",
+                 square[:-1], "POLYGON EMPTY ()", "MULTIPOLYGON (" + square + ")",
+                 square.replace("4 0", "NaN 0"), square.replace("4 0", "1e999 0"),
+                 square.replace("4 0", "4-0"), square.replace("4 0", "4 0 1"),
+                 square.replace("4 0", "4 @ 0"), "POLYGON ((0 0,, 1 0, 1 1, 0 0))")
+        for wkt in cases:
+            with self.subTest(wkt=wkt), self.assertRaises(ValueError):
+                fetch._parse_outline(wkt)
+
+
+class OutlineDownloadTest(unittest.TestCase):
+    def test_zip_manifest_counts_csv_records_and_hashes_archive(self):
+        csv_body = io.StringIO(newline="")
+        writer = csv.writer(csv_body)
+        writer.writerow(["seaNpdidSurvey", "seaNetGross", "seaAreaGeometryWKT", "description"])
+        writer.writerow(["9", "net", "POLYGON EMPTY", "large\n" + "x" * 150000])
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
+            zipped.writestr("seaArea.csv", csv_body.getvalue())
+            zipped.writestr("../unwanted.txt", "must not extract")
+        body = archive.getvalue()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(fetch, "TABLES", ()), \
+             patch.object(fetch.urllib.request, "urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.read.return_value = body
+            manifest = fetch.download(Path(tmp))
+            self.assertEqual(manifest["tables"]["seaArea"], {
+                "url": fetch.AREA_URL, "sha256": hashlib.sha256(body).hexdigest(), "rows": 1,
+            })
+            self.assertEqual((Path(tmp) / "seaArea.zip").read_bytes(), body)
+            self.assertEqual((Path(tmp) / "seaArea.csv").read_text(), csv_body.getvalue().replace("\r\n", "\n"))
+            self.assertEqual({p.name for p in Path(tmp).iterdir()}, {"seaArea.zip", "seaArea.csv"})
+            request = urlopen.call_args.args[0]
+            self.assertEqual(request.full_url, fetch.AREA_URL)
+            self.assertEqual(request.get_header("User-agent"), "geo-kg-fetch/1.0")
+            self.assertEqual(urlopen.call_args.kwargs["timeout"], 300)
 
 
 if __name__ == "__main__":

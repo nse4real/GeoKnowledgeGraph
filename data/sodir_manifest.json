@@ -2,7 +2,7 @@
   "source_id": "SODIR-FACTPAGES",
   "publisher": "Norwegian Offshore Directorate (Sokkeldirektoratet)",
   "licence": "NLOD 2.0 https://data.norge.no/nlod/en/2.0",
-  "retrieved_at": "2026-11-29T22:07:05+00:00",
+  "retrieved_at": "2026-11-29T23:19:58+00:00",
   "tables": {
     "wellbore_exploration_all": {
       "url": "https://factpages.sodir.no/public?/Factpages/external/tableview/wellbore_exploration_all&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
@@ -48,6 +48,11 @@
       "url": "https://factpages.sodir.no/public?/Factpages/external/tableview/field&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
       "sha256": "39f01f831c37414df43574b651e08e6cba59a0698b8c538b55080109b3e3cff8",
       "rows": 143
+    },
+    "seaArea": {
+      "url": "https://factpages.sodir.no/downloads/csv/seaArea.zip",
+      "sha256": "621bca52671587fc7b15062193c4b77746d0b130981a0cab667797cdc3716440",
+      "rows": 7519
     }
   },
   "output_rows": {
@@ -61,6 +66,7 @@
     "well_operators.csv": 2015,
     "well_formations.csv": 25347,
     "survey_operators.csv": 3179,
+    "well_survey_outlines.csv": 13173,
     "discoveries.csv": 587,
     "fields.csv": 134,
     "licence_operators.csv": 1731,

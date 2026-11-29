@@ -46,9 +46,13 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
+import math
+import re
 import sys
 import urllib.request
+import zipfile
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -73,6 +77,7 @@ TABLE_URL = (
     "&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used"
     "&CultureCode=en&rs:Format=CSV&Top100=false"
 )
+AREA_URL = "https://factpages.sodir.no/downloads/csv/seaArea.zip"
 
 # FactPages spells the three NCS main areas differently per table.
 BASINS = {
@@ -134,6 +139,7 @@ HEADERS = {
         "shows", "fluid_type", "swc",
     ],
     "survey_operators.csv": ["survey_id", "operator_id"],
+    "well_survey_outlines.csv": ["well_id", "survey_id"],
     "licence_operators.csv": ["licence_id", "operator_id", "valid_from", "valid_to"],
     "licence_licensees.csv": [
         "licence_id", "operator_id", "valid_from", "valid_to", "interest_pct",
@@ -171,6 +177,21 @@ def download(raw_dir: Path = RAW_DIR) -> dict:
             "rows": max(len(body.splitlines()) - 1, 0),
         }
         print(f"Downloaded {table}: {tables[table]['rows']} rows")
+    request = urllib.request.Request(AREA_URL, headers={"User-Agent": "geo-kg-fetch/1.0"})
+    with urllib.request.urlopen(request, timeout=300) as response:
+        body = response.read()
+    (raw_dir / "seaArea.zip").write_bytes(body)
+    with zipfile.ZipFile(io.BytesIO(body)) as archive:
+        (raw_dir / "seaArea.csv").write_bytes(archive.read("seaArea.csv"))
+    csv.field_size_limit(2**31 - 1)
+    with (raw_dir / "seaArea.csv").open(encoding="utf-8-sig", newline="") as fh:
+        reader = csv.reader(fh)
+        next(reader)  # header
+        rows = sum(1 for _ in reader)
+    tables["seaArea"] = {
+        "url": AREA_URL, "sha256": hashlib.sha256(body).hexdigest(), "rows": rows,
+    }
+    print(f"Downloaded seaArea: {rows} rows")
     return {
         "source_id": SOURCE_ID,
         "publisher": "Norwegian Offshore Directorate (Sokkeldirektoratet)",
@@ -207,6 +228,149 @@ def _write(out_dir: Path, name: str, rows: list[dict]) -> None:
         writer = csv.DictWriter(fh, fieldnames=HEADERS[name], lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+
+
+_WKT_TOKEN = re.compile(r"\s*([A-Za-z]+|[(),]|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)")
+
+
+def _parse_outline(wkt: str) -> list:
+    """Parse only 2-D POLYGON/MULTIPOLYGON; cache each polygon's bounding box."""
+    wkt = wkt.strip()
+    if not wkt:
+        return []
+    tokens, pos = [], 0
+    while pos < len(wkt):
+        match = _WKT_TOKEN.match(wkt, pos)
+        if not match:
+            raise ValueError("seaArea: invalid WKT token")
+        tokens.append((match.group(1), match.start(1), match.end(1)))
+        pos = match.end()
+    index = 0
+
+    def take(expected=None):
+        nonlocal index
+        if index == len(tokens) or (expected is not None and tokens[index][0].upper() != expected):
+            raise ValueError("seaArea: invalid WKT nesting or coordinate")
+        value = tokens[index][0]
+        index += 1
+        return value
+
+    def ring():
+        take("(")
+        points = []
+        while True:
+            try:
+                x = float(take())
+                # Coordinates must be separated by whitespace, not just a sign.
+                if index == len(tokens) or tokens[index][1] == tokens[index - 1][2]:
+                    raise ValueError("coordinate separator")
+                y = float(take())
+                if not math.isfinite(x) or not math.isfinite(y):
+                    raise ValueError("non-finite coordinate")
+            except ValueError as exc:
+                raise ValueError("seaArea: invalid finite 2-D WKT coordinate") from exc
+            points.append((x, y))
+            separator = take()
+            if separator == ")":
+                break
+            if separator != ",":
+                raise ValueError("seaArea: invalid WKT ring")
+        if len(points) < 4 or points[0] != points[-1]:
+            raise ValueError("seaArea: WKT ring must be closed with at least 4 points")
+        return points
+
+    def polygon():
+        take("(")
+        rings = [ring()]
+        while index < len(tokens) and tokens[index][0] == ",":
+            take(",")
+            rings.append(ring())
+        take(")")
+        xs, ys = zip(*rings[0])
+        return rings, (min(xs), min(ys), max(xs), max(ys))
+
+    kind = take().upper()
+    if kind not in {"POLYGON", "MULTIPOLYGON"}:
+        raise ValueError("seaArea: expected POLYGON or MULTIPOLYGON WKT")
+    if index < len(tokens) and tokens[index][0].upper() == "EMPTY":
+        take("EMPTY")
+        polygons = []
+    elif kind == "POLYGON":
+        polygons = [polygon()]
+    else:
+        take("(")
+        polygons = [polygon()]
+        while index < len(tokens) and tokens[index][0] == ",":
+            take(",")
+            polygons.append(polygon())
+        take(")")
+    if index != len(tokens):
+        raise ValueError("seaArea: trailing WKT content")
+    return polygons
+
+
+def _ring_location(x: float, y: float, ring: list) -> int:
+    """Return 0 outside, 1 strictly inside, 2 on a segment or vertex."""
+    inside = False
+    ax, ay = ring[0]
+    for bx, by in ring[1:]:
+        if (x - ax) * (by - ay) == (y - ay) * (bx - ax) and (
+            min(ax, bx) <= x <= max(ax, bx) and min(ay, by) <= y <= max(ay, by)
+        ):
+            return 2
+        if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+            inside = not inside
+        ax, ay = bx, by
+    return int(inside)
+
+
+def _within_outline(x: float, y: float, polygons: list) -> bool:
+    # shortcut: planar test on lon/lat with straight segments between FactPages
+    # vertices; switch to a geodesic library if outlines with long edges appear.
+    for rings, (min_x, min_y, max_x, max_y) in polygons:
+        if not (min_x <= x <= max_x and min_y <= y <= max_y):
+            continue
+        outer = _ring_location(x, y, rings[0])
+        if outer == 2:
+            return True
+        if outer:
+            holes = [_ring_location(x, y, hole) for hole in rings[1:]]
+            if 2 in holes or 1 not in holes:
+                return True
+    return False
+
+
+def _well_survey_outlines(raw_dir: Path, wells: list[dict], surveys: list[dict]) -> list[dict]:
+    path = raw_dir / "seaArea.csv"
+    if not path.exists():
+        raise ValueError("seaArea.csv is missing; re-run the fetch to download survey outlines")
+    locations = []
+    for well in wells:
+        try:
+            x, y = float(well["longitude"]), float(well["latitude"])
+            if not math.isfinite(x) or not math.isfinite(y):
+                raise ValueError("non-finite coordinate")
+        except ValueError as exc:
+            raise ValueError(f"seaArea: invalid latitude/longitude for {well['well_id']}") from exc
+        locations.append((well["well_id"], x, y))
+    loaded = {survey["survey_id"] for survey in surveys}
+    seen, pairs = set(), []
+    csv.field_size_limit(2**31 - 1)
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        for row in csv.DictReader(fh):
+            survey_id = f"SEA-{row['seaNpdidSurvey'].strip()}"
+            if survey_id not in loaded or row["seaNetGross"].strip() != "net":
+                continue
+            if survey_id in seen:
+                raise ValueError(f"seaArea: duplicate net row for {survey_id}")
+            seen.add(survey_id)
+            polygons = _parse_outline(row["seaAreaGeometryWKT"])
+            for well_id, x, y in locations:
+                if _within_outline(x, y, polygons):
+                    pairs.append({"well_id": well_id, "survey_id": survey_id})
+    if missing := loaded - seen:
+        raise ValueError(f"seaArea: no net row for loaded surveys: {sorted(missing)}")
+    return sorted(pairs, key=lambda row: (row["well_id"], row["survey_id"]))
 
 
 # ---------------------------------------------------------------------------
@@ -472,6 +636,7 @@ def transform(raw_dir: Path, out_dir: Path, as_of: date) -> dict[str, int]:
         "well_operators.csv": well_ops,
         "well_formations.csv": well_fms,
         "survey_operators.csv": survey_ops,
+        "well_survey_outlines.csv": _well_survey_outlines(raw_dir, wells, surveys),
         "discoveries.csv": discoveries,
         "fields.csv": fields,
         **histories,

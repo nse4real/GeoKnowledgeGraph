@@ -413,3 +413,38 @@ RETURN f.name AS field, o.name AS operator, f.status AS status,
        loadedDiscoveries, earliestDiscoveryYear
 ORDER BY loadedDiscoveries DESC, field, f.fieldId, o.operatorId
 LIMIT 15;
+
+
+// =============================================================================
+// I — RECORDED SURVEY OUTLINE OVERLAP
+// =============================================================================
+
+// ---------------------------------------------------------------------------
+// Q19 — Seismic outlines at one well location over time
+// ---------------------------------------------------------------------------
+// Net acquisition outlines contain the well's surface location. No link does
+// not mean no seismic coverage: many surveys have no recorded outline.
+// Survey year may come from planned dates; only year-level ordering is known.
+// ---------------------------------------------------------------------------
+WITH '31/2-1' AS wellName
+MATCH (w:Well {name: wellName})-[:WITHIN_SURVEY_OUTLINE]->(s:Survey)
+RETURN s.name AS survey, s.type AS surveyType, s.year AS year,
+       CASE WHEN s.year IS NULL OR w.spudDate IS NULL THEN 'unknown'
+            WHEN s.year < w.spudDate.year THEN 'before spud year'
+            WHEN s.year = w.spudDate.year THEN 'same year'
+            ELSE 'after spud year' END AS timing
+ORDER BY year, survey, s.surveyId;
+
+
+// ---------------------------------------------------------------------------
+// Q20 — Well locations with most distinct 4D recorded outline overlap
+// ---------------------------------------------------------------------------
+// Counts recorded net outline overlap, not complete seismic coverage.
+// First/last years omit missing years and may derive from planned dates.
+// ---------------------------------------------------------------------------
+MATCH (w:Well)-[:WITHIN_SURVEY_OUTLINE]->(s:Survey {type: '4D'})
+WITH w, count(DISTINCT s) AS outlines4d,
+     min(s.year) AS first4dYear, max(s.year) AS last4dYear
+RETURN w.name AS well, w.basin AS area, outlines4d, first4dYear, last4dYear
+ORDER BY outlines4d DESC, well, area, w.wellId
+LIMIT 15;

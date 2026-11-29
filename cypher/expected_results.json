@@ -2961,5 +2961,181 @@
         "status": "Producing"
       }
     ]
+  },
+  "Q19": {
+    "row_count": 8,
+    "columns": [
+      "survey",
+      "surveyType",
+      "year",
+      "timing"
+    ],
+    "rows": [
+      {
+        "survey": "ST09251",
+        "surveyType": "4D",
+        "timing": "after spud year",
+        "year": 2009
+      },
+      {
+        "survey": "MC2D-CRRG2010",
+        "surveyType": "2D",
+        "timing": "after spud year",
+        "year": 2010
+      },
+      {
+        "survey": "ST10005",
+        "surveyType": "4D",
+        "timing": "after spud year",
+        "year": 2010
+      },
+      {
+        "survey": "ST13003",
+        "surveyType": "4D",
+        "timing": "after spud year",
+        "year": 2013
+      },
+      {
+        "survey": "CGG14003",
+        "surveyType": "3D",
+        "timing": "after spud year",
+        "year": 2014
+      },
+      {
+        "survey": "ST16003",
+        "surveyType": "4D",
+        "timing": "after spud year",
+        "year": 2016
+      },
+      {
+        "survey": "EQ19001",
+        "surveyType": "4D",
+        "timing": "after spud year",
+        "year": 2019
+      },
+      {
+        "survey": "CGG21001",
+        "surveyType": "3D",
+        "timing": "after spud year",
+        "year": 2021
+      }
+    ]
+  },
+  "Q20": {
+    "row_count": 15,
+    "columns": [
+      "well",
+      "area",
+      "outlines4d",
+      "first4dYear",
+      "last4dYear"
+    ],
+    "rows": [
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2009,
+        "last4dYear": 2026,
+        "outlines4d": 31,
+        "well": "25/11-27"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2009,
+        "last4dYear": 2026,
+        "outlines4d": 31,
+        "well": "25/11-3"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2009,
+        "last4dYear": 2026,
+        "outlines4d": 30,
+        "well": "25/11-15"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2009,
+        "last4dYear": 2026,
+        "outlines4d": 30,
+        "well": "25/11-21 A"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2009,
+        "last4dYear": 2026,
+        "outlines4d": 30,
+        "well": "25/11-21 S"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2009,
+        "last4dYear": 2026,
+        "outlines4d": 29,
+        "well": "25/8-1"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2010,
+        "last4dYear": 2026,
+        "outlines4d": 28,
+        "well": "2/4-4"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2010,
+        "last4dYear": 2026,
+        "outlines4d": 28,
+        "well": "2/4-5"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2010,
+        "last4dYear": 2026,
+        "outlines4d": 28,
+        "well": "2/7-14"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2010,
+        "last4dYear": 2026,
+        "outlines4d": 28,
+        "well": "2/7-14 R"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2010,
+        "last4dYear": 2026,
+        "outlines4d": 27,
+        "well": "2/4-2"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2010,
+        "last4dYear": 2026,
+        "outlines4d": 27,
+        "well": "2/4-3"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2009,
+        "last4dYear": 2026,
+        "outlines4d": 27,
+        "well": "25/11-18"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2009,
+        "last4dYear": 2026,
+        "outlines4d": 27,
+        "well": "25/11-22"
+      },
+      {
+        "area": "NCS-NORTH-SEA",
+        "first4dYear": 2010,
+        "last4dYear": 2026,
+        "outlines4d": 26,
+        "well": "2/4-12"
+      }
+    ]
   }
 }

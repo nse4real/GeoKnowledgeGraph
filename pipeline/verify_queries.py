@@ -16,7 +16,7 @@ from neo4j_loader import split_cypher_statements
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT = ROOT / "cypher" / "expected_results.json"
-QUERY_IDS = [f"Q{i}" for i in range(1, 19)]
+QUERY_IDS = [f"Q{i}" for i in range(1, 21)]
 
 
 def normalize(value):
