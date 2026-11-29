@@ -4,41 +4,27 @@ airflow_dag.py
 GeoKnowledgeGraph — Apache Airflow DAG for end-to-end CSV to Neo4j ingestion.
 
 DAG overview:
-  1. validate_sources    — Confirm all source CSVs exist and are non-empty.
-  2. apply_constraints   — Run 01_create_constraints.cypher (idempotent).
-  3. load_basins         — MERGE Basin nodes from basins.csv.
-  4. load_operators      — MERGE Operator nodes from operators.csv.
-  5. load_wells          — MERGE Well nodes from wells.csv.
-                           (Depends on basins + operators to ensure FK targets exist)
-  6. load_formations     — MERGE Formation nodes from formations.csv.
-  7. load_surveys        — MERGE Survey nodes from surveys.csv.
-  8. load_relationships  — Run 03_load_relationships.cypher.
-                           (Depends on all node loaders)
-  9. validate_graph      — Run a set of count assertions; fail if counts are
-                           below expected thresholds.
- 10. notify_completion   — Log a structured completion summary (extend with
-                           Slack / email operator in production).
+  1. validate_sources         — Confirm all source CSVs exist and are non-empty.
+  2. apply_constraints        — Run 01_create_constraints.cypher (idempotent).
+  3. load_data_sources        — MERGE DataSource nodes.
+  4. load_basins              — MERGE Basin nodes from basins.csv.
+  5. load_licence_blocks      — MERGE LicenceBlock nodes.
+  6. load_operators           — MERGE Operator nodes from operators.csv.
+  7. load_formations          — MERGE Formation nodes from formations.csv.
+  8. load_surveys             — MERGE Survey nodes from surveys.csv.
+  9. load_wells               — MERGE Well nodes from wells.csv.
+ 10. load_relationships       — Run 03_load_relationships.cypher.
+ 11. load_well_relationships  — Load generated block, operator, and formation edges.
+ 12. validate_graph           — Check counts and required relationships for every well.
+ 13. notify_completion        — Log a structured completion summary.
 
 Task dependency graph:
-  validate_sources
-       |
-  apply_constraints
-       |
-  +----+----------+----------+----------+
-  |              |           |          |
-load_basins  load_ops  load_formations  load_surveys
-  |              |
-  +----+----+----+
-           |
-       load_wells
-           |
-  +--------+--------+--------+--------+
-                             |
-                    load_relationships
-                             |
-                     validate_graph
-                             |
-                   notify_completion
+  validate_sources -> apply_constraints -> load_data_sources
+       -> basins -> licence_blocks -> wells
+       -> operators -> wells
+       -> formations / surveys
+       -> load_relationships -> load_well_relationships
+       -> validate_graph -> notify_completion
 
 JD mapping:
   - Apache Airflow orchestration (essential criteria — named technology)
@@ -90,15 +76,20 @@ VALIDATION_THRESHOLDS: dict[str, int] = {
     "Formation":   10,
     "Survey":       6,
     "LicenceBlock": 6,
+    "DataSource":   3,
 }
 
 # CSV files expected in DATA_DIR.
 REQUIRED_CSV_FILES: list[str] = [
+    "data_sources.csv",
     "basins.csv",
+    "licence_blocks.csv",
     "operators.csv",
-    "wells.csv",
     "formations.csv",
     "surveys.csv",
+    "wells.csv",
+    "well_operators.csv",
+    "well_formations.csv",
 ]
 
 # Cypher scripts that must exist.
@@ -155,10 +146,10 @@ with DAG(
         Imports here (not at module level) to keep Airflow's DAG parse time
         fast — the neo4j driver is only imported when a task actually runs.
         """
-        # neo4j_loader is expected to be importable from the same directory.
-        # In a packaged deployment, add the project root to PYTHONPATH.
         import sys
-        sys.path.insert(0, str(PROJECT_ROOT))
+        pipeline_dir = str(PROJECT_ROOT / "pipeline")
+        if pipeline_dir not in sys.path:
+            sys.path.insert(0, pipeline_dir)
         from neo4j_loader import Neo4jLoader  # noqa: PLC0415
 
         os.environ["NEO4J_URI"]      = NEO4J_URI
@@ -237,110 +228,100 @@ with DAG(
             loader.close()
 
     # -----------------------------------------------------------------------
-    # Task 3 — Load Basin nodes
+    # Node loaders
     # -----------------------------------------------------------------------
 
-    @task(task_id="load_basins")
-    def load_basins() -> int:
-        """
-        MERGE Basin nodes from basins.csv.
-        Returns the number of rows processed.
-        """
+    @task(task_id="load_data_sources")
+    def load_data_sources() -> int:
+        """MERGE DataSource nodes from data_sources.csv."""
         loader = _get_loader()
         try:
-            count = loader.load_basins(DATA_DIR / "basins.csv")
-            logger.info("Basins loaded: %d", count)
-            return count
+            return loader.load_data_sources(DATA_DIR / "data_sources.csv")
         finally:
             loader.close()
 
-    # -----------------------------------------------------------------------
-    # Task 4 — Load Operator nodes
-    # -----------------------------------------------------------------------
+    @task(task_id="load_basins")
+    def load_basins() -> int:
+        """MERGE Basin nodes from basins.csv."""
+        loader = _get_loader()
+        try:
+            return loader.load_basins(DATA_DIR / "basins.csv")
+        finally:
+            loader.close()
+
+    @task(task_id="load_licence_blocks")
+    def load_licence_blocks() -> int:
+        """MERGE LicenceBlock nodes from licence_blocks.csv."""
+        loader = _get_loader()
+        try:
+            return loader.load_licence_blocks(DATA_DIR / "licence_blocks.csv")
+        finally:
+            loader.close()
 
     @task(task_id="load_operators")
     def load_operators() -> int:
         """MERGE Operator nodes from operators.csv."""
         loader = _get_loader()
         try:
-            count = loader.load_operators(DATA_DIR / "operators.csv")
-            logger.info("Operators loaded: %d", count)
-            return count
+            return loader.load_operators(DATA_DIR / "operators.csv")
         finally:
             loader.close()
-
-    # -----------------------------------------------------------------------
-    # Task 5 — Load Formation nodes
-    # -----------------------------------------------------------------------
 
     @task(task_id="load_formations")
     def load_formations() -> int:
         """MERGE Formation nodes from formations.csv."""
         loader = _get_loader()
         try:
-            count = loader.load_formations(DATA_DIR / "formations.csv")
-            logger.info("Formations loaded: %d", count)
-            return count
+            return loader.load_formations(DATA_DIR / "formations.csv")
         finally:
             loader.close()
-
-    # -----------------------------------------------------------------------
-    # Task 6 — Load Survey nodes
-    # -----------------------------------------------------------------------
 
     @task(task_id="load_surveys")
     def load_surveys() -> int:
         """MERGE Survey nodes from surveys.csv."""
         loader = _get_loader()
         try:
-            count = loader.load_surveys(DATA_DIR / "surveys.csv")
-            logger.info("Surveys loaded: %d", count)
-            return count
+            return loader.load_surveys(DATA_DIR / "surveys.csv")
         finally:
             loader.close()
-
-    # -----------------------------------------------------------------------
-    # Task 7 — Load Well nodes
-    # -----------------------------------------------------------------------
-    # Wells reference Basin and Operator IDs, so this task depends on both
-    # load_basins and load_operators completing first to ensure FK targets
-    # exist before relationship creation.
 
     @task(task_id="load_wells")
     def load_wells() -> int:
-        """
-        MERGE Well nodes from wells.csv.
-        Must run after load_basins and load_operators.
-        """
+        """MERGE Well nodes after their basin, block, and operator inputs."""
         loader = _get_loader()
         try:
-            count = loader.load_wells(DATA_DIR / "wells.csv")
-            logger.info("Wells loaded: %d", count)
-            return count
+            return loader.load_wells(DATA_DIR / "wells.csv")
         finally:
             loader.close()
 
     # -----------------------------------------------------------------------
-    # Task 8 — Load relationships
+    # Relationship loaders
     # -----------------------------------------------------------------------
-    # Must execute after ALL node loaders — MATCH statements in the
-    # relationship script require both endpoint nodes to exist.
 
     @task(task_id="load_relationships")
     def load_relationships() -> None:
-        """
-        Execute 03_load_relationships.cypher.
-        All MATCH + MERGE statements; idempotent on re-run.
-        """
+        """Execute the curated MATCH + MERGE relationship script."""
         loader = _get_loader()
         try:
             loader.run_cypher_file(CYPHER_DIR / "03_load_relationships.cypher")
-            logger.info("Relationships loaded.")
+        finally:
+            loader.close()
+
+    @task(task_id="load_well_relationships")
+    def load_well_relationships() -> int:
+        """Load block, operator, and formation relationships from CSV files."""
+        loader = _get_loader()
+        try:
+            return loader.load_well_relationships(
+                DATA_DIR / "wells.csv",
+                DATA_DIR / "well_operators.csv",
+                DATA_DIR / "well_formations.csv",
+            )
         finally:
             loader.close()
 
     # -----------------------------------------------------------------------
-    # Task 9 — Validate graph
+    # Task 12 — Validate graph
     # -----------------------------------------------------------------------
 
     @task(task_id="validate_graph")
@@ -352,7 +333,9 @@ with DAG(
         """
         loader = _get_loader()
         try:
-            counts = loader.get_node_counts()
+            counts = loader.validate_graph(DATA_DIR / "wells.csv")
+        except ValueError as exc:
+            raise AirflowFailException(str(exc)) from exc
         finally:
             loader.close()
 
@@ -378,7 +361,7 @@ with DAG(
         return counts
 
     # -----------------------------------------------------------------------
-    # Task 10 — Notify completion
+    # Task 13 — Notify completion
     # -----------------------------------------------------------------------
 
     @task(task_id="notify_completion")
@@ -414,41 +397,28 @@ with DAG(
     # Task instantiation and dependency wiring
     # -----------------------------------------------------------------------
 
-    # Instantiate all tasks
-    t_validate_sources   = validate_sources()
-    t_apply_constraints  = apply_constraints()
-    t_load_basins        = load_basins()
-    t_load_operators     = load_operators()
-    t_load_formations    = load_formations()
-    t_load_surveys       = load_surveys()
-    t_load_wells         = load_wells()
+    t_validate_sources = validate_sources()
+    t_apply_constraints = apply_constraints()
+    t_load_data_sources = load_data_sources()
+    t_load_basins = load_basins()
+    t_load_licence_blocks = load_licence_blocks()
+    t_load_operators = load_operators()
+    t_load_formations = load_formations()
+    t_load_surveys = load_surveys()
+    t_load_wells = load_wells()
     t_load_relationships = load_relationships()
-    t_validate_graph     = validate_graph()
-    t_notify             = notify_completion(t_validate_graph)
+    t_load_well_relationships = load_well_relationships()
+    t_validate_graph = validate_graph()
+    t_notify = notify_completion(t_validate_graph)
 
-    # Wire the dependency graph:
-    #
-    # validate_sources
-    #        |
-    # apply_constraints
-    #        |
-    # +------+------+------+
-    # |      |      |      |
-    # basins ops  forms surveys
-    # |      |
-    # +--+---+
-    #    |
-    #  wells
-    #    |
-    #  load_relationships
-    #    |
-    #  validate_graph
-    #    |
-    #  notify_completion
-    #
-    t_validate_sources >> t_apply_constraints
-    t_apply_constraints >> [t_load_basins, t_load_operators, t_load_formations, t_load_surveys]
-    [t_load_basins, t_load_operators] >> t_load_wells
+    t_validate_sources >> t_apply_constraints >> t_load_data_sources
+    t_load_data_sources >> [
+        t_load_basins,
+        t_load_operators,
+        t_load_formations,
+        t_load_surveys,
+    ]
+    t_load_basins >> t_load_licence_blocks
+    [t_load_licence_blocks, t_load_operators] >> t_load_wells
     [t_load_wells, t_load_formations, t_load_surveys] >> t_load_relationships
-    t_load_relationships >> t_validate_graph
-    t_validate_graph >> t_notify
+    t_load_relationships >> t_load_well_relationships >> t_validate_graph >> t_notify

@@ -51,6 +51,15 @@ logging.basicConfig(
 logger = logging.getLogger("geo_kg.loader")
 
 
+def split_cypher_statements(script: str) -> list[str]:
+    """Remove comment-only lines, then split a Cypher script into statements."""
+    executable_lines = [
+        line for line in script.splitlines() if not line.lstrip().startswith("//")
+    ]
+    executable = "\n".join(executable_lines)
+    return [statement.strip() for statement in executable.split(";") if statement.strip()]
+
+
 # ---------------------------------------------------------------------------
 # Dataclasses — typed record schemas for each CSV entity
 # ---------------------------------------------------------------------------
@@ -145,6 +154,17 @@ class SurveyRecord:
 # MERGE ensures idempotency; SET += performs a non-destructive property update
 # so re-loading a CSV only overwrites changed fields.
 
+_CYPHER_MERGE_DATA_SOURCE = """
+UNWIND $rows AS row
+MERGE (ds:DataSource {sourceId: row.sourceId})
+SET ds += {
+  name        : row.name,
+  url         : row.url,
+  description : row.description,
+  loadedAt    : datetime()
+}
+"""
+
 _CYPHER_MERGE_BASIN = """
 UNWIND $rows AS row
 MERGE (b:Basin {basinId: row.basinId})
@@ -152,13 +172,30 @@ SET b += {
   name               : row.name,
   country            : row.country,
   type               : row.type,
-  areaKm2            : toFloat(row.areaKm2),
+  areaKm2            : CASE row.areaKm2 WHEN '' THEN null ELSE toFloat(row.areaKm2) END,
   maturityStatus     : row.maturityStatus,
-  sedimentThicknessM : toFloat(row.sedimentThicknessM),
+  sedimentThicknessM : CASE row.sedimentThicknessM WHEN '' THEN null ELSE toFloat(row.sedimentThicknessM) END,
   primaryPlay        : row.primaryPlay,
   regulatoryBody     : row.regulatoryBody,
   sourceId           : row.sourceId,
   loadedAt           : datetime()
+}
+"""
+
+_CYPHER_MERGE_LICENCE_BLOCK = """
+UNWIND $rows AS row
+MERGE (lb:LicenceBlock {blockId: row.blockId})
+SET lb += {
+  name         : row.name,
+  jurisdiction : row.jurisdiction,
+  quadrant     : CASE row.quadrant WHEN '' THEN null ELSE toInteger(row.quadrant) END,
+  block        : CASE row.block WHEN '' THEN null ELSE toInteger(row.block) END,
+  basinId      : row.basinId,
+  licenceRef   : row.licenceRef,
+  licenceRound : CASE row.licenceRound WHEN '' THEN null ELSE toInteger(row.licenceRound) END,
+  awardYear    : CASE row.awardYear WHEN '' THEN null ELSE toInteger(row.awardYear) END,
+  sourceId     : row.sourceId,
+  loadedAt     : datetime()
 }
 """
 
@@ -169,9 +206,9 @@ SET o += {
   name          : row.name,
   country       : row.country,
   type          : row.type,
-  ticker        : row.ticker,
+  ticker        : CASE row.ticker WHEN '' THEN null ELSE row.ticker END,
   hqCity        : row.hqCity,
-  employeeCount : toInteger(row.employeeCount),
+  employeeCount : CASE row.employeeCount WHEN '' THEN null ELSE toInteger(row.employeeCount) END,
   sourceId      : row.sourceId,
   loadedAt      : datetime()
 }
@@ -185,12 +222,12 @@ SET w += {
   uwi            : row.uwi,
   wellType       : row.wellType,
   status         : row.status,
-  spudDate       : date(row.spudDate),
-  completionDate : date(row.completionDate),
-  tdM            : toFloat(row.tdM),
-  waterDepthM    : toFloat(row.waterDepthM),
-  latitude       : toFloat(row.latitude),
-  longitude      : toFloat(row.longitude),
+  spudDate       : CASE row.spudDate WHEN '' THEN null ELSE date(row.spudDate) END,
+  completionDate : CASE row.completionDate WHEN '' THEN null ELSE date(row.completionDate) END,
+  tdM            : CASE row.tdM WHEN '' THEN null ELSE toFloat(row.tdM) END,
+  waterDepthM    : CASE row.waterDepthM WHEN '' THEN null ELSE toFloat(row.waterDepthM) END,
+  latitude       : CASE row.latitude WHEN '' THEN null ELSE toFloat(row.latitude) END,
+  longitude      : CASE row.longitude WHEN '' THEN null ELSE toFloat(row.longitude) END,
   basin          : row.basin,
   blockId        : row.blockId,
   confidential   : toBoolean(row.confidential),
@@ -207,8 +244,8 @@ SET f += {
   name           : row.name,
   geologicalAge  : row.geologicalAge,
   lithology      : row.lithology,
-  topDepth_m     : toFloat(row.topDepth_m),
-  baseDepth_m    : toFloat(row.baseDepth_m),
+  topDepth_m     : CASE row.topDepth_m WHEN '' THEN null ELSE toFloat(row.topDepth_m) END,
+  baseDepth_m    : CASE row.baseDepth_m WHEN '' THEN null ELSE toFloat(row.baseDepth_m) END,
   isReservoir    : toBoolean(row.isReservoir),
   isSource       : toBoolean(row.isSource),
   isSeal         : toBoolean(row.isSeal),
@@ -226,11 +263,11 @@ MERGE (s:Survey {surveyId: row.surveyId})
 SET s += {
   name               : row.name,
   type               : row.type,
-  year               : toInteger(row.year),
+  year               : CASE row.year WHEN '' THEN null ELSE toInteger(row.year) END,
   basin              : row.basin,
   country            : row.country,
   status             : row.status,
-  areaKm2            : toFloat(row.areaKm2),
+  areaKm2            : CASE row.areaKm2 WHEN '' THEN null ELSE toFloat(row.areaKm2) END,
   acquisitionMethod  : row.acquisitionMethod,
   processingStatus   : row.processingStatus,
   inlineSpacingM     : CASE row.inlineSpacingM WHEN '' THEN null ELSE toFloat(row.inlineSpacingM) END,
@@ -241,12 +278,51 @@ SET s += {
 }
 """
 
+_CYPHER_MERGE_BLOCK_WELL = """
+UNWIND $rows AS row
+MATCH (lb:LicenceBlock {blockId: row.blockId})
+MATCH (w:Well {wellId: row.wellId})
+MERGE (lb)-[r:CONTAINS]->(w)
+RETURN count(*) AS matched
+"""
+
+_CYPHER_MERGE_WELL_OPERATOR = """
+UNWIND $rows AS row
+MATCH (w:Well {wellId: row.wellId})
+MATCH (o:Operator {operatorId: row.operatorId})
+MERGE (w)-[r:DRILLED_BY]->(o)
+SET r.role = row.role,
+    r.stakePct = CASE row.stakePct WHEN '' THEN null ELSE toFloat(row.stakePct) END
+RETURN count(*) AS matched
+"""
+
+_CYPHER_MERGE_WELL_FORMATION = """
+UNWIND $rows AS row
+MATCH (w:Well {wellId: row.wellId})
+MATCH (f:Formation {formationId: row.formationId})
+MERGE (w)-[r:PENETRATES]->(f)
+SET r.topDepth_m = CASE row.topDepth_m WHEN '' THEN null ELSE toFloat(row.topDepth_m) END,
+    r.baseDepth_m = CASE row.baseDepth_m WHEN '' THEN null ELSE toFloat(row.baseDepth_m) END,
+    r.netPayM = CASE row.netPayM WHEN '' THEN null ELSE toFloat(row.netPayM) END,
+    r.shows = row.shows,
+    r.fluidType = CASE row.fluidType WHEN '' THEN null ELSE row.fluidType END,
+    r.swc = CASE row.swc WHEN '' THEN null ELSE toFloat(row.swc) END
+RETURN count(*) AS matched
+"""
+
 
 # ---------------------------------------------------------------------------
 # CSV column name → Cypher parameter name mappings
 # ---------------------------------------------------------------------------
 # Maps the snake_case CSV headers to the camelCase Cypher row keys used in
 # the UNWIND templates above.  Kept explicit so schema drift is caught early.
+
+_DATA_SOURCE_COLUMN_MAP = {
+    "source_id": "sourceId",
+    "name": "name",
+    "url": "url",
+    "description": "description",
+}
 
 _BASIN_COLUMN_MAP = {
     "basin_id": "basinId",
@@ -258,6 +334,19 @@ _BASIN_COLUMN_MAP = {
     "sediment_thickness_m": "sedimentThicknessM",
     "primary_play": "primaryPlay",
     "regulatory_body": "regulatoryBody",
+    "source_id": "sourceId",
+}
+
+_LICENCE_BLOCK_COLUMN_MAP = {
+    "block_id": "blockId",
+    "name": "name",
+    "jurisdiction": "jurisdiction",
+    "quadrant": "quadrant",
+    "block": "block",
+    "basin_id": "basinId",
+    "licence_ref": "licenceRef",
+    "licence_round": "licenceRound",
+    "award_year": "awardYear",
     "source_id": "sourceId",
 }
 
@@ -322,6 +411,24 @@ _SURVEY_COLUMN_MAP = {
     "crossline_spacing_m": "crosslineSpacingM",
     "confidential": "confidential",
     "source_id": "sourceId",
+}
+
+_WELL_OPERATOR_COLUMN_MAP = {
+    "well_id": "wellId",
+    "operator_id": "operatorId",
+    "stake_pct": "stakePct",
+    "role": "role",
+}
+
+_WELL_FORMATION_COLUMN_MAP = {
+    "well_id": "wellId",
+    "formation_id": "formationId",
+    "top_depth_m": "topDepth_m",
+    "base_depth_m": "baseDepth_m",
+    "net_pay_m": "netPayM",
+    "shows": "shows",
+    "fluid_type": "fluidType",
+    "swc": "swc",
 }
 
 
@@ -545,14 +652,54 @@ class Neo4jLoader:
         )
         return total_written
 
+    def _execute_relationship_batch(
+        self,
+        cypher: str,
+        rows: list[dict[str, Any]],
+        relationship_type: str,
+    ) -> int:
+        """Write relationship rows and reject rows with missing endpoints."""
+        matched_rows = 0
+        unmatched_rows = 0
+        for start in range(0, len(rows), self._batch_size):
+            batch = rows[start : start + self._batch_size]
+            with self._session() as session:
+                try:
+                    result = session.run(cypher, rows=batch)
+                    record = result.single()
+                    matched = int(record["matched"]) if record else 0
+                    result.consume()
+                except Neo4jError as exc:
+                    logger.error("Neo4j error writing %s: %s", relationship_type, exc)
+                    raise
+            matched_rows += matched
+            unmatched_rows += len(batch) - matched
+
+        if unmatched_rows:
+            raise ValueError(
+                f"{unmatched_rows} {relationship_type} row(s) have unmatched endpoints."
+            )
+        logger.info("Loaded %d %s relationships.", matched_rows, relationship_type)
+        return matched_rows
+
     # -----------------------------------------------------------------------
     # Public entity loaders
     # -----------------------------------------------------------------------
+
+    def load_data_sources(self, csv_path: Path) -> int:
+        """Load DataSource nodes from a CSV file."""
+        rows = self._read_csv(csv_path, _DATA_SOURCE_COLUMN_MAP)
+        return self._execute_batch(_CYPHER_MERGE_DATA_SOURCE, rows, "DataSource")
 
     def load_basins(self, csv_path: Path) -> int:
         """Load Basin nodes from a CSV file."""
         rows = self._read_csv(csv_path, _BASIN_COLUMN_MAP)
         return self._execute_batch(_CYPHER_MERGE_BASIN, rows, "Basin")
+
+    def load_licence_blocks(self, csv_path: Path) -> int:
+        """Load LicenceBlock nodes from a CSV file."""
+        rows = self._read_csv(csv_path, _LICENCE_BLOCK_COLUMN_MAP)
+        return self._execute_batch(_CYPHER_MERGE_LICENCE_BLOCK, rows, "LicenceBlock")
 
     def load_operators(self, csv_path: Path) -> int:
         """Load Operator nodes from a CSV file."""
@@ -563,7 +710,7 @@ class Neo4jLoader:
         """
         Load Well nodes from a CSV file.
         Expects boolean columns (confidential, hdp) as 'true'/'false' strings.
-        Expects date columns (spud_date, completion_date) as ISO-8601 strings.
+        Expects date columns (spud_date, completion_date) as ISO-8601 strings or empty.
         """
         rows = self._read_csv(csv_path, _WELL_COLUMN_MAP)
         return self._execute_batch(_CYPHER_MERGE_WELL, rows, "Well")
@@ -586,42 +733,84 @@ class Neo4jLoader:
         rows = self._read_csv(csv_path, _SURVEY_COLUMN_MAP)
         return self._execute_batch(_CYPHER_MERGE_SURVEY, rows, "Survey")
 
+    def load_well_relationships(
+        self,
+        wells_csv_path: Path,
+        well_operators_csv_path: Path,
+        well_formations_csv_path: Path,
+    ) -> int:
+        """Load block, operator, and formation relationships for CSV wells."""
+        wells = self._read_csv(wells_csv_path, _WELL_COLUMN_MAP)
+        operators = self._read_csv(well_operators_csv_path, _WELL_OPERATOR_COLUMN_MAP)
+        formations = self._read_csv(well_formations_csv_path, _WELL_FORMATION_COLUMN_MAP)
+        return sum(
+            (
+                self._execute_relationship_batch(
+                    _CYPHER_MERGE_BLOCK_WELL, wells, "LicenceBlock-CONTAINS->Well"
+                ),
+                self._execute_relationship_batch(
+                    _CYPHER_MERGE_WELL_OPERATOR, operators, "Well-DRILLED_BY->Operator"
+                ),
+                self._execute_relationship_batch(
+                    _CYPHER_MERGE_WELL_FORMATION, formations, "Well-PENETRATES->Formation"
+                ),
+            )
+        )
+
     def run_cypher_file(self, cypher_path: Path) -> None:
-        """
-        Execute a raw .cypher script file as a single transaction.
-        Used to apply constraint / relationship scripts (01, 03).
-
-        Splits on double-newline between statements — assumes each Cypher
-        statement is separated by at least one blank line, which is the
-        convention in this project's scripts.
-
-        NOTE: For large scripts with many statements, consider splitting
-        and running per-statement to get per-statement error reporting.
-        """
+        """Execute each statement in a Cypher script and surface its result."""
         if not cypher_path.exists():
             raise FileNotFoundError(f"Cypher file not found: {cypher_path}")
 
-        script = cypher_path.read_text(encoding="utf-8")
-
-        # Strip comment-only lines and blank lines to produce executable statements.
-        statements = [
-            stmt.strip()
-            for stmt in script.split(";")
-            if stmt.strip() and not stmt.strip().startswith("//")
-        ]
-
+        statements = split_cypher_statements(cypher_path.read_text(encoding="utf-8"))
         logger.info("Executing %d statements from %s", len(statements), cypher_path.name)
 
         with self._session() as session:
             for i, stmt in enumerate(statements, start=1):
                 try:
-                    session.run(stmt)
+                    session.run(stmt).consume()
                     logger.debug("Statement %d/%d OK.", i, len(statements))
                 except Neo4jError as exc:
                     logger.error("Statement %d failed: %s\nCypher:\n%s", i, exc, stmt)
                     raise
 
         logger.info("Cypher file %s executed successfully.", cypher_path.name)
+
+    def validate_graph(self, wells_csv_path: Path) -> dict[str, int]:
+        """Require the expected well count and all three well relationship types."""
+        expected_wells = len(self._read_csv(wells_csv_path, {"well_id": "wellId"}))
+        cypher = """
+        MATCH (w:Well)
+        RETURN count(w) AS wellCount,
+               sum(CASE WHEN EXISTS { MATCH (:LicenceBlock)-[:CONTAINS]->(w) }
+                        THEN 0 ELSE 1 END) AS missingContains,
+               sum(CASE WHEN EXISTS { MATCH (w)-[:DRILLED_BY]->(:Operator) }
+                        THEN 0 ELSE 1 END) AS missingDrilledBy,
+               sum(CASE WHEN EXISTS { MATCH (w)-[:PENETRATES]->(:Formation) }
+                        THEN 0 ELSE 1 END) AS missingPenetrates
+        """
+        with self._session() as session:
+            result = session.run(cypher)
+            record = result.single()
+            result.consume()
+
+        actual_wells = int(record["wellCount"])
+        missing = {
+            "CONTAINS": int(record["missingContains"]),
+            "DRILLED_BY": int(record["missingDrilledBy"]),
+            "PENETRATES": int(record["missingPenetrates"]),
+        }
+        failures = []
+        if actual_wells != expected_wells:
+            failures.append(f"Well count: expected {expected_wells}, got {actual_wells}")
+        failures.extend(
+            f"Wells lacking {relationship}: {count}"
+            for relationship, count in missing.items()
+            if count
+        )
+        if failures:
+            raise ValueError("Graph validation failed: " + "; ".join(failures))
+        return self.get_node_counts()
 
     def get_node_counts(self) -> dict[str, int]:
         """
@@ -652,26 +841,30 @@ class Neo4jLoader:
 # In production this is invoked by the Airflow DAG.
 
 def main() -> None:
-    data_dir = Path(__file__).parent / "data"
+    repo_root = Path(__file__).resolve().parent.parent
+    data_dir = repo_root / "data"
+    cypher_dir = repo_root / "cypher"
 
     with Neo4jLoader.from_env() as loader:
         loader.verify_connectivity()
+        loader.run_cypher_file(cypher_dir / "01_create_constraints.cypher")
 
-        # Apply constraints and indexes first (01 script)
-        loader.run_cypher_file(Path(__file__).parent / "cypher" / "01_create_constraints.cypher")
-
-        # Load nodes from CSVs
+        loader.load_data_sources(data_dir / "data_sources.csv")
         loader.load_basins(data_dir / "basins.csv")
+        loader.load_licence_blocks(data_dir / "licence_blocks.csv")
         loader.load_operators(data_dir / "operators.csv")
-        loader.load_wells(data_dir / "wells.csv")
         loader.load_formations(data_dir / "formations.csv")
         loader.load_surveys(data_dir / "surveys.csv")
+        loader.load_wells(data_dir / "wells.csv")
 
-        # Apply relationships (03 script)
-        loader.run_cypher_file(Path(__file__).parent / "cypher" / "03_load_relationships.cypher")
+        loader.run_cypher_file(cypher_dir / "03_load_relationships.cypher")
+        loader.load_well_relationships(
+            data_dir / "wells.csv",
+            data_dir / "well_operators.csv",
+            data_dir / "well_formations.csv",
+        )
 
-        # Validate
-        counts = loader.get_node_counts()
+        counts = loader.validate_graph(data_dir / "wells.csv")
         for label, count in sorted(counts.items()):
             logger.info("Node count | %s: %d", label, count)
 

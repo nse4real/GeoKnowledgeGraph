@@ -1,0 +1,6 @@
+basin_id,name,country,basin_type,area_km2,maturity_status,sediment_thickness_m,primary_play,regulatory_body,source_id
+CNS-UK,Central North Sea (UK),United Kingdom,passive margin,55000.0,mature,10000.0,Jurassic clastic,NSTA,NSTA-OPENDATA
+BAR-NOR,Barents Sea (Norwegian),Norway,passive margin,300000.0,emerging,8000.0,Triassic / Jurassic clastic,NPD,NPD-FACTPAGES
+CAM-BRA,Campos Basin,Brazil,passive margin,100000.0,mature,12000.0,Cretaceous carbonate / pre-salt lacustrine,ANP,SYNTHETIC-V1
+PER-USA,Permian Basin (West Texas),United States,foreland,86000.0,post-mature,7000.0,Permian tight oil (Wolfcamp / Bone Spring),Texas RRC,SYNTHETIC-V1
+ORA-NAM,Orange Basin (Namibia),Namibia,passive margin,150000.0,frontier,9000.0,Cretaceous deepwater turbidite,NAMCOR / MME,SYNTHETIC-V1

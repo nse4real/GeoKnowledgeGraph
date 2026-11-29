@@ -50,7 +50,7 @@ Operator --> (OPERATES_IN) --> Basin        Operator --> (JV_PARTNER_WITH) --> O
 |---|---|---|
 | `:Basin` | `basinId`, `maturityStatus`, `primaryPlay` | 5 |
 | `:LicenceBlock` | `blockId`, `jurisdiction`, `licenceRef` | 6 |
-| `:Well` | `wellId`, `uwi`, `wellType`, `status`, `tdM` | 15 |
+| `:Well` | `wellId`, `uwi`, `wellType`, `status`, `tdM` | 500 |
 | `:Formation` | `formationId`, `geologicalAge`, `lithology`, `isReservoir` | 10 |
 | `:Survey` | `surveyId`, `type`, `acquisitionMethod`, `areaKm2` | 6 |
 | `:Operator` | `operatorId`, `type` (IOC/NOC/Independent) | 8 |
@@ -117,14 +117,19 @@ GeoKnowledgeGraph/
 │   ├── 03_load_relationships.cypher   # MATCH + MERGE for all 9 relationship types
 │   └── 04_analytical_queries.cypher   # 12 annotated analytical Cypher queries
 ├── data/
+│   ├── data_sources.csv
 │   ├── basins.csv
+│   ├── licence_blocks.csv
 │   ├── operators.csv
-│   ├── wells.csv
 │   ├── formations.csv
-│   └── surveys.csv
-├── dags/
+│   ├── surveys.csv
+│   ├── wells.csv
+│   ├── well_operators.csv
+│   └── well_formations.csv
+├── pipeline/
+│   ├── generate_synthetic_data.py     # Deterministic CSV generator (stdlib only)
+│   ├── neo4j_loader.py                # Class-based Python Neo4j ingestion utility
 │   └── airflow_dag.py                 # Airflow DAG: validate → constrain → load → verify
-├── neo4j_loader.py                    # Class-based Python Neo4j ingestion utility
 ├── docker-compose.yml                 # Neo4j + Airflow local environment
 ├── requirements.txt
 └── README.md
