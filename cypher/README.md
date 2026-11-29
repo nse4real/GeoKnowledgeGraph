@@ -7,19 +7,12 @@ This directory contains all Cypher query scripts for the GeoKnowledgeGraph proje
 | File | Description |
 |---|---|
 | `01_create_constraints.cypher` | Uniqueness constraints and indexes for all node labels |
-| `02_load_nodes.cypher` | MERGE statements to load synthetic geoscience node data |
-| `03_load_relationships.cypher` | Relationship creation between nodes |
-| `04_analytical_queries.cypher` | 10+ analytical Cypher queries for geoscience data exploration |
+| `02_load_nodes.cypher` | Synthetic demo nodes (illustrative; not used by the real-data load) |
+| `03_load_relationships.cypher` | Synthetic demo relationships (no-op on the real data) |
+| `04_analytical_queries.cypher` | 14 analytical queries over the real NCS graph, all tested on Neo4j 5.26 |
 
 ## Running the Scripts
 
-Run scripts in order (01 → 04) against a running Neo4j instance:
+Load the real data with `python pipeline/neo4j_loader.py` (it runs 01 and 03 for you), then run any query from `04_analytical_queries.cypher` in Neo4j Browser at http://localhost:7474.
 
-```bash
-# Using cypher-shell
-cypher-shell -u neo4j -p password < 01_create_constraints.cypher
-cypher-shell -u neo4j -p password < 02_load_nodes.cypher
-cypher-shell -u neo4j -p password < 03_load_relationships.cypher
-```
-
-Or paste directly into Neo4j Browser at http://localhost:7474
+To load only the synthetic demo by hand: run 01, 02, then 03 in Neo4j Browser.

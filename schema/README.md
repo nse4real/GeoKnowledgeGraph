@@ -1,21 +1,19 @@
 # schema/
 
-Graph schema documentation and data model diagrams.
-
-## Files
-
 | File | Description |
 |---|---|
-| `graph_schema.md` | Full node labels, relationship types, and property definitions |
-| `data_model_diagram.png` | Visual property graph model diagram |
+| [`graph_schema.md`](graph_schema.md) | Diagram (Mermaid, renders on GitHub), every node and relationship property, constraints, indexes and design decisions |
 
-## Graph Model Overview
+## Graph model overview
 
-The GeoKnowledgeGraph models 5 node types:
-- `:Survey` — Seismic acquisition surveys (2D/3D/4D)
-- `:Well` — Drilled wells with UWI identifiers
-- `:Formation` — Geological formations and stratigraphic units
-- `:Operator` — Operating companies (IOC/NOC/Independent)
-- `:Basin` — Sedimentary basins and geographic regions
+Seven node types, all checked against a live Neo4j 5.26 load of the real data:
 
-See `graph_schema.md` for full property definitions and relationship types.
+- `:Basin`: in the real data, the three Norwegian Continental Shelf main areas
+- `:LicenceBlock`: production licences
+- `:Well`: drilled exploration wellbores, with result (oil, gas, dry...)
+- `:Formation`: formation-level lithostratigraphic units
+- `:Operator`: companies that drilled wells or acquired surveys
+- `:Survey`: completed 2D/3D/4D seismic surveys
+- `:DataSource`: where the data came from (Sodir FactPages, NLOD 2.0)
+
+Six relationship types connect them: `CONTAINS` (used twice: area to licence, licence to well), `DRILLED_BY`, `PENETRATES` (with per-well formation depths), `COVERS`, `ACQUIRED_BY` and `OPERATES_IN`.

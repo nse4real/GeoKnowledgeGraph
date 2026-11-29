@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Raw FactPages downloads (re-fetch with pipeline/fetch_sodir_data.py)
+data/raw/
+
+# Kimi route working files
+.kimi-route/
+PLAN.md

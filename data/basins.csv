@@ -1,0 +1,4 @@
+basin_id,name,country,basin_type,area_km2,maturity_status,sediment_thickness_m,primary_play,regulatory_body,source_id
+NCS-NORTH-SEA,North Sea,Norway,,,,,,Norwegian Offshore Directorate,SODIR-FACTPAGES
+NCS-NORWEGIAN-SEA,Norwegian Sea,Norway,,,,,,Norwegian Offshore Directorate,SODIR-FACTPAGES
+NCS-BARENTS-SEA,Barents Sea,Norway,,,,,,Norwegian Offshore Directorate,SODIR-FACTPAGES

@@ -1,0 +1,4 @@
+source_id,name,url,description
+NSTA-OPENDATA,NSTA Open Data Portal,https://www.nstauthority.co.uk/data-centre/nsta-open-data,UK North Sea Transition Authority public well and survey data
+NPD-FACTPAGES,NPD FactPages,https://factpages.npd.no,Norwegian Petroleum Directorate public exploration data
+SYNTHETIC-V1,GeoKnowledgeGraph Synthetic Dataset v1,https://github.com/your-username/GeoKnowledgeGraph,Synthetically generated geoscience data for portfolio demonstration
