@@ -36,7 +36,6 @@ JD mapping:
 from __future__ import annotations
 
 import logging
-import os
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -48,24 +47,23 @@ from airflow.models import Variable
 # ---------------------------------------------------------------------------
 # DAG-level configuration
 # ---------------------------------------------------------------------------
-# All configurable values are read from Airflow Variables so they can be
-# changed at runtime without touching this file.  Defaults are provided for
-# local development.
+# Read Airflow Variables only during task execution; parsing needs no secrets
+# or metadata database. Non-secret defaults support local development.
 
 DAG_ID = "geo_knowledge_graph_ingest"
 
 # Base directory containing the project.  In production this would be a
 # mounted volume path or an S3 prefix (if using S3Hook).
-PROJECT_ROOT = Path(Variable.get("GEO_KG_PROJECT_ROOT", default_var="/opt/airflow/geo_kg"))
-DATA_DIR = PROJECT_ROOT / "data"
-CYPHER_DIR = PROJECT_ROOT / "cypher"
+def _project_root() -> Path:
+    return Path(Variable.get("GEO_KG_PROJECT_ROOT", default_var="/opt/airflow/geo_kg"))
 
-# Neo4j connection — read from Airflow Variables (backed by Airflow Secrets
-# in production; here defaulting to Docker Compose service name).
-NEO4J_URI = Variable.get("NEO4J_URI",      default_var="bolt://neo4j:7687")
-NEO4J_USER = Variable.get("NEO4J_USER",    default_var="neo4j")
-NEO4J_PASS = Variable.get("NEO4J_PASSWORD", default_var="geo_kg_password")
-NEO4J_DB = Variable.get("NEO4J_DATABASE",  default_var="neo4j")
+
+def _data_dir() -> Path:
+    return _project_root() / "data"
+
+
+def _cypher_dir() -> Path:
+    return _project_root() / "cypher"
 
 # Minimum node counts for the validation gate.
 # Fail the DAG run if the graph is below these thresholds after loading.
@@ -147,17 +145,23 @@ with DAG(
         fast — the neo4j driver is only imported when a task actually runs.
         """
         import sys
-        pipeline_dir = str(PROJECT_ROOT / "pipeline")
+        password = Variable.get("NEO4J_PASSWORD", default_var=None)
+        if not password:
+            raise AirflowFailException(
+                "NEO4J_PASSWORD is required at task runtime; configure an Airflow "
+                "Variable or AIRFLOW_VAR_NEO4J_PASSWORD."
+            )
+        pipeline_dir = str(_project_root() / "pipeline")
         if pipeline_dir not in sys.path:
             sys.path.insert(0, pipeline_dir)
         from neo4j_loader import Neo4jLoader  # noqa: PLC0415
 
-        os.environ["NEO4J_URI"]      = NEO4J_URI
-        os.environ["NEO4J_USER"]     = NEO4J_USER
-        os.environ["NEO4J_PASSWORD"] = NEO4J_PASS
-        os.environ["NEO4J_DATABASE"] = NEO4J_DB
-
-        loader = Neo4jLoader.from_env()
+        loader = Neo4jLoader(
+            uri=Variable.get("NEO4J_URI", default_var="bolt://neo4j:7687"),
+            user=Variable.get("NEO4J_USER", default_var="neo4j"),
+            password=password,
+            database=Variable.get("NEO4J_DATABASE", default_var="neo4j"),
+        )
         loader.verify_connectivity(retries=5, delay_s=3.0)
         return loader
 
@@ -180,7 +184,7 @@ with DAG(
         file_stats: dict[str, int] = {}
 
         for filename in REQUIRED_CSV_FILES:
-            path = DATA_DIR / filename
+            path = _data_dir() / filename
             if not path.exists():
                 issues.append(f"MISSING: {path}")
                 continue
@@ -197,7 +201,7 @@ with DAG(
                 logger.info("Source file OK | %s | rows=%d", filename, row_count)
 
         for filename in REQUIRED_CYPHER_FILES:
-            path = CYPHER_DIR / filename
+            path = _cypher_dir() / filename
             if not path.exists():
                 issues.append(f"MISSING CYPHER: {path}")
 
@@ -222,7 +226,7 @@ with DAG(
         """
         loader = _get_loader()
         try:
-            loader.run_cypher_file(CYPHER_DIR / "01_create_constraints.cypher")
+            loader.run_cypher_file(_cypher_dir() / "01_create_constraints.cypher")
             logger.info("Constraints and indexes applied.")
         finally:
             loader.close()
@@ -236,7 +240,7 @@ with DAG(
         """MERGE DataSource nodes from data_sources.csv."""
         loader = _get_loader()
         try:
-            return loader.load_data_sources(DATA_DIR / "data_sources.csv")
+            return loader.load_data_sources(_data_dir() / "data_sources.csv")
         finally:
             loader.close()
 
@@ -245,7 +249,7 @@ with DAG(
         """MERGE Basin nodes from basins.csv."""
         loader = _get_loader()
         try:
-            return loader.load_basins(DATA_DIR / "basins.csv")
+            return loader.load_basins(_data_dir() / "basins.csv")
         finally:
             loader.close()
 
@@ -254,7 +258,7 @@ with DAG(
         """MERGE LicenceBlock nodes from licence_blocks.csv."""
         loader = _get_loader()
         try:
-            return loader.load_licence_blocks(DATA_DIR / "licence_blocks.csv")
+            return loader.load_licence_blocks(_data_dir() / "licence_blocks.csv")
         finally:
             loader.close()
 
@@ -263,7 +267,7 @@ with DAG(
         """MERGE Operator nodes from operators.csv."""
         loader = _get_loader()
         try:
-            return loader.load_operators(DATA_DIR / "operators.csv")
+            return loader.load_operators(_data_dir() / "operators.csv")
         finally:
             loader.close()
 
@@ -272,7 +276,7 @@ with DAG(
         """MERGE Formation nodes from formations.csv."""
         loader = _get_loader()
         try:
-            return loader.load_formations(DATA_DIR / "formations.csv")
+            return loader.load_formations(_data_dir() / "formations.csv")
         finally:
             loader.close()
 
@@ -281,7 +285,7 @@ with DAG(
         """MERGE Survey nodes from surveys.csv."""
         loader = _get_loader()
         try:
-            return loader.load_surveys(DATA_DIR / "surveys.csv")
+            return loader.load_surveys(_data_dir() / "surveys.csv")
         finally:
             loader.close()
 
@@ -290,7 +294,7 @@ with DAG(
         """MERGE Well nodes after their basin, block, and operator inputs."""
         loader = _get_loader()
         try:
-            return loader.load_wells(DATA_DIR / "wells.csv")
+            return loader.load_wells(_data_dir() / "wells.csv")
         finally:
             loader.close()
 
@@ -303,7 +307,7 @@ with DAG(
         """Execute the curated MATCH + MERGE relationship script."""
         loader = _get_loader()
         try:
-            loader.run_cypher_file(CYPHER_DIR / "03_load_relationships.cypher")
+            loader.run_cypher_file(_cypher_dir() / "03_load_relationships.cypher")
         finally:
             loader.close()
 
@@ -313,9 +317,9 @@ with DAG(
         loader = _get_loader()
         try:
             return loader.load_well_relationships(
-                DATA_DIR / "wells.csv",
-                DATA_DIR / "well_operators.csv",
-                DATA_DIR / "well_formations.csv",
+                _data_dir() / "wells.csv",
+                _data_dir() / "well_operators.csv",
+                _data_dir() / "well_formations.csv",
             )
         finally:
             loader.close()
@@ -326,7 +330,7 @@ with DAG(
         loader = _get_loader()
         try:
             return loader.load_survey_relationships(
-                DATA_DIR / "surveys.csv", DATA_DIR / "survey_operators.csv"
+                _data_dir() / "surveys.csv", _data_dir() / "survey_operators.csv"
             )
         finally:
             loader.close()
@@ -344,7 +348,7 @@ with DAG(
         """
         loader = _get_loader()
         try:
-            counts = loader.validate_graph(DATA_DIR / "wells.csv")
+            counts = loader.validate_graph(_data_dir() / "wells.csv")
         except ValueError as exc:
             raise AirflowFailException(str(exc)) from exc
         finally:
