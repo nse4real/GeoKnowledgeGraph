@@ -30,7 +30,8 @@ What is kept and how it maps to the graph:
 
 - **Well**: drilled exploration wellbores with a total depth, a known production licence and at least one formation top. `uwi` holds the Norwegian NPDID (Norway has no UWI).
 - **Formation**: formation-level lithostratigraphic units; `domain_tags` holds the parent group.
-- **PENETRATES**: per-well formation top and base depths, copied as FactPages reports them.
+- **Well.content**: the well result FactPages reports (OIL, GAS, OIL/GAS, DRY, SHOWS...).
+- **PENETRATES**: per-well formation top and base depths, copied as FactPages reports them. `fluid_type` is set to the well result when FactPages names that formation as hydrocarbon-bearing (1,311 intervals). Hydrocarbons reported only at group level (e.g. BRENT GP) are not assigned to a formation.
 - **LicenceBlock**: production licences (`PL064` etc.). **Basin**: the three NCS main areas.
 - **Operator**: drilling operators and survey companies. `DRILLED_BY.stake_pct` is empty: FactPages gives the drilling operator, not equity.
 - **Survey**: completed 2D/3D/4D conventional and ocean-bottom seismic surveys, linked to their area and reporting company.

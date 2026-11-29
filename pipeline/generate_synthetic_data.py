@@ -75,6 +75,7 @@ NODE_OUTPUTS = {
             "confidential": "confidential",
             "hdp": "hdp",
             "source_id": "sourceId",
+            "content": "content",  # well result (OIL, GAS, DRY...); empty in synthetic data
         },
     ),
     "Formation": (
@@ -426,7 +427,7 @@ def _generate_well_rows(
         }
         generated_wells.append(
             {
-                csv_name: properties[property_name]
+                csv_name: properties.get(property_name)
                 for csv_name, property_name in well_column_map.items()
             }
         )

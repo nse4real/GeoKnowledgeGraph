@@ -1,418 +1,296 @@
 // =============================================================================
 // GeoKnowledgeGraph — 04_analytical_queries.cypher
 // =============================================================================
-// Purpose  : A library of analytical Cypher queries demonstrating the
-//            value of the graph model for geoscience data intelligence.
+// Purpose  : Analytical queries over the REAL Norwegian Continental Shelf graph
+//            (Norwegian Offshore Directorate FactPages, NLOD 2.0), loaded with
+//            `python pipeline/neo4j_loader.py`.
 //
-//            Queries are grouped by theme:
-//              A. Proximity & spatial
-//              B. Stratigraphic & petrophysical
-//              C. Operator network & JV analysis
-//              D. Portfolio & basin-level aggregation
-//              E. Graph path-finding (GDS-adjacent)
+// Themes   : A. Exploration performance      D. Licences and company network
+//            B. Stratigraphy                 E. Seismic coverage
+//            C. Spatial (computed distances) F. Data quality gate
 //
-// Run order: Execute AFTER 03_load_relationships.cypher.
-//
-// JD mapping: Directly demonstrates the "complex data transformation" and
-//             "analytical query" capability Viridien needs.  Queries covering
-//             path-finding (Q10, Q11) show graph-specific value that a
-//             relational DB cannot replicate without recursive CTEs.
-//             Aggregation queries (Q4, Q7, Q9) demonstrate SQL-equivalent
-//             thinking applied to a graph — relevant to Viridien's need for
-//             engineers who can work across both paradigms.
+// Notes    : - "Discovery" = well content OIL, GAS, OIL/GAS, GAS/CONDENSATE or
+//              OIL/GAS/CONDENSATE, as reported by FactPages.
+//            - Companies are legal entities as FactPages records them, so
+//              historical names (e.g. 'Den norske stats oljeselskap a.s',
+//              Statoil, Equinor) appear separately.
+//            - Every query is read-only. Edit the literals in the first WITH
+//              line to ask about another well, area or company.
 // =============================================================================
 
 
 // =============================================================================
-// A — PROXIMITY AND SPATIAL QUERIES
+// A — EXPLORATION PERFORMANCE
 // =============================================================================
 
 // ---------------------------------------------------------------------------
-// Q1 — Wells within 50 km of a given seismic survey
+// Q1 — Wildcat discovery rate by area and decade
 // ---------------------------------------------------------------------------
-// Business context: before commissioning a new well, a geoscientist needs to
-// know which existing wells are covered by available seismic.  This query
-// answers that for any survey by name.
-//
-// Complexity: single-hop traversal with relationship property filter.
-// Replace 'SRV-ORA-3D-2019-TOT' with any surveyId to parameterise.
+// Business context: how exploration success has changed per area over time.
+// Cypher features : path from Basin through licences to wells, temporal
+//                   accessors, conditional aggregation.
 // ---------------------------------------------------------------------------
-
-MATCH (s:Survey {surveyId: 'SRV-ORA-3D-2019-TOT'})-[r:NEAR_WELL]->(w:Well)
-WHERE r.distanceKm <= 50.0
-RETURN
-  s.name                   AS survey,
-  w.name                   AS well,
-  w.wellType                AS wellType,
-  w.status                  AS wellStatus,
-  round(r.distanceKm, 2)   AS distanceKm
-ORDER BY r.distanceKm ASC;
+MATCH (b:Basin)-[:CONTAINS]->(:LicenceBlock)-[:CONTAINS]->(w:Well {wellType: 'wildcat'})
+WHERE w.spudDate IS NOT NULL AND w.content IS NOT NULL AND w.content <> 'NOT APPLICABLE'
+WITH b.name AS area, (w.spudDate.year / 10) * 10 AS decade,
+     w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] AS discovery
+RETURN area, decade,
+       count(*) AS wildcats,
+       sum(CASE WHEN discovery THEN 1 ELSE 0 END) AS discoveries,
+       round(100.0 * sum(CASE WHEN discovery THEN 1 ELSE 0 END) / count(*), 1) AS successPct
+ORDER BY area, decade;
 
 
 // ---------------------------------------------------------------------------
-// Q2 — Wells within 50 km of a survey that have confirmed hydrocarbon shows
+// Q2 — Top hydrocarbon-bearing formations per area
 // ---------------------------------------------------------------------------
-// Business context: narrows Q1 to wells that actually encountered
-// hydrocarbons, giving the exploration team a direct tie point between
-// the seismic data and a known charge.
-//
-// Complexity: relationship property filter + PENETRATES join.
+// Business context: which reservoirs deliver, by area. A formation counts when
+// FactPages names it as hydrocarbon-bearing in that well (PENETRATES.fluidType).
+// Cypher features : relationship-property filter, ordered collect + slice
+//                   for top-N per group.
 // ---------------------------------------------------------------------------
-
-MATCH (s:Survey)-[near:NEAR_WELL]->(w:Well)-[p:PENETRATES]->(f:Formation)
-WHERE near.distanceKm <= 50.0
-  AND p.shows IN ['oil', 'gas', 'condensate']
-  AND s.surveyId = 'SRV-BAR-3D-2010-EQUINOR'
-RETURN
-  s.name              AS survey,
-  w.name              AS well,
-  f.name              AS formation,
-  p.shows             AS shows,
-  p.netPayM           AS netPayM,
-  near.distanceKm     AS distanceKm
-ORDER BY p.netPayM DESC;
+MATCH (b:Basin)-[:CONTAINS]->(:LicenceBlock)-[:CONTAINS]->(w:Well)-[p:PENETRATES]->(f:Formation)
+WHERE p.fluidType IS NOT NULL
+WITH b.name AS area, f, count(DISTINCT w) AS hcWells, collect(DISTINCT p.fluidType) AS fluids
+ORDER BY area, hcWells DESC
+WITH area, collect({formation: f.name, group: f.domainTags[0], wells: hcWells, fluids: fluids})[0..5] AS top5
+RETURN area, top5
+ORDER BY area;
 
 
 // ---------------------------------------------------------------------------
-// Q3 — Well clusters: find all wells within 10 km of a given well
+// Q3 — Company exploration league table
 // ---------------------------------------------------------------------------
-// Business context: used in field development planning — which existing
-// wells could share infrastructure with a proposed new well?
-//
-// Complexity: undirected NEAR_WELL traversal; variable-depth optional.
+// Business context: who drilled the most exploration wells, when, and how
+// successfully (companies with at least 25 wells).
+// Cypher features : aggregation with post-aggregation filter (WITH ... WHERE).
 // ---------------------------------------------------------------------------
-
-MATCH (anchor:Well {wellId: 'UKCS-21-1-3'})-[r:NEAR_WELL]-(neighbour:Well)
-WHERE r.distanceKm <= 10.0
-RETURN
-  anchor.name              AS anchorWell,
-  neighbour.name           AS nearbyWell,
-  neighbour.status         AS status,
-  neighbour.wellType       AS wellType,
-  round(r.distanceKm, 2)  AS distanceKm
-ORDER BY r.distanceKm ASC;
+MATCH (w:Well)-[:DRILLED_BY]->(o:Operator)
+WITH o,
+     count(w) AS wells,
+     sum(CASE WHEN w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE']
+              THEN 1 ELSE 0 END) AS discoveries,
+     min(w.spudDate.year) AS firstYear,
+     max(w.spudDate.year) AS lastYear
+WHERE wells >= 25
+RETURN o.name AS company, wells, discoveries,
+       round(100.0 * discoveries / wells, 1) AS successPct, firstYear, lastYear
+ORDER BY wells DESC
+LIMIT 15;
 
 
 // =============================================================================
-// B — STRATIGRAPHIC AND PETROPHYSICAL QUERIES
+// B — STRATIGRAPHY
 // =============================================================================
 
 // ---------------------------------------------------------------------------
-// Q4 — Formations penetrated by more than N wells in a given basin,
-//       with average net pay across all wells
+// Q4 — Stratigraphic column of one well
 // ---------------------------------------------------------------------------
-// Business context: identifies the most drilled formations in a basin,
-// ranked by average pay — a proxy for reservoir quality and commercial
-// attractiveness.  Classic aggregation query: MATCH + GROUP BY equivalent.
-//
-// Complexity: multi-hop, aggregation with HAVING-equivalent filter.
+// Business context: the first thing a geologist looks at for any well.
+// 7120/8-1 is an early Barents Sea well in the Snøhvit area.
+// Cypher features : anchored lookup, relationship properties, ordering.
 // ---------------------------------------------------------------------------
+WITH '7120/8-1' AS wellName
+MATCH (w:Well {name: wellName})-[p:PENETRATES]->(f:Formation)
+RETURN f.name AS formation, f.domainTags[0] AS groupName,
+       p.topDepth_m AS top_m, p.baseDepth_m AS base_m,
+       p.baseDepth_m - p.topDepth_m AS thickness_m,
+       p.fluidType AS hydrocarbons
+ORDER BY top_m;
 
+
+// ---------------------------------------------------------------------------
+// Q5 — Depth of each formation by area (formations seen in 20+ wells)
+// ---------------------------------------------------------------------------
+// Business context: expected depth window for a target formation before
+// drilling, using every penetration on record.
+// Cypher features : percentileCont, grouped statistics.
+// ---------------------------------------------------------------------------
 MATCH (w:Well)-[p:PENETRATES]->(f:Formation)
-WHERE w.basin = 'CNS-UK'
-WITH
-  f.name        AS formation,
-  f.geologicalAge AS age,
-  f.lithology   AS lithology,
-  count(w)      AS wellCount,
-  avg(p.netPayM) AS avgNetPayM,
-  max(p.netPayM) AS maxNetPayM,
-  collect(w.name) AS wellNames
-WHERE wellCount >= 2
-RETURN
-  formation,
-  age,
-  lithology,
-  wellCount,
-  round(avgNetPayM, 1) AS avgNetPayM,
-  round(maxNetPayM, 1) AS maxNetPayM,
-  wellNames
-ORDER BY avgNetPayM DESC;
+WITH w.basin AS area, f.name AS formation,
+     count(*) AS wells,
+     min(p.topDepth_m) AS shallowest,
+     percentileCont(p.topDepth_m, 0.5) AS medianTop,
+     max(p.topDepth_m) AS deepest,
+     avg(p.baseDepth_m - p.topDepth_m) AS avgThickness
+WHERE wells >= 20
+RETURN area, formation, wells, shallowest, round(medianTop) AS medianTop_m, deepest,
+       round(avgThickness) AS avgThickness_m
+ORDER BY area, medianTop_m;
 
 
 // ---------------------------------------------------------------------------
-// Q5 — Full stratigraphic column for a basin (top to base)
+// Q6 — Regional stratigraphic order, derived from the wells
 // ---------------------------------------------------------------------------
-// Business context: reconstructs the ordered sequence of formations for a
-// basin from the OVERLIES relationships.  The graph can traverse an arbitrary
-// number of OVERLIES hops — equivalent to a recursive CTE in SQL but with
-// simpler syntax.
-//
-// Complexity: variable-length path traversal (recursive).
+// Business context: which formation usually sits directly on top of which.
+// Derived from tops instead of hand-coded, so it reflects what was drilled.
+// The result could be materialised as (:Formation)-[:OVERLIES]->(:Formation).
+// Cypher features : ordered collect per well, UNWIND over index pairs.
 // ---------------------------------------------------------------------------
-
-// Find the top of the column first (no formation overlies it)
-MATCH (top:Formation)
-WHERE NOT ()-[:OVERLIES]->(top)
-  AND EXISTS {
-    MATCH (top)-[:OVERLIES*1..]->(f)
-    WHERE ANY(tag IN f.domainTags WHERE tag = 'proven')
-  }
-
-// Walk down the column
-MATCH path = (top)-[:OVERLIES*0..10]->(base)
-WITH nodes(path) AS column
-UNWIND range(0, size(column) - 1) AS i
-WITH column[i] AS formation, i + 1 AS stratigraphicOrder
-RETURN
-  stratigraphicOrder,
-  formation.name         AS formation,
-  formation.geologicalAge AS age,
-  formation.lithology    AS lithology,
-  formation.isReservoir  AS isReservoir,
-  formation.isSource     AS isSource,
-  formation.isSeal       AS isSeal
-ORDER BY stratigraphicOrder ASC;
-
-
-// ---------------------------------------------------------------------------
-// Q6 — Reservoir-quality formations intersected by active production wells
-// ---------------------------------------------------------------------------
-// Business context: the "active value" screen — which proven reservoirs
-// are currently being produced?  Combines node property filters on both
-// Well and Formation with a relationship-property filter on PENETRATES.
-//
-// Complexity: two-node property filter joined via a typed relationship.
-// ---------------------------------------------------------------------------
-
 MATCH (w:Well)-[p:PENETRATES]->(f:Formation)
-WHERE w.status = 'active'
-  AND f.isReservoir = true
-  AND p.netPayM > 0.0
-RETURN
-  w.name            AS producingWell,
-  w.basin           AS basin,
-  f.name            AS reservoir,
-  f.lithology       AS lithology,
-  p.netPayM         AS netPayM,
-  p.fluidType       AS fluidType,
-  p.swc             AS swc
-ORDER BY p.netPayM DESC;
+WITH w, f ORDER BY p.topDepth_m
+WITH w, collect(f.name) AS column
+UNWIND range(0, size(column) - 2) AS i
+RETURN column[i] AS upper, column[i + 1] AS lower, count(*) AS wells
+ORDER BY wells DESC
+LIMIT 20;
 
 
 // =============================================================================
-// C — OPERATOR NETWORK AND JV ANALYSIS
+// C — SPATIAL (distances computed from coordinates, never stored by hand)
 // =============================================================================
 
 // ---------------------------------------------------------------------------
-// Q7 — Operator JV network: all direct and second-degree JV partners
-//       of a given operator
+// Q7 — Offset wells within 25 km of a target well
 // ---------------------------------------------------------------------------
-// Business context: M&A screening — who is directly or indirectly connected
-// to a target company via joint venture relationships?
-//
-// Complexity: variable-length relationship traversal (1..2 hops), filtering
-// out the anchor operator from the result set.
+// Business context: offset-well review before planning a new well.
+// Cypher features : point() from WGS84 coordinates, point.distance (metres).
 // ---------------------------------------------------------------------------
-
-MATCH (anchor:Operator {operatorId: 'EQUINOR'})
-MATCH path = (anchor)-[:JV_PARTNER_WITH*1..2]-(partner:Operator)
-WHERE partner <> anchor
-WITH
-  anchor,
-  partner,
-  length(path) AS hops,
-  [r IN relationships(path) | r.project] AS projects
-RETURN DISTINCT
-  anchor.name   AS operator,
-  partner.name  AS jvPartner,
-  partner.type  AS partnerType,
-  hops          AS degreesOfSeparation,
-  projects      AS viaProjects
-ORDER BY hops ASC, partner.name ASC;
+WITH '7120/8-1' AS wellName, 25.0 AS radiusKm
+MATCH (t:Well {name: wellName})
+WITH t, radiusKm, point({latitude: t.latitude, longitude: t.longitude}) AS here
+MATCH (o:Well {basin: t.basin})
+WHERE o <> t
+WITH o, radiusKm,
+     point.distance(here, point({latitude: o.latitude, longitude: o.longitude})) / 1000.0 AS km
+WHERE km <= radiusKm
+RETURN o.name AS offsetWell, o.content AS result, o.spudDate.year AS spudYear,
+       round(km, 1) AS distanceKm
+ORDER BY distanceKm;
 
 
 // ---------------------------------------------------------------------------
-// Q8 — All wells drilled by a given operator's JV cluster
-//       (direct + one-hop JV partners)
+// Q8 — Dry Barents Sea wildcats closest to a discovery
 // ---------------------------------------------------------------------------
-// Business context: portfolio analysis — what is the combined drilling
-// footprint of an operator network, including wells where a partner held
-// working interest?  Demonstrates a traversal that a relational schema
-// would need three joins to approximate.
-//
-// Complexity: two-hop traversal mixing JV_PARTNER_WITH and DRILLED_BY.
+// Business context: a dry hole a few km from a discovery points to a near
+// miss (trap, seal or charge failure) worth re-evaluating.
+// Cypher features : spatial join, per-row nearest neighbour via ordered collect.
 // ---------------------------------------------------------------------------
-
-MATCH (anchor:Operator {operatorId: 'HARBOUR-ENERGY'})
-
-// Option A: wells drilled directly by the anchor operator
-OPTIONAL MATCH (anchor)<-[d1:DRILLED_BY]-(w1:Well)
-
-// Option B: wells drilled by a JV partner of the anchor
-OPTIONAL MATCH (anchor)-[:JV_PARTNER_WITH]-(partner:Operator)<-[d2:DRILLED_BY]-(w2:Well)
-
-WITH
-  anchor,
-  collect(DISTINCT {
-    well: w1.name, wellId: w1.wellId, type: w1.wellType,
-    status: w1.status, drilledBy: anchor.name, via: 'direct'
-  }) AS directWells,
-  collect(DISTINCT {
-    well: w2.name, wellId: w2.wellId, type: w2.wellType,
-    status: w2.status, drilledBy: partner.name, via: 'JV partner'
-  }) AS jvWells
-
-RETURN
-  anchor.name          AS operatorCluster,
-  directWells          AS directDrilling,
-  jvWells              AS jvPartnerDrilling,
-  size(directWells)    AS directWellCount,
-  size(jvWells)        AS jvWellCount;
-
-
-// ---------------------------------------------------------------------------
-// Q9 — Survey coverage by operator type across frontier basins
-// ---------------------------------------------------------------------------
-// Business context: which company types (IOC / NOC / Independent) are most
-// active in frontier exploration?  Relevant for Viridien's business
-// development and data licensing teams.
-//
-// Complexity: three-hop traversal with aggregation grouped by operator type.
-// ---------------------------------------------------------------------------
-
-MATCH (o:Operator)-[:ACQUIRED_BY]-(s:Survey)-[:COVERS]->(b:Basin)
-WHERE b.maturityStatus IN ['frontier', 'emerging']
-WITH
-  o.type       AS operatorType,
-  b.name       AS basin,
-  s.type       AS surveyType,
-  s.areaKm2    AS areaKm2
-RETURN
-  operatorType,
-  basin,
-  count(s)              AS surveyCount,
-  sum(areaKm2)          AS totalSurveyAreaKm2,
-  collect(surveyType)   AS surveyTypes
-ORDER BY totalSurveyAreaKm2 DESC;
+WITH 'NCS-BARENTS-SEA' AS area
+MATCH (d:Well {basin: area, wellType: 'wildcat', content: 'DRY'})
+MATCH (h:Well {basin: area})
+WHERE h.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE']
+  // skip sidetracks of the same well: '7122/7-5' vs '7122/7-5 A'
+  AND split(h.name, ' ')[0] <> split(d.name, ' ')[0]
+WITH d, h,
+     point.distance(point({latitude: d.latitude, longitude: d.longitude}),
+                    point({latitude: h.latitude, longitude: h.longitude})) / 1000.0 AS km
+ORDER BY km
+WITH d, collect({well: h.name, result: h.content, km: round(km, 1)})[0] AS nearest
+RETURN d.name AS dryWell, d.spudDate.year AS spudYear,
+       nearest.well AS nearestDiscovery, nearest.result AS result, nearest.km AS distanceKm
+ORDER BY distanceKm
+LIMIT 15;
 
 
 // =============================================================================
-// D — PORTFOLIO AND BASIN-LEVEL AGGREGATION
+// D — LICENCES AND COMPANY NETWORK
 // =============================================================================
 
 // ---------------------------------------------------------------------------
-// Q10 — Basin scorecard: wells, surveys, operators, and average pay per basin
+// Q9 — Licence scorecard
 // ---------------------------------------------------------------------------
-// Business context: executive-level portfolio dashboard — summarises each
-// basin's activity level and reservoir quality in a single result set.
-//
-// Complexity: four-way aggregation fan-out; uses OPTIONAL MATCH to avoid
-// excluding basins with no wells or surveys.
+// Business context: the most explored and most successful production licences.
+// Cypher features : one-hop aggregation over the licence hierarchy.
 // ---------------------------------------------------------------------------
-
-MATCH (b:Basin)
-OPTIONAL MATCH (lb:LicenceBlock)-[:CONTAINS]->(w:Well)-[:PENETRATES]->(f:Formation)
-  WHERE lb.basinId = b.basinId
-OPTIONAL MATCH (s:Survey)-[:COVERS]->(b)
-OPTIONAL MATCH (o:Operator)-[:OPERATES_IN]->(b)
-WITH
-  b.name            AS basin,
-  b.maturityStatus  AS maturity,
-  b.country         AS country,
-  count(DISTINCT w) AS wellCount,
-  count(DISTINCT s) AS surveyCount,
-  count(DISTINCT o) AS operatorCount,
-  avg(CASE WHEN f.isReservoir THEN
-    [(w2:Well)-[p:PENETRATES]->(f2:Formation)
-     WHERE w2.wellId = w.wellId AND f2.formationId = f.formationId
-     | p.netPayM][0]
-  ELSE null END)    AS avgNetPayM
-RETURN
-  basin,
-  country,
-  maturity,
-  wellCount,
-  surveyCount,
-  operatorCount,
-  round(coalesce(avgNetPayM, 0.0), 1) AS avgNetPayM_m
-ORDER BY wellCount DESC, surveyCount DESC;
+MATCH (b:Basin)-[:CONTAINS]->(lb:LicenceBlock)-[:CONTAINS]->(w:Well)
+WITH b, lb,
+     count(w) AS wells,
+     sum(CASE WHEN w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE']
+              THEN 1 ELSE 0 END) AS discoveries
+RETURN lb.name AS licence, b.name AS area, lb.awardYear AS awarded, wells, discoveries
+ORDER BY discoveries DESC, wells DESC
+LIMIT 15;
 
 
 // ---------------------------------------------------------------------------
-// Q11 — Data provenance audit: which nodes were loaded from each source?
+// Q10 — Company network: companies that drilled on the same licence
 // ---------------------------------------------------------------------------
-// Business context: data lineage and quality assurance.  In a metadata-driven
-// pipeline, the ability to trace every node back to its source feed is a
-// mandatory audit requirement.
-//
-// Complexity: polymorphic query across four node types filtered by sourceId.
+// Business context: operatorship changes hands and partners rotate; shared
+// licences reveal who has worked the same acreage.
+// Cypher features : symmetric pattern with a.name < b.name to avoid duplicates.
 // ---------------------------------------------------------------------------
+MATCH (a:Operator)<-[:DRILLED_BY]-(:Well)<-[:CONTAINS]-(lb:LicenceBlock)
+      -[:CONTAINS]->(:Well)-[:DRILLED_BY]->(b:Operator)
+WHERE a.name < b.name
+RETURN a.name AS companyA, b.name AS companyB, count(DISTINCT lb) AS sharedLicences,
+       collect(DISTINCT lb.name)[0..5] AS exampleLicences
+ORDER BY sharedLicences DESC
+LIMIT 15;
 
-WITH ['NSTA-OPENDATA', 'NPD-FACTPAGES', 'SYNTHETIC-V1'] AS sources
-UNWIND sources AS sourceId
 
-OPTIONAL MATCH (w:Well      {sourceId: sourceId})
-OPTIONAL MATCH (s:Survey    {sourceId: sourceId})
-OPTIONAL MATCH (b:Basin     {sourceId: sourceId})
-OPTIONAL MATCH (o:Operator  {sourceId: sourceId})
-OPTIONAL MATCH (f:Formation {sourceId: sourceId})
-OPTIONAL MATCH (lb:LicenceBlock {sourceId: sourceId})
-
-RETURN
-  sourceId,
-  count(DISTINCT w)  AS wellsLoaded,
-  count(DISTINCT s)  AS surveysLoaded,
-  count(DISTINCT b)  AS basinsLoaded,
-  count(DISTINCT o)  AS operatorsLoaded,
-  count(DISTINCT f)  AS formationsLoaded,
-  count(DISTINCT lb) AS blocksLoaded;
+// ---------------------------------------------------------------------------
+// Q11 — Shortest connection between two companies
+// ---------------------------------------------------------------------------
+// Business context: how a Barents Sea explorer connects to a historic North Sea
+// operator through licences and wells.
+// Cypher features : shortestPath with a bounded, typed variable-length pattern
+//                   and a path predicate. Basin nodes are excluded: every
+//                   licence hangs off one, so routing through them is trivial.
+// Keep the upper bound: an unbounded search can explore the whole graph.
+// ---------------------------------------------------------------------------
+WITH 'Lundin Norway AS' AS fromCompany, 'Norsk Hydro Produksjon AS' AS toCompany
+MATCH (a:Operator {name: fromCompany})
+MATCH (b:Operator {name: toCompany})
+MATCH path = shortestPath((a)-[:DRILLED_BY|CONTAINS*..12]-(b))
+WHERE none(n IN nodes(path) WHERE n:Basin)
+RETURN [n IN nodes(path) | coalesce(n.name, n.blockId)] AS route, length(path) AS hops;
 
 
 // =============================================================================
-// E — GRAPH PATH-FINDING QUERIES
-// =============================================================================
-// These queries exploit the graph's ability to find indirect connections
-// across multiple relationship types — this is where a graph database
-// outperforms a relational schema decisively.
+// E — SEISMIC COVERAGE
 // =============================================================================
 
 // ---------------------------------------------------------------------------
-// Q12 — Shortest connection between two operators via any shared activity
+// Q12 — Seismic acquisition by area, type and decade
 // ---------------------------------------------------------------------------
-// Business context: competitive intelligence — how closely connected are two
-// operators via their basin activity and JV relationships?  The answer may
-// be a direct JV, a shared basin, or a chain through a third operator.
-//
-// Uses the built-in shortestPath() algorithm.
-// Traversal is over JV_PARTNER_WITH and OPERATES_IN edges in both directions.
-//
-// Complexity: shortestPath with multi-type relationship filter.
-// Note: for large graphs use Neo4j GDS dijkstra or bfs instead.
+// Business context: where and when 2D, 3D and 4D data was shot.
+// Cypher features : grouped aggregation over a relationship to Basin.
 // ---------------------------------------------------------------------------
-
-MATCH
-  (start:Operator {operatorId: 'SHELL'}),
-  (end:Operator   {operatorId: 'NAMCOR'}),
-  path = shortestPath(
-    (start)-[:JV_PARTNER_WITH|OPERATES_IN*1..6]-(end)
-  )
-RETURN
-  [node IN nodes(path) | coalesce(node.name, node.basinId, node.name)] AS pathNodes,
-  [rel  IN relationships(path) | type(rel)]                             AS pathRelTypes,
-  length(path)                                                           AS hops;
+MATCH (s:Survey)-[:COVERS]->(b:Basin)
+WHERE s.year IS NOT NULL
+RETURN b.name AS area, s.type AS surveyType, (s.year / 10) * 10 AS decade,
+       count(*) AS surveys, round(sum(coalesce(s.areaKm2, 0.0))) AS reported3dKm2
+ORDER BY area, decade, surveyType;
 
 
 // ---------------------------------------------------------------------------
-// Q12b — All paths between two operators (up to 4 hops) for network analysis
+// Q13 — Who acquires 4D (time-lapse) seismic, and do they also drill?
 // ---------------------------------------------------------------------------
-// Business context: understand ALL indirect connections between operators,
-// not just the shortest.  Used to assess information flow and influence in
-// a basin partnership network.
-//
-// WARNING: allShortestPaths is safe; ALL paths on a dense graph can be
-// expensive.  Always bound with a max hop count [*1..N].
+// Business context: 4D monitors producing reservoirs. Companies with surveys
+// but no exploration wells here are usually seismic contractors or
+// production-focused operators.
+// Cypher features : aggregation then COUNT subquery.
 // ---------------------------------------------------------------------------
+MATCH (s:Survey {type: '4D'})-[:ACQUIRED_BY]->(o:Operator)
+WITH o, count(s) AS surveys4d
+ORDER BY surveys4d DESC
+LIMIT 10
+RETURN o.name AS company, surveys4d,
+       COUNT { (o)<-[:DRILLED_BY]-(:Well) } AS explorationWells;
 
-MATCH
-  (start:Operator {operatorId: 'HARBOUR-ENERGY'}),
-  (end:Operator   {operatorId: 'TOTALENERGIES'}),
-  path = allShortestPaths(
-    (start)-[:JV_PARTNER_WITH*1..4]-(end)
-  )
-RETURN
-  [node IN nodes(path) | node.name]          AS pathNodes,
-  [rel  IN relationships(path) | r.project]  AS viaProjects,
-  length(path)                                AS hops
-ORDER BY hops ASC
-LIMIT 10;
+
+// =============================================================================
+// F — DATA QUALITY GATE
+// =============================================================================
+
+// ---------------------------------------------------------------------------
+// Q14 — Data quality checks (each row should be 0, or explained)
+// ---------------------------------------------------------------------------
+// Business context: catch bad source data before analysts trust a query.
+// Cypher features : COUNT subqueries in a list, UNWIND to one row per check
+//                   (always one row per check, even when the count is 0).
+// ---------------------------------------------------------------------------
+UNWIND [
+  {check: 'formation base below well TD',
+   rows: COUNT { MATCH (w:Well)-[p:PENETRATES]->() WHERE p.baseDepth_m > w.tdM }},
+  {check: 'formation top not above base',
+   rows: COUNT { MATCH ()-[p:PENETRATES]->() WHERE p.topDepth_m >= p.baseDepth_m }},
+  {check: 'well without spud date',
+   rows: COUNT { MATCH (w:Well) WHERE w.spudDate IS NULL }},
+  {check: 'well without formation tops',
+   rows: COUNT { MATCH (w:Well) WHERE NOT EXISTS { (w)-[:PENETRATES]->(:Formation) } }},
+  {check: 'survey without year',
+   rows: COUNT { MATCH (s:Survey) WHERE s.year IS NULL }}
+] AS c
+RETURN c.check AS check, c.rows AS rows;

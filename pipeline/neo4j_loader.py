@@ -232,6 +232,7 @@ SET w += {
   blockId        : row.blockId,
   confidential   : toBoolean(row.confidential),
   hdp            : toBoolean(row.hdp),
+  content        : CASE row.content WHEN '' THEN null ELSE row.content END,
   sourceId       : row.sourceId,
   loadedAt       : datetime()
 }
@@ -378,6 +379,7 @@ _WELL_COLUMN_MAP = {
     "confidential": "confidential",
     "hdp": "hdp",
     "source_id": "sourceId",
+    "content": "content",
 }
 
 _FORMATION_COLUMN_MAP = {
@@ -453,6 +455,13 @@ _CYPHER_DERIVE_OPERATES_IN = """
 MATCH (w:Well)-[:DRILLED_BY]->(o:Operator)
 MATCH (b:Basin {basinId: w.basin})
 MERGE (o)-[:OPERATES_IN]->(b)
+"""
+
+# Basin -> LicenceBlock hierarchy, from each block's basinId.
+_CYPHER_DERIVE_BASIN_BLOCKS = """
+MATCH (lb:LicenceBlock)
+MATCH (b:Basin {basinId: lb.basinId})
+MERGE (b)-[:CONTAINS]->(lb)
 """
 
 _SURVEY_OPERATOR_COLUMN_MAP = {"survey_id": "surveyId", "operator_id": "operatorId"}
@@ -789,7 +798,8 @@ class Neo4jLoader:
         """
         Link surveys to their basin (COVERS) and, when survey_operators.csv
         exists, to the reporting company (ACQUIRED_BY). Then derive
-        Operator-OPERATES_IN->Basin from drilled wells.
+        Operator-OPERATES_IN->Basin from drilled wells and
+        Basin-CONTAINS->LicenceBlock from each block's basinId.
         """
         surveys = self._read_csv(surveys_csv_path, {"survey_id": "surveyId", "basin": "basin"})
         total = self._execute_relationship_batch(
@@ -802,6 +812,7 @@ class Neo4jLoader:
             )
         with self._session() as session:
             session.run(_CYPHER_DERIVE_OPERATES_IN).consume()
+            session.run(_CYPHER_DERIVE_BASIN_BLOCKS).consume()
         return total
 
     def run_cypher_file(self, cypher_path: Path) -> None:

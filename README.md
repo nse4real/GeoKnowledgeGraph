@@ -88,22 +88,24 @@ Operator --> (OPERATES_IN) --> Basin        Operator --> (JV_PARTNER_WITH) --> O
 
 ## Analytical queries
 
-The graph answers questions that are expensive or awkward in a relational schema:
+`cypher/04_analytical_queries.cypher` holds 14 queries over the real NCS graph. All 14 were run against Neo4j 5.26 with the committed data; each returns in under 350 ms on a laptop. Sample findings below come from those runs.
 
-| Query | Type | Cypher feature |
-|---|---|---|
-| Wells within 50 km of a given survey with confirmed shows | Proximity + filter | Relationship property filter |
-| Well clusters within 10 km of an anchor well | Spatial proximity | Undirected traversal |
-| Formations penetrated by 2+ wells, ranked by average net pay | Aggregation | `WITH ... WHERE` (HAVING equivalent) |
-| Full stratigraphic column, top to base | Recursive | Variable-length `[:OVERLIES*0..10]` |
-| Active production wells in reservoir-quality formations | Multi-filter join | Two-node + relationship property filter |
-| Operator JV network — direct and second-degree partners | Network | `[:JV_PARTNER_WITH*1..2]` |
-| All wells drilled by an operator's JV cluster | Multi-hop | Mixed relationship types |
-| Survey coverage by operator type across frontier basins | Aggregation | Three-hop + GROUP BY |
-| Basin scorecard — wells, surveys, operators, avg pay | Portfolio summary | Four-way `OPTIONAL MATCH` |
-| Data provenance audit by source feed | Lineage | Polymorphic cross-label count |
-| Shortest connection between two operators | Path-finding | `shortestPath()` |
-| All JV paths between two operators | Network analysis | `allShortestPaths()` |
+| # | Question | Cypher feature | Sample finding |
+|---|---|---|---|
+| Q1 | Wildcat discovery rate by area and decade | Basin→licence→well path, conditional aggregation | Barents Sea: 39% in the 1980s, 52% in the 2010s |
+| Q2 | Top hydrocarbon-bearing formations per area | Ordered `collect()[0..5]` top-N | North Sea: Tarbert Fm (76 wells); Norwegian Sea: Garn Fm; Barents Sea: Stø Fm |
+| Q3 | Company exploration league table | `WITH ... WHERE` after aggregation | Den norske stats oljeselskap: 268 wells, 63% success |
+| Q4 | Stratigraphic column of one well | Relationship properties | 7120/8-1: Torsk → Kveite → Kolmule → … |
+| Q5 | Formation depth window per area | `percentileCont` | Kolmule Fm, Barents Sea: median top 676 m (141 wells) |
+| Q6 | Which formation sits on which, derived from wells | Ordered `collect` + index pairs | Balder over Sele in 1,099 wells |
+| Q7 | Offset wells within 25 km | `point.distance()` computed at query time | 12 offsets around 7120/8-1 |
+| Q8 | Dry wildcats closest to a discovery | Spatial nearest neighbour | 7122/7-5 (dry) is 1.6 km from 7122/7-6 (oil/gas) |
+| Q9 | Licence scorecard | Hierarchy aggregation | PL 050: 61 wells, 49 discoveries |
+| Q10 | Companies that drilled on the same licence | Symmetric pattern, de-duplicated | Statoil entities share up to 17 licences |
+| Q11 | Shortest company-to-company route | Bounded `shortestPath()` with path predicate | Lundin → Norsk Hydro in 8 hops |
+| Q12 | Seismic acquisition by area, type, decade | Grouped aggregation | 2D dominates the Barents Sea until the 1990s |
+| Q13 | Who shoots 4D seismic, and do they drill? | `COUNT {}` subquery | Equinor Energy AS: 74 4D surveys |
+| Q14 | Data quality gate | `COUNT {}` checks unwound to rows | 5 formation bases below TD; 1 inverted interval (source data) |
 
 ---
 
@@ -115,7 +117,7 @@ GeoKnowledgeGraph/
 │   ├── 01_create_constraints.cypher   # Constraints, range indexes, full-text indexes
 │   ├── 02_load_nodes.cypher           # MERGE statements for all 7 node types
 │   ├── 03_load_relationships.cypher   # MATCH + MERGE for all 9 relationship types
-│   └── 04_analytical_queries.cypher   # 12 annotated analytical Cypher queries
+│   └── 04_analytical_queries.cypher   # 14 analytical queries over the real NCS graph
 ├── data/
 │   ├── data_sources.csv
 │   ├── basins.csv
@@ -191,11 +193,10 @@ Point the `GEO_KG_PROJECT_ROOT` Airflow Variable at this repository, enable the 
 Open Neo4j Browser and run any query from `cypher/04_analytical_queries.cypher`. Start with:
 
 ```cypher
-// Which formations does each active producer penetrate?
-MATCH (w:Well)-[p:PENETRATES]->(f:Formation)
-WHERE w.status = 'active' AND f.isReservoir = true AND p.netPayM > 0.0
-RETURN w.name, f.name, p.netPayM, p.fluidType
-ORDER BY p.netPayM DESC;
+// Stratigraphic column of a Barents Sea well
+MATCH (w:Well {name: '7120/8-1'})-[p:PENETRATES]->(f:Formation)
+RETURN f.name, p.topDepth_m, p.baseDepth_m, p.fluidType
+ORDER BY p.topDepth_m;
 ```
 
 ---
@@ -216,9 +217,9 @@ ORDER BY p.netPayM DESC;
 
 **Why UNWIND for batch loading in Python?** Sending 500 rows in a single parameterised `UNWIND $rows AS row MERGE ...` statement is roughly 50x faster than 500 individual `session.run()` calls, because it reduces driver round-trips and gives the Neo4j query planner a single execution plan to optimise. The `DEFAULT_BATCH_SIZE` of 500 is a tunable default, not a hard limit.
 
-**Why `NEAR_WELL` stored as pre-computed distances rather than computed at query time?** For this portfolio graph the data volume is small enough that either approach works. The comment in `03_load_relationships.cypher` shows the production `point.distance()` query that would replace the static edges in a larger deployment where coordinates are stored as Neo4j `point()` types.
+**Why distances are computed at query time.** The real-data queries (Q7, Q8) build `point()` values from WGS84 coordinates and call `point.distance()`, so no distance is ever typed in by hand. The synthetic demo's `NEAR_WELL` edges in `03_load_relationships.cypher` are illustrative only.
 
-**Why `allShortestPaths` is bounded.** Unbounded path traversal on a dense graph is a known performance hazard in Neo4j. All variable-length patterns in `04_analytical_queries.cypher` carry explicit upper bounds `[*1..N]` to prevent runaway query plans.
+**Why `shortestPath` is bounded.** Unbounded path traversal on a dense graph is a known performance hazard in Neo4j. The variable-length pattern in Q11 carries an explicit upper bound and excludes `Basin` nodes, which would otherwise connect everything in two hops.
 
 ---
 

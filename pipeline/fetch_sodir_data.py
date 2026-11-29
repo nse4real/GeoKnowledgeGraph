@@ -108,7 +108,7 @@ HEADERS = {
     "wells.csv": [
         "well_id", "name", "uwi", "well_type", "status", "spud_date", "completion_date",
         "td_m", "water_depth_m", "latitude", "longitude", "basin", "block_id",
-        "confidential", "hdp", "source_id",
+        "confidential", "hdp", "source_id", "content",
     ],
     "well_operators.csv": ["well_id", "operator_id", "stake_pct", "role"],
     "well_formations.csv": [
@@ -229,7 +229,11 @@ def transform(raw_dir: Path, out_dir: Path, as_of: date) -> dict[str, int]:
             "confidential": _bool(not released or released > as_of.isoformat()),
             "hdp": _bool(float(w["wlbMaxInclation"] or 0) >= 60),
             "source_id": SOURCE_ID,
+            "content": w.get("wlbContent", ""),  # OIL, GAS, OIL/GAS, DRY, SHOWS...
         })
+        # Formations FactPages names as hydrocarbon-bearing in this well. Names given
+        # only at group level (e.g. BRENT GP) are not pushed down to a formation.
+        hc_formations = {w.get(f"wlbFormationWithHc{i}", "") for i in (1, 2, 3)} - {""}
         used_licences.add(w["wlbProductionLicence"])
         used_companies.add(w["wlbDrillingOperator"])
         well_ops.append({
@@ -255,6 +259,7 @@ def transform(raw_dir: Path, out_dir: Path, as_of: date) -> dict[str, int]:
                 "formation_id": formation_id,
                 "top_depth_m": top["lsuTopDepth"],
                 "base_depth_m": top["lsuBottomDepth"],
+                "fluid_type": w.get("wlbContent", "") if top["lsuName"] in hc_formations else "",
             })
 
     surveys, survey_ops = [], []
