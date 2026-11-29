@@ -26,7 +26,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       REQUIRE_AIRFLOW: '1'
-      AIRFLOW_HOME: ${{ runner.temp }}/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: 'False'
     steps:
       - uses: actions/checkout@v4
