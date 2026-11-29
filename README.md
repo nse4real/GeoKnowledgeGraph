@@ -22,7 +22,7 @@ pwsh ./quickstart.ps1
 
 The script **resets the `geokg-quickstart` project's containers and data volume on every run**, starts Neo4j 5.26 with APOC, creates `.venv` if needed, installs `pipeline/requirements.txt`, runs unit tests, loads the committed NCS data, and compares the analytical queries with `cypher/expected_results.json`. Ports 7474 and 7687 must be free; stop any other Neo4j using them first. Airflow is optional and its parse test skips locally when it is not installed; CI runs it separately with Airflow 2.10.5.
 
-All 18 queries were verified on Neo4j 5.26 with the committed data in two fresh Quickstart runs (18/18 PASS each). Q1–Q16 results are unchanged. See [data/README.md](data/README.md) for the refreshed snapshot counts.
+All 20 queries were verified on Neo4j 5.26 with the committed data in two fresh Quickstart runs (20/20 PASS each). Q1–Q18 results are unchanged. See [data/README.md](data/README.md) for the refreshed snapshot counts.
 
 Open [Neo4j Browser](http://localhost:7474) and sign in as `neo4j`. The script generates a password only when `NEO4J_PASSWORD` is unset. It keeps the password in `$env:NEO4J_PASSWORD` in the running shell, without printing it or writing a password file. You can set that environment variable beforehand to choose your own. On Linux/macOS, `pwsh ./quickstart.ps1` exits its child shell at completion; preset `NEO4J_PASSWORD` in the parent shell if you need to sign in afterwards.
 
@@ -61,7 +61,7 @@ This project demonstrates that capability applied to real open NCS data.
 
 ## Schema
 
-Nine node types and eleven relationship types. Counts below are verified loads on Neo4j 5.26: 587 register entries whose discovery wellbore is loaded, 134 referenced fields and 358 companies total. Full property tables, constraints and design decisions: [`schema/graph_schema.md`](schema/graph_schema.md). Source: [FactPages discovery and field tables](https://factpages.sodir.no).
+Nine node types and thirteen relationship types, including `WITHIN_SURVEY_OUTLINE` (13,173 relationships). Existing counts below are verified loads on Neo4j 5.26: 587 register entries whose discovery wellbore is loaded, 134 referenced fields and 358 companies total. Full property tables, constraints and design decisions: [`schema/graph_schema.md`](schema/graph_schema.md). Source: [FactPages discovery and field tables](https://factpages.sodir.no).
 
 ```mermaid
 graph LR
@@ -74,6 +74,7 @@ graph LR
     Well -- "PENETRATES (25,347)<br/>top, base, fluid" --> Formation["Formation<br/>137"]
     Survey["Survey<br/>3,179"] -- "COVERS" --> Basin
     Survey -- "ACQUIRED_BY" --> Operator
+    Well -- "WITHIN_SURVEY_OUTLINE (13,173)" --> Survey
     Operator -- "OPERATES_IN" --> Basin
     Operator -- "OPERATOR_OF (1,731)<br/>validFrom, validTo" --> LicenceBlock
     Operator -- "LICENSEE_OF (18,522)<br/>validFrom, validTo, interestPct" --> LicenceBlock
@@ -91,11 +92,13 @@ Key decisions:
 
 The synthetic demo (`cypher/02`, `03`) uses the same labels plus illustrative `NEAR_WELL`, `OVERLIES` and `JV_PARTNER_WITH` edges.
 
+`WITHIN_SURVEY_OUTLINE` means the well's surface location lies within a survey's net acquisition outline, excluding the turning area. Outer and hole boundaries count as inside; hole interiors count as outside. The [outline source](https://factpages.sodir.no/downloads/csv/seaArea.zip) has net outlines for 654 of the 3,179 loaded surveys; 508 contain at least one loaded well, and 1,967 of 2,015 wells lie inside at least one outline. **No link does not mean no seismic coverage.** Geometry stays in ignored raw downloads; only computed pairs enter the graph. Refreshes require a fresh database because old overlap edges are not removed.
+
 ---
 
 ## Analytical queries
 
-`cypher/04_analytical_queries.cypher` holds 18 queries over the real NCS graph. All 18 were verified on Neo4j 5.26 with the committed data in two fresh Quickstart runs (18/18 PASS each); Q1–Q16 results are unchanged. Q1–Q16 run in about 3 s in total; Q1–Q14 each return in under 350 ms on a laptop. Their sample findings below come from those runs. Q17 compares discovery definitions; Q18 ranks fields by loaded register entries.
+`cypher/04_analytical_queries.cypher` holds 20 queries over the real NCS graph. All 20 were verified on Neo4j 5.26 with the committed data in two fresh Quickstart runs (20/20 PASS each); Q1–Q18 results are unchanged. Q1–Q16 run in about 3 s in total; Q1–Q14 each return in under 350 ms on a laptop. Their sample findings below come from those runs. Q17 compares discovery definitions; Q18 ranks fields by loaded register entries.
 
 In Q1/Q3/Q9 (and the spatial comparison in Q8), a discovery remains a wellbore whose FactPages-reported result (content) is OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE. A `:Discovery` instead represents an official FactPages discovery register entry. Q17 counts distinct wells in both definitions, well result only, or register only; Q18 counts only loaded register entries and their earliest discovery year, not the entire register.
 
@@ -119,6 +122,8 @@ In Q1/Q3/Q9 (and the spatial comparison in Q8), a discovery remains a wellbore w
 | Q16 | Partner network of overlapping licensee periods | Inclusive interval overlap, distinct licence count | Norsk Hydro Produksjon AS and Den norske stats oljeselskap a.s: 129 shared licences with overlapping licensee periods |
 | Q17 | Discovery definition check across loaded wells | `EXISTS {}`, distinct wells, zero-count categories | 583 wells under both definitions; 593 well-result only; 1 register only |
 | Q18 | Fields ranked by loaded discovery register entries, with current operator and earliest loaded discovery year | Distinct aggregation, optional operator, deterministic top 15 | Gullfaks Sør: 15 entries (earliest 1978), Oseberg Sør: 13, Oseberg: 12; all operated by Equinor Energy AS |
+| Q19 | Survey outlines at one well location over time; survey year may come from planned dates, so timing is year-level only | Outline relationship, before/same/after spud year or unknown | 31/2-1: 8 outlines, all after the spud year, from ST09251 (4D, 2009) to CGG21001 (3D, 2021) |
+| Q20 | Well locations with most distinct 4D recorded outline overlap, not complete coverage | Distinct aggregation, first/last year, deterministic top 15 | Block 25/11 leads: 25/11-27 and 25/11-3 each lie within 31 distinct 4D outlines (2009–2026) |
 
 ---
 
@@ -130,7 +135,7 @@ GeoKnowledgeGraph/
 │   ├── 01_create_constraints.cypher   # Constraints, range indexes, full-text indexes
 │   ├── 02_load_nodes.cypher           # MERGE statements for all 7 node types
 │   ├── 03_load_relationships.cypher   # MATCH + MERGE for all 9 relationship types
-│   └── 04_analytical_queries.cypher   # 18 analytical queries over the real NCS graph
+│   └── 04_analytical_queries.cypher   # 20 analytical queries over the real NCS graph
 ├── data/
 │   ├── data_sources.csv
 │   ├── basins.csv

@@ -26,6 +26,7 @@ graph LR
     Well -- "PENETRATES (25,347)<br/>topDepth_m, baseDepth_m, fluidType" --> Formation
     Survey -- "COVERS (3,179)" --> Basin
     Survey -- "ACQUIRED_BY (3,179)" --> Operator
+    Well -- "WITHIN_SURVEY_OUTLINE (13,173)" --> Survey
     Operator -- "OPERATES_IN (176)" --> Basin
     Operator -- "OPERATOR_OF (1,731)<br/>validFrom, validTo" --> LicenceBlock
     Operator -- "LICENSEE_OF (18,522)<br/>validFrom, validTo, interestPct" --> LicenceBlock
@@ -178,6 +179,7 @@ Completed 2D, 3D and 4D seismic surveys.
 | `(Well)-[:DISCOVERED]->(Discovery)` | — | 587 | `discoveries.csv`: the register's discovery wellbore |
 | `(Discovery)-[:PART_OF]->(Field)` | — | 319 | `discoveries.csv`: only non-empty `field_id` |
 | `(Field)-[:OPERATED_BY]->(Operator)` | — | 123 | `fields.csv`: current operator only; 11 fields have no operator ID |
+| `(Well)-[:WITHIN_SURVEY_OUTLINE]->(Survey)` | — | 13,173 | `well_survey_outlines.csv`: surface location within the net acquisition outline |
 
 `DRILLED_BY` identifies the company that operated the drilling of that wellbore. It does not
 represent equity, the licensee group or today's licence operator.
@@ -195,6 +197,23 @@ unique; discovery wellbore IDs must be non-blank, discovery years integers, and 
 must exist in the source field table. The loader rejects missing relationship endpoints.
 Refreshes require a fresh database: changed `PART_OF` and `OPERATED_BY` edges are not reconciled.
 Q18's discovery count and earliest year cover loaded register entries only.
+
+`WITHIN_SURVEY_OUTLINE` links a well's surface longitude/latitude to a survey's net acquisition
+area, excluding turning area. The transform uses a planar test on lon/lat with straight segments
+between FactPages vertices; switch to a geodesic library if outlines with long edges appear.
+Outer edges/vertices and hole boundaries count as inside; strict hole interiors count as outside.
+No geometry or timing properties are stored in Neo4j. Q19 computes before/same/after spud year
+or unknown; survey years may derive from planned dates, so only year-level ordering is known.
+Q20 counts distinct 4D recorded outline overlap, not complete coverage.
+
+The [seaArea.zip](https://factpages.sodir.no/downloads/csv/seaArea.zip) net outlines cover
+654 of 3,179 loaded surveys (2,525 empty); 508 contain at least one loaded well.
+In total, 1,967 of 2,015 wells lie inside at least one outline, producing 13,173 verified
+`WITHIN_SURVEY_OUTLINE` relationships. **No link does not mean no seismic coverage.**
+The transform rejects missing/duplicate net rows for loaded surveys, malformed non-empty WKT,
+and blank, non-numeric or non-finite loaded well coordinates. Empty geometry produces no links.
+The loader rejects missing endpoints. Refreshes require a fresh database because changed
+coordinates/outlines and removed overlap pairs are not reconciled.
 
 `PENETRATES.topDepth_m` and `baseDepth_m` copy FactPages `lsuTopDepth` and `lsuBottomDepth`:
 measured depth along the wellbore from the kelly bushing (mMD RKB). These are FactPages

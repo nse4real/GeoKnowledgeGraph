@@ -4,7 +4,7 @@ airflow_dag.py
 GeoKnowledgeGraph — Apache Airflow DAG for end-to-end CSV to Neo4j ingestion.
 
 DAG overview:
-  1. validate_sources         — Confirm all source CSVs exist and are non-empty.
+  1. validate_sources         — Confirm sources exist; outline pairs may be header-only.
   2. apply_constraints        — Run 01_create_constraints.cypher (idempotent).
   3. load_data_sources        — MERGE DataSource nodes.
   4. load_basins              — MERGE Basin nodes from basins.csv.
@@ -18,8 +18,9 @@ DAG overview:
  12. load_survey_relationships — Link surveys and derive basin relationships.
  13. load_licence_relationships — Load operatorship and licensee periods.
  14. load_discoveries_and_fields — Load discovery register, fields and current operators.
- 15. validate_graph           — Check counts and required relationships for every well.
- 16. notify_completion        — Log a structured completion summary.
+ 15. load_well_survey_outlines — Link well surface locations to net survey outlines.
+ 16. validate_graph           — Check counts and required relationships for every well.
+ 17. notify_completion        — Log a structured completion summary.
 
 Task dependency graph:
   validate_sources -> apply_constraints -> load_data_sources
@@ -29,6 +30,7 @@ Task dependency graph:
        -> load_relationships -> load_well_relationships
        -> load_survey_relationships / load_licence_relationships
        wells / operators -> load_discoveries_and_fields
+       wells / surveys -> load_well_survey_outlines
        -> validate_graph -> notify_completion
 
 JD mapping:
@@ -97,6 +99,7 @@ REQUIRED_CSV_FILES: list[str] = [
     "licence_licensees.csv",
     "discoveries.csv",
     "fields.csv",
+    "well_survey_outlines.csv",
 ]
 
 # Cypher scripts that must exist.
@@ -181,11 +184,11 @@ with DAG(
     @task(task_id="validate_sources")
     def validate_sources() -> dict[str, int]:
         """
-        Check that all required CSV and Cypher files exist and are non-empty.
+        Check required sources; outline pairs may contain only a header.
         Returns a dict of {filename: row_count} for logging.
 
         Raises AirflowFailException immediately if any file is missing or
-        empty — downstream tasks will not run.
+        empty (except header-only outline pairs) — downstream tasks will not run.
         """
         import csv as csv_module
 
@@ -203,7 +206,7 @@ with DAG(
             # Count data rows (excluding header)
             with path.open(encoding="utf-8") as fh:
                 row_count = sum(1 for _ in csv_module.DictReader(fh))
-            if row_count == 0:
+            if row_count == 0 and filename != "well_survey_outlines.csv":
                 issues.append(f"NO DATA ROWS: {path}")
             else:
                 file_stats[filename] = row_count
@@ -375,7 +378,20 @@ with DAG(
             loader.close()
 
     # -----------------------------------------------------------------------
-    # Task 15 — Validate graph
+    # Task 15 — Survey outline overlap
+    # -----------------------------------------------------------------------
+
+    @task(task_id="load_well_survey_outlines")
+    def load_well_survey_outlines() -> int:
+        """Load recorded net outline overlap for well surface locations."""
+        loader = _get_loader()
+        try:
+            return loader.load_well_survey_outlines(_data_dir() / "well_survey_outlines.csv")
+        finally:
+            loader.close()
+
+    # -----------------------------------------------------------------------
+    # Task 16 — Validate graph
     # -----------------------------------------------------------------------
 
     @task(task_id="validate_graph")
@@ -415,7 +431,7 @@ with DAG(
         return counts
 
     # -----------------------------------------------------------------------
-    # Task 16 — Notify completion
+    # Task 17 — Notify completion
     # -----------------------------------------------------------------------
 
     @task(task_id="notify_completion")
@@ -465,6 +481,7 @@ with DAG(
     t_load_survey_relationships = load_survey_relationships()
     t_load_licence_relationships = load_licence_relationships()
     t_load_discoveries_and_fields = load_discoveries_and_fields()
+    t_load_well_survey_outlines = load_well_survey_outlines()
     t_validate_graph = validate_graph()
     t_notify = notify_completion(t_validate_graph)
 
@@ -481,6 +498,8 @@ with DAG(
     t_load_licence_relationships >> t_validate_graph
     [t_load_wells, t_load_operators] >> t_load_discoveries_and_fields
     t_load_discoveries_and_fields >> t_validate_graph
+    [t_load_wells, t_load_surveys] >> t_load_well_survey_outlines
+    t_load_well_survey_outlines >> t_validate_graph
     [t_load_wells, t_load_formations, t_load_surveys] >> t_load_relationships
     (
         t_load_relationships

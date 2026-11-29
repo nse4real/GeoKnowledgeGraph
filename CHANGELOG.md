@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Net survey outline download with archive SHA-256 and CSV record count in the manifest; streamed, validated POLYGON/MULTIPOLYGON transforms produce sorted `well_survey_outlines.csv` pairs (count: 13,173).
+- Idempotent `WITHIN_SURVEY_OUTLINE` loading and one Airflow task, with header-only pairs supported. Refreshes require a fresh database; the synthetic CLI skips an absent pairs file.
+- Q19 finds 8 outlines at 31/2-1, all after its spud year, from ST09251 (4D, 2009) to CGG21001 (3D, 2021). Q20 is led by block 25/11: 25/11-27 and 25/11-3 each lie within 31 distinct 4D outlines (2009–2026). Q1–Q18 results are unchanged; all 20 queries verified in two fresh Quickstart runs (20/20 PASS each).
+- Refreshed snapshot retrieved 2026-11-29T23:19:58+00:00; no existing CSV changed. Net outlines exist for 654 of 3,179 loaded surveys; 508 contain loaded wells, and 1,967 of 2,015 wells lie inside at least one outline. Containment takes about 14 s on a laptop; the Neo4j load verified 13,173 `WITHIN_SURVEY_OUTLINE` relationships.
+- Independent [FactMaps](https://factmaps.sodir.no/) spatial queries (layer 421, net outlines) exactly match the computed survey sets for 31/2-1, 7120/8-1, 6507/7-1 and 1/2-1.
+- Offline parser, boundary, transform, download, loader and DAG source-gate tests, plus outline semantics and incomplete-coverage documentation.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

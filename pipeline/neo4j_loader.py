@@ -494,6 +494,16 @@ SET r.validTo = CASE row.validTo WHEN '' THEN null ELSE date(row.validTo) END,
 RETURN count(*) AS matched
 """
 
+_WELL_SURVEY_OUTLINE_COLUMN_MAP = {"well_id": "wellId", "survey_id": "surveyId"}
+
+_CYPHER_MERGE_WELL_SURVEY_OUTLINE = """
+UNWIND $rows AS row
+MATCH (w:Well {wellId: row.wellId})
+MATCH (s:Survey {surveyId: row.surveyId})
+MERGE (w)-[:WITHIN_SURVEY_OUTLINE]->(s)
+RETURN count(*) AS matched
+"""
+
 _DISCOVERY_COLUMN_MAP = {
     "discovery_id": "discoveryId", "name": "name", "well_id": "wellId",
     "discovery_year": "discoveryYear", "hc_type": "hcType", "status": "status",
@@ -916,6 +926,13 @@ class Neo4jLoader:
             _CYPHER_MERGE_LICENCE_LICENSEE, licensees, "Operator-LICENSEE_OF->LicenceBlock"
         )
 
+    def load_well_survey_outlines(self, csv_path: Path) -> int:
+        """Link well surface locations to net survey outlines; reject missing endpoints."""
+        rows = self._read_csv(csv_path, _WELL_SURVEY_OUTLINE_COLUMN_MAP)
+        return self._execute_relationship_batch(
+            _CYPHER_MERGE_WELL_SURVEY_OUTLINE, rows, "Well-WITHIN_SURVEY_OUTLINE->Survey"
+        )
+
     def load_discoveries_and_fields(self, discoveries_csv_path: Path, fields_csv_path: Path) -> int:
         """Load register entries, fields and current operators; reject missing endpoints."""
         discoveries = self._read_csv(discoveries_csv_path, _DISCOVERY_COLUMN_MAP)
@@ -1057,6 +1074,9 @@ def main() -> None:
             loader.load_discoveries_and_fields(
                 data_dir / "discoveries.csv", data_dir / "fields.csv"
             )
+
+        if (data_dir / "well_survey_outlines.csv").exists():
+            loader.load_well_survey_outlines(data_dir / "well_survey_outlines.csv")
 
         counts = loader.validate_graph(data_dir / "wells.csv")
         for label, count in sorted(counts.items()):
