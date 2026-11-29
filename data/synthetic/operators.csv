@@ -1,0 +1,9 @@
+operator_id,name,country,operator_type,ticker,hq_city,employee_count,source_id
+EQUINOR,Equinor ASA,Norway,NOC,EQNR,Stavanger,21000,SYNTHETIC-V1
+SHELL,Shell plc,United Kingdom,IOC,SHEL,London,93000,SYNTHETIC-V1
+TOTALENERGIES,TotalEnergies SE,France,IOC,TTE,Courbevoie,100000,SYNTHETIC-V1
+HARBOUR-ENERGY,Harbour Energy plc,United Kingdom,Independent,HBR,London,1700,SYNTHETIC-V1
+PETROBRAS,Petróleo Brasileiro S.A. (Petrobras),Brazil,NOC,PBR,Rio de Janeiro,45000,SYNTHETIC-V1
+PIONEER-NAT,Pioneer Natural Resources,United States,Independent,PXD,Irving TX,6200,SYNTHETIC-V1
+NAMCOR,National Petroleum Corporation of Namibia (NAMCOR),Namibia,NOC,,Windhoek,350,SYNTHETIC-V1
+ITHACA-ENERGY,Ithaca Energy plc,United Kingdom,Independent,ITH,Aberdeen,800,SYNTHETIC-V1

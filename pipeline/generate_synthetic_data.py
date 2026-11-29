@@ -15,7 +15,7 @@ from typing import Any, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CYPHER_DIR = REPO_ROOT / "cypher"
-DEFAULT_OUT_DIR = REPO_ROOT / "data"
+DEFAULT_OUT_DIR = REPO_ROOT / "data" / "synthetic"
 CURATED_WELL_COUNT = 15
 EXPECTED_NODE_COUNTS = {
     "DataSource": 3,

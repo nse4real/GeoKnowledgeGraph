@@ -1,0 +1,2 @@
+neo4j>=5.20,<6
+# The Airflow DAG also needs apache-airflow>=2.7 (install separately; see README)

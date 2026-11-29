@@ -431,6 +431,32 @@ _WELL_FORMATION_COLUMN_MAP = {
     "swc": "swc",
 }
 
+_CYPHER_MERGE_SURVEY_BASIN = """
+UNWIND $rows AS row
+MATCH (s:Survey {surveyId: row.surveyId})
+MATCH (b:Basin {basinId: row.basin})
+MERGE (s)-[:COVERS]->(b)
+RETURN count(*) AS matched
+"""
+
+_CYPHER_MERGE_SURVEY_OPERATOR = """
+UNWIND $rows AS row
+MATCH (s:Survey {surveyId: row.surveyId})
+MATCH (o:Operator {operatorId: row.operatorId})
+MERGE (s)-[r:ACQUIRED_BY]->(o)
+SET r.role = coalesce(r.role, 'operator')
+RETURN count(*) AS matched
+"""
+
+# Operators "operate in" every basin where they have drilled a well.
+_CYPHER_DERIVE_OPERATES_IN = """
+MATCH (w:Well)-[:DRILLED_BY]->(o:Operator)
+MATCH (b:Basin {basinId: w.basin})
+MERGE (o)-[:OPERATES_IN]->(b)
+"""
+
+_SURVEY_OPERATOR_COLUMN_MAP = {"survey_id": "surveyId", "operator_id": "operatorId"}
+
 
 # ---------------------------------------------------------------------------
 # Neo4jLoader
@@ -757,6 +783,27 @@ class Neo4jLoader:
             )
         )
 
+    def load_survey_relationships(
+        self, surveys_csv_path: Path, survey_operators_csv_path: Path
+    ) -> int:
+        """
+        Link surveys to their basin (COVERS) and, when survey_operators.csv
+        exists, to the reporting company (ACQUIRED_BY). Then derive
+        Operator-OPERATES_IN->Basin from drilled wells.
+        """
+        surveys = self._read_csv(surveys_csv_path, {"survey_id": "surveyId", "basin": "basin"})
+        total = self._execute_relationship_batch(
+            _CYPHER_MERGE_SURVEY_BASIN, surveys, "Survey-COVERS->Basin"
+        )
+        if survey_operators_csv_path.exists():
+            rows = self._read_csv(survey_operators_csv_path, _SURVEY_OPERATOR_COLUMN_MAP)
+            total += self._execute_relationship_batch(
+                _CYPHER_MERGE_SURVEY_OPERATOR, rows, "Survey-ACQUIRED_BY->Operator"
+            )
+        with self._session() as session:
+            session.run(_CYPHER_DERIVE_OPERATES_IN).consume()
+        return total
+
     def run_cypher_file(self, cypher_path: Path) -> None:
         """Execute each statement in a Cypher script and surface its result."""
         if not cypher_path.exists():
@@ -841,8 +888,11 @@ class Neo4jLoader:
 # In production this is invoked by the Airflow DAG.
 
 def main() -> None:
+    """Usage: python pipeline/neo4j_loader.py [data_dir]  (default: data/, the real NCS data)."""
+    import sys
+
     repo_root = Path(__file__).resolve().parent.parent
-    data_dir = repo_root / "data"
+    data_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else repo_root / "data"
     cypher_dir = repo_root / "cypher"
 
     with Neo4jLoader.from_env() as loader:
@@ -862,6 +912,9 @@ def main() -> None:
             data_dir / "wells.csv",
             data_dir / "well_operators.csv",
             data_dir / "well_formations.csv",
+        )
+        loader.load_survey_relationships(
+            data_dir / "surveys.csv", data_dir / "survey_operators.csv"
         )
 
         counts = loader.validate_graph(data_dir / "wells.csv")

@@ -1,0 +1,45 @@
+{
+  "source_id": "SODIR-FACTPAGES",
+  "publisher": "Norwegian Offshore Directorate (Sokkeldirektoratet)",
+  "licence": "NLOD 2.0 https://data.norge.no/nlod/en/2.0",
+  "retrieved_at": "2026-11-29T19:16:47+00:00",
+  "tables": {
+    "wellbore_exploration_all": {
+      "url": "https://factpages.sodir.no/public?/Factpages/external/tableview/wellbore_exploration_all&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
+      "sha256": "ddc21c06e006f24f9a5ad982f8b02219eff60e8b0fac8afd4214894a2b9cf257",
+      "rows": 2204
+    },
+    "wellbore_formation_top": {
+      "url": "https://factpages.sodir.no/public?/Factpages/external/tableview/wellbore_formation_top&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
+      "sha256": "94e97edb69f5e317dd2899806edfa31fcadf39393875e4e9769fd90e52690e0c",
+      "rows": 41588
+    },
+    "licence": {
+      "url": "https://factpages.sodir.no/public?/Factpages/external/tableview/licence&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
+      "sha256": "85e65d0b3e576bd1c9913c149bed123fefdb8ba87660493e47bd722993b7cce5",
+      "rows": 1814
+    },
+    "company": {
+      "url": "https://factpages.sodir.no/public?/Factpages/external/tableview/company&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
+      "sha256": "36826079f0384eb318937909a5b74028bafd6690bc151bbc194e059946a6b5e9",
+      "rows": 1046
+    },
+    "survey": {
+      "url": "https://factpages.sodir.no/public?/Factpages/external/tableview/survey&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
+      "sha256": "4866bc95e78ae187bedcbc9f8d42d2b7c71338342375f0fc7a4cf7807091fdf5",
+      "rows": 5046
+    }
+  },
+  "output_rows": {
+    "data_sources.csv": 1,
+    "basins.csv": 3,
+    "licence_blocks.csv": 598,
+    "operators.csv": 198,
+    "formations.csv": 137,
+    "surveys.csv": 3179,
+    "wells.csv": 2015,
+    "well_operators.csv": 2015,
+    "well_formations.csv": 25347,
+    "survey_operators.csv": 3179
+  }
+}

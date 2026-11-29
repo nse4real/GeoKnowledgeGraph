@@ -70,13 +70,13 @@ NEO4J_DB = Variable.get("NEO4J_DATABASE",  default_var="neo4j")
 # Minimum node counts for the validation gate.
 # Fail the DAG run if the graph is below these thresholds after loading.
 VALIDATION_THRESHOLDS: dict[str, int] = {
-    "Basin":        5,
+    "Basin":        3,   # real NCS data has 3 main areas; synthetic has 5
     "Operator":     8,
     "Well":        15,
     "Formation":   10,
     "Survey":       6,
     "LicenceBlock": 6,
-    "DataSource":   3,
+    "DataSource":   1,
 }
 
 # CSV files expected in DATA_DIR.
@@ -320,6 +320,17 @@ with DAG(
         finally:
             loader.close()
 
+    @task(task_id="load_survey_relationships")
+    def load_survey_relationships() -> int:
+        """Link surveys to basins and companies; derive operator basins."""
+        loader = _get_loader()
+        try:
+            return loader.load_survey_relationships(
+                DATA_DIR / "surveys.csv", DATA_DIR / "survey_operators.csv"
+            )
+        finally:
+            loader.close()
+
     # -----------------------------------------------------------------------
     # Task 12 — Validate graph
     # -----------------------------------------------------------------------
@@ -408,6 +419,7 @@ with DAG(
     t_load_wells = load_wells()
     t_load_relationships = load_relationships()
     t_load_well_relationships = load_well_relationships()
+    t_load_survey_relationships = load_survey_relationships()
     t_validate_graph = validate_graph()
     t_notify = notify_completion(t_validate_graph)
 
@@ -421,4 +433,10 @@ with DAG(
     t_load_basins >> t_load_licence_blocks
     [t_load_licence_blocks, t_load_operators] >> t_load_wells
     [t_load_wells, t_load_formations, t_load_surveys] >> t_load_relationships
-    t_load_relationships >> t_load_well_relationships >> t_validate_graph >> t_notify
+    (
+        t_load_relationships
+        >> t_load_well_relationships
+        >> t_load_survey_relationships
+        >> t_validate_graph
+        >> t_notify
+    )

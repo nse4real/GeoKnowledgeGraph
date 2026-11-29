@@ -1,0 +1,7 @@
+survey_id,name,survey_type,year,basin,country,status,area_km2,acquisition_method,processing_status,inline_spacing_m,crossline_spacing_m,confidential,source_id
+SRV-CNS-3D-1994-SHELL,Central North Sea Megamerge 3D 1994,3D,1994,CNS-UK,United Kingdom,complete,4200.0,towed-streamer,final-migrated,12.5,12.5,false,NSTA-OPENDATA
+SRV-CNS-4D-2018-HARBOUR,Buchan 4D Time-Lapse Survey 2018,4D,2018,CNS-UK,United Kingdom,complete,380.0,OBN,final-migrated,6.25,6.25,false,NSTA-OPENDATA
+SRV-BAR-3D-2010-EQUINOR,Snohvit Area 3D 2010,3D,2010,BAR-NOR,Norway,complete,2800.0,towed-streamer,final-migrated,12.5,12.5,false,NPD-FACTPAGES
+SRV-CAM-3D-2001-PBR,Roncador Deep 3D 2001,3D,2001,CAM-BRA,Brazil,complete,1950.0,towed-streamer,final-migrated,25.0,25.0,false,SYNTHETIC-V1
+SRV-PER-2D-2009-PXD,Midland Basin 2D Regional Grid 2009,2D,2009,PER-USA,United States,complete,12500.0,land-vibroseis,final-migrated,,,false,SYNTHETIC-V1
+SRV-ORA-3D-2019-TOT,Orange Basin Deep-Water 3D 2019,3D,2019,ORA-NAM,Namibia,complete,6800.0,towed-streamer,final-migrated,12.5,12.5,false,SYNTHETIC-V1

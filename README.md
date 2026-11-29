@@ -151,57 +151,40 @@ git clone https://github.com/your-username/GeoKnowledgeGraph.git
 cd GeoKnowledgeGraph
 ```
 
-### 2. Start the environment
+### 2. Start Neo4j
+
+```powershell
+$env:NEO4J_PASSWORD = "<choose a password>"
+docker compose up -d --wait
+```
+
+This starts **Neo4j 5** on `http://localhost:7474` (browser) and `bolt://localhost:7687` (user `neo4j`). Airflow is not in the Compose file; run the DAG on your own Airflow 2.7+ install.
+
+### 3. Get the data
+
+The real Norwegian Continental Shelf CSVs are committed in `data/`. To refresh them from the Norwegian Offshore Directorate FactPages:
 
 ```bash
-docker compose up -d
+python pipeline/fetch_sodir_data.py
 ```
 
-This starts:
+A synthetic demo dataset (500 wells, clearly marked `SYN-`) lives in `data/synthetic/`; regenerate it with `python pipeline/generate_synthetic_data.py`.
 
-- **Neo4j 5** on `http://localhost:7474` (browser) and `bolt://localhost:7687`
-- **Airflow 2** scheduler + webserver on `http://localhost:8080`
+### 4. Load via Python
 
-Default credentials are in `docker-compose.yml`. Change them before deploying anywhere non-local.
-
-### 3. Load the graph via Cypher scripts (manual)
-
-Connect to Neo4j Browser at `http://localhost:7474` and run scripts in order:
-
-```
-:source cypher/01_create_constraints.cypher
-:source cypher/02_load_nodes.cypher
-:source cypher/03_load_relationships.cypher
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r pipeline/requirements.txt
+$env:NEO4J_URI = "bolt://localhost:7687"; $env:NEO4J_USER = "neo4j"
+.venv\Scripts\python pipeline/neo4j_loader.py                  # real NCS data
+.venv\Scripts\python pipeline/neo4j_loader.py data/synthetic   # or the synthetic demo
 ```
 
-Or via `cypher-shell`:
-
-```bash
-cypher-shell -u neo4j -p geo_kg_password \
-  --file cypher/01_create_constraints.cypher
-
-cypher-shell -u neo4j -p geo_kg_password \
-  --file cypher/02_load_nodes.cypher
-
-cypher-shell -u neo4j -p geo_kg_password \
-  --file cypher/03_load_relationships.cypher
-```
-
-### 4. Load via Python (standalone)
-
-```bash
-pip install -r requirements.txt
-
-export NEO4J_URI=bolt://localhost:7687
-export NEO4J_USER=neo4j
-export NEO4J_PASSWORD=geo_kg_password
-
-python neo4j_loader.py
-```
+The loader applies constraints, loads nodes and relationships with idempotent `MERGE`, and fails if any well is missing its licence, operator or formation links. Load one dataset per database.
 
 ### 5. Load via Airflow DAG
 
-Open `http://localhost:8080`, enable the `geo_knowledge_graph_ingest` DAG, and trigger a run. The DAG executes the full pipeline with retry logic, validation gates, and a completion summary.
+Point the `GEO_KG_PROJECT_ROOT` Airflow Variable at this repository, enable the `geo_knowledge_graph_ingest` DAG, and trigger a run.
 
 ### 6. Run analytical queries
 
@@ -219,11 +202,9 @@ ORDER BY p.netPayM DESC;
 
 ## Data
 
-All data in this repository is synthetic. Basin names, formation names, and geological ages are geologically realistic and based on publicly available literature. No proprietary seismic, well log, or subsurface data is used or reproduced.
+**Real data (default, `data/`).** Exploration wellbores, formation tops, production licences, companies and completed seismic surveys from the [Norwegian Offshore Directorate FactPages](https://factpages.sodir.no), used under the [Norwegian Licence for Open Government Data (NLOD) 2.0](https://data.norge.no/nlod/en/2.0). Retrieval time, source URLs and SHA-256 checksums are in `data/sodir_manifest.json`. In this dataset a `Basin` is one of the three NCS main areas (North Sea, Norwegian Sea, Barents Sea) and a `LicenceBlock` is a production licence.
 
-Basins represented: Central North Sea (UK), Barents Sea (Norwegian), Campos Basin (Brazil), Permian Basin (West Texas), Orange Basin (Namibia).
-
-Operators represented: Equinor, Shell, TotalEnergies, Harbour Energy, Petrobras, Pioneer Natural Resources, Ithaca Energy, NAMCOR.
+**Synthetic data (`data/synthetic/`, and `cypher/02`/`03`).** Hand-written demo nodes plus generated `SYN-` wells. The hand-written records reuse real basin, field and company names with invented geology and ownership; treat them as illustrative only, not as facts about those fields.
 
 ---
 

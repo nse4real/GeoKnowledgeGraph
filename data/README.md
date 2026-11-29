@@ -1,29 +1,50 @@
 # data/
 
-Synthetic geoscience data for the CSV-to-Neo4j load path. The 53 curated nodes come from `cypher/02_load_nodes.cypher`; the generator adds 485 wells for a default total of 500. All well names and UWIs beginning with `SYN-` are unmistakably synthetic. No proprietary data is included.
+## Real data (default): Norwegian Continental Shelf
 
-Regenerate all files deterministically with the defaults (`--wells 500 --seed 42`):
+Source: [Norwegian Offshore Directorate FactPages](https://factpages.sodir.no), published under the
+[Norwegian Licence for Open Government Data (NLOD) 2.0](https://data.norge.no/nlod/en/2.0).
+Retrieved 2026-11-29T19:16:47+00:00. Source URLs, SHA-256 checksums and row counts are in `sodir_manifest.json`.
+
+Refresh (downloads to `data/raw/sodir/`, which is git-ignored, then rewrites the CSVs):
 
 ```bash
-python pipeline/generate_synthetic_data.py
+python pipeline/fetch_sodir_data.py            # download + transform
+python pipeline/fetch_sodir_data.py --offline  # re-transform existing raw files
 ```
 
-Use `--wells N` (must be greater than 15), `--seed N`, or `--out PATH` to override the defaults. Generated well IDs are stable across seeds.
+| File | Rows |
+|---|---:|
+| `data_sources.csv` | 1 |
+| `basins.csv` | 3 |
+| `licence_blocks.csv` | 598 |
+| `operators.csv` | 198 |
+| `formations.csv` | 137 |
+| `surveys.csv` | 3,179 |
+| `wells.csv` | 2,015 |
+| `well_operators.csv` | 2,015 |
+| `well_formations.csv` | 25,347 |
+| `survey_operators.csv` | 3,179 |
 
-## Files
+What is kept and how it maps to the graph:
 
-| File | Default data rows | Description |
-|---|---:|---|
-| `data_sources.csv` | 3 | Provenance records |
-| `basins.csv` | 5 | Sedimentary basins |
-| `licence_blocks.csv` | 6 | Licence blocks and their basin keys |
-| `operators.csv` | 8 | Operators and partners |
-| `formations.csv` | 10 | Geological formations |
-| `surveys.csv` | 6 | Seismic surveys |
-| `wells.csv` | 500 | 15 curated wells plus 485 generated wells |
-| `well_operators.csv` | 970 | Generated-well `DRILLED_BY` inputs; stakes sum to 100 per well |
-| `well_formations.csv` | 1,132 | Generated-well `PENETRATES` inputs with ordered intervals |
+- **Well**: drilled exploration wellbores with a total depth, a known production licence and at least one formation top. `uwi` holds the Norwegian NPDID (Norway has no UWI).
+- **Formation**: formation-level lithostratigraphic units; `domain_tags` holds the parent group.
+- **PENETRATES**: per-well formation top and base depths, copied as FactPages reports them.
+- **LicenceBlock**: production licences (`PL064` etc.). **Basin**: the three NCS main areas.
+- **Operator**: drilling operators and survey companies. `DRILLED_BY.stake_pct` is empty: FactPages gives the drilling operator, not equity.
+- **Survey**: completed 2D/3D/4D conventional and ocean-bottom seismic surveys, linked to their area and reporting company.
 
-Curated-well relationships remain in `cypher/03_load_relationships.cypher`. The two relationship CSVs cover generated wells only; block-to-well `CONTAINS` relationships are derived from `wells.csv`.
+## Synthetic data: `synthetic/`
 
-Changing `--wells` or `--seed` requires a fresh database before reloading. The loader updates generated relationships but does not delete stale nodes or relationships from a previous dataset.
+Hand-written demo nodes from `cypher/02_load_nodes.cypher` plus generated wells, 500 in total.
+Generated wells and UWIs start with `SYN-`. Regenerate deterministically with:
+
+```bash
+python pipeline/generate_synthetic_data.py   # --wells N (>15), --seed N, --out PATH
+```
+
+The hand-written records reuse real basin, field and company names with invented geology; treat them as illustrative only.
+
+Load one dataset per database: `python pipeline/neo4j_loader.py` (real) or `python pipeline/neo4j_loader.py data/synthetic`.
+The loader does not delete nodes from a previous dataset.
