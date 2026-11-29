@@ -9,13 +9,26 @@
 //            B. Stratigraphy                 E. Seismic coverage
 //            C. Spatial (computed distances) F. Data quality gate
 //
-// Notes    : - "Discovery" = well content OIL, GAS, OIL/GAS, GAS/CONDENSATE or
-//              OIL/GAS/CONDENSATE, as reported by FactPages.
+// Notes    : - In this repository a discovery is a wellbore whose
+//              FactPages-reported result (content) is OIL, GAS, OIL/GAS,
+//              GAS/CONDENSATE or OIL/GAS/CONDENSATE; it is not the regulator's
+//              formal discovery register.
 //            - Companies are legal entities as FactPages records them, so
 //              historical names (e.g. 'Den norske stats oljeselskap a.s',
 //              Statoil, Equinor) appear separately.
 //            - Every query is read-only. Edit the literals in the first WITH
 //              line to ask about another well, area or company.
+//
+// Depths   : PENETRATES.topDepth_m/baseDepth_m copy FactPages
+//            lsuTopDepth/lsuBottomDepth: measured depth along the wellbore from
+//            the kelly bushing (mMD RKB). They are FactPages interpretations and
+//            may change. In deviated wells, faults or salt, a top might not be a
+//            true stratigraphic top. A formation can have several tops in one
+//            well; the transform keeps the first one. Well.tdM is total measured
+//            length from the kelly bushing to total depth (driller's depth), with
+//            the same reference, so base <= TD is a valid check.
+//            Well.waterDepthM is FactPages water depth from mean sea level to
+//            sea floor. Source: https://factpages.sodir.no/en/wellbore/Attributes
 // =============================================================================
 
 
@@ -26,7 +39,9 @@
 // ---------------------------------------------------------------------------
 // Q1 — Wildcat discovery rate by area and decade
 // ---------------------------------------------------------------------------
-// Business context: how exploration success has changed per area over time.
+// Business context: share of wildcats that are discoveries under the repository
+// definition, not a formal discovery count; shows how that share changes over
+// time per area.
 // Cypher features : path from Basin through licences to wells, temporal
 //                   accessors, conditional aggregation.
 // ---------------------------------------------------------------------------
@@ -44,8 +59,9 @@ ORDER BY area, decade;
 // ---------------------------------------------------------------------------
 // Q2 — Top hydrocarbon-bearing formations per area
 // ---------------------------------------------------------------------------
-// Business context: which reservoirs deliver, by area. A formation counts when
-// FactPages names it as hydrocarbon-bearing in that well (PENETRATES.fluidType).
+// Business context: formation-level only; group-level hydrocarbon reports are
+// not counted. A formation counts when FactPages names it as hydrocarbon-bearing
+// in that well (PENETRATES.fluidType).
 // Cypher features : relationship-property filter, ordered collect + slice
 //                   for top-N per group.
 // ---------------------------------------------------------------------------
@@ -61,8 +77,9 @@ ORDER BY area;
 // ---------------------------------------------------------------------------
 // Q3 — Company exploration league table
 // ---------------------------------------------------------------------------
-// Business context: who drilled the most exploration wells, when, and how
-// successfully (companies with at least 25 wells).
+// Business context: companies are drilling operators (legal entities), not
+// equity holders. The table ranks those with at least 25 wells using the
+// repository definition of discovery.
 // Cypher features : aggregation with post-aggregation filter (WITH ... WHERE).
 // ---------------------------------------------------------------------------
 MATCH (w:Well)-[:DRILLED_BY]->(o:Operator)
@@ -120,15 +137,15 @@ ORDER BY area, medianTop_m;
 
 
 // ---------------------------------------------------------------------------
-// Q6 — Regional stratigraphic order, derived from the wells
+// Q6 — Most common drilled succession
 // ---------------------------------------------------------------------------
-// Business context: which formation usually sits directly on top of which.
-// Derived from tops instead of hand-coded, so it reflects what was drilled.
-// The result could be materialised as (:Formation)-[:OVERLIES]->(:Formation).
+// Business context: formation B directly below formation A in the drilled order;
+// not proof of stratigraphic superposition (deviation, faults, repeats). Tied
+// tops are ordered by name, an approximation.
 // Cypher features : ordered collect per well, UNWIND over index pairs.
 // ---------------------------------------------------------------------------
 MATCH (w:Well)-[p:PENETRATES]->(f:Formation)
-WITH w, f ORDER BY p.topDepth_m
+WITH w, f ORDER BY p.topDepth_m, f.name
 WITH w, collect(f.name) AS column
 UNWIND range(0, size(column) - 2) AS i
 RETURN column[i] AS upper, column[i + 1] AS lower, count(*) AS wells
@@ -143,7 +160,8 @@ LIMIT 20;
 // ---------------------------------------------------------------------------
 // Q7 — Offset wells within 25 km of a target well
 // ---------------------------------------------------------------------------
-// Business context: offset-well review before planning a new well.
+// Business context: WGS84 geodesic distance between surface well locations
+// (Neo4j point.distance), not seismic coverage or reservoir connectivity.
 // Cypher features : point() from WGS84 coordinates, point.distance (metres).
 // ---------------------------------------------------------------------------
 WITH '7120/8-1' AS wellName, 25.0 AS radiusKm
@@ -162,8 +180,9 @@ ORDER BY distanceKm;
 // ---------------------------------------------------------------------------
 // Q8 — Dry Barents Sea wildcats closest to a discovery
 // ---------------------------------------------------------------------------
-// Business context: a dry hole a few km from a discovery points to a near
-// miss (trap, seal or charge failure) worth re-evaluating.
+// Business context: discovery uses the repository definition above. WGS84
+// geodesic distance between surface well locations (Neo4j point.distance), not
+// seismic coverage or reservoir connectivity.
 // Cypher features : spatial join, per-row nearest neighbour via ordered collect.
 // ---------------------------------------------------------------------------
 WITH 'NCS-BARENTS-SEA' AS area
@@ -190,7 +209,8 @@ LIMIT 15;
 // ---------------------------------------------------------------------------
 // Q9 — Licence scorecard
 // ---------------------------------------------------------------------------
-// Business context: the most explored and most successful production licences.
+// Business context: the most explored production licences and their discoveries
+// under the repository definition above.
 // Cypher features : one-hop aggregation over the licence hierarchy.
 // ---------------------------------------------------------------------------
 MATCH (b:Basin)-[:CONTAINS]->(lb:LicenceBlock)-[:CONTAINS]->(w:Well)
@@ -206,8 +226,9 @@ LIMIT 15;
 // ---------------------------------------------------------------------------
 // Q10 — Company network: companies that drilled on the same licence
 // ---------------------------------------------------------------------------
-// Business context: operatorship changes hands and partners rotate; shared
-// licences reveal who has worked the same acreage.
+// Business context: shared licences connect legal entities that operated
+// drilling in the same acreage, possibly at different times; no equity
+// relationship is implied.
 // Cypher features : symmetric pattern with a.name < b.name to avoid duplicates.
 // ---------------------------------------------------------------------------
 MATCH (a:Operator)<-[:DRILLED_BY]-(:Well)<-[:CONTAINS]-(lb:LicenceBlock)
@@ -255,11 +276,11 @@ ORDER BY area, decade, surveyType;
 
 
 // ---------------------------------------------------------------------------
-// Q13 — Who acquires 4D (time-lapse) seismic, and do they also drill?
+// Q13 — Which companies report 4D seismic, and did they operate exploration drilling?
 // ---------------------------------------------------------------------------
-// Business context: 4D monitors producing reservoirs. Companies with surveys
-// but no exploration wells here are usually seismic contractors or
-// production-focused operators.
+// Business context: 4D monitors producing reservoirs. FactPages reporting
+// companies with surveys but no exploration wells here may be seismic
+// contractors or production-focused operators.
 // Cypher features : aggregation then COUNT subquery.
 // ---------------------------------------------------------------------------
 MATCH (s:Survey {type: '4D'})-[:ACQUIRED_BY]->(o:Operator)
@@ -277,10 +298,18 @@ RETURN o.name AS company, surveys4d,
 // ---------------------------------------------------------------------------
 // Q14 — Data quality checks (each row should be 0, or explained)
 // ---------------------------------------------------------------------------
-// Business context: catch bad source data before analysts trust a query.
-// Cypher features : COUNT subqueries in a list, UNWIND to one row per check
-//                   (always one row per check, even when the count is 0).
+// Business context: report bad source data before analysts trust a query; never
+// fix or alter values.
+// Cypher features : COUNT subqueries in a list, CALL subquery for aggregation,
+//                   UNWIND to one row per check (always one row per check,
+//                   even when the count is 0).
 // ---------------------------------------------------------------------------
+CALL () {
+  MATCH (w:Well)
+  WITH w.name AS name, count(*) AS wells
+  WHERE wells > 1
+  RETURN count(*) AS duplicateNames
+}
 UNWIND [
   {check: 'formation base below well TD',
    rows: COUNT { MATCH (w:Well)-[p:PENETRATES]->() WHERE p.baseDepth_m > w.tdM }},
@@ -291,6 +320,12 @@ UNWIND [
   {check: 'well without formation tops',
    rows: COUNT { MATCH (w:Well) WHERE NOT EXISTS { (w)-[:PENETRATES]->(:Formation) } }},
   {check: 'survey without year',
-   rows: COUNT { MATCH (s:Survey) WHERE s.year IS NULL }}
+   rows: COUNT { MATCH (s:Survey) WHERE s.year IS NULL }},
+  {check: 'well location outside NCS bounding box',
+   rows: COUNT { MATCH (w:Well) WHERE w.latitude < 56 OR w.latitude > 75 OR w.longitude < -3 OR w.longitude > 38 }},
+  {check: 'spud date after completion date',
+   rows: COUNT { MATCH (w:Well) WHERE w.spudDate > w.completionDate }},
+  {check: 'duplicate wellbore names',
+   rows: duplicateNames}
 ] AS c
 RETURN c.check AS check, c.rows AS rows;
