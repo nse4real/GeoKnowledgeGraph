@@ -1,5 +1,7 @@
 # Small OSDU export
 
+> Plain-English version for non-technical readers: [docs/plain/osdu-export.md](../../docs/plain/osdu-export.md)
+
 This exports the committed FactPages CSVs as three OSDU record kinds: 99
 `master-data--Organisation:1.2.0`, 2,015 `master-data--Wellbore:1.5.0` and 2,015
 `work-product-component--WellboreMarkerSet:1.5.0` records. Organisations are drilling

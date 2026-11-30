@@ -1,5 +1,7 @@
 # notebooks/
 
+> Plain-English version for non-technical readers: [docs/plain/notebooks.md](../docs/plain/notebooks.md)
+
 Jupyter notebooks for exploring and visualising the GeoKnowledgeGraph.
 
 ## Files

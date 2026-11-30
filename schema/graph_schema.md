@@ -1,5 +1,7 @@
 # Graph schema
 
+> Plain-English version for non-technical readers: [docs/plain/graph-schema.md](../docs/plain/graph-schema.md)
+
 The property graph that `pipeline/neo4j_loader.py` builds. Counts are verified from a fresh real-data
 load into Neo4j 5.26 (587 discoveries, 134 fields, 358 companies total). Source: [Norwegian Offshore Directorate FactPages](https://factpages.sodir.no).
 

@@ -1,5 +1,7 @@
 # Repository glossary
 
+> Plain-English version for non-technical readers: [docs/plain/glossary.md](../docs/plain/glossary.md)
+
 These mappings describe this repository's loaded graph. Query links point to the
 [analytical catalogue](../cypher/04_analytical_queries.cypher); the definitions and
 caveats come from that catalogue and the [graph schema](graph_schema.md).

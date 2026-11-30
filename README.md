@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/nse4real/GeoKnowledgeGraph/actions/workflows/ci.yml/badge.svg)](https://github.com/nse4real/GeoKnowledgeGraph/actions/workflows/ci.yml)
 
+> Plain-English version for non-technical readers: [docs/plain/README.md](docs/plain/README.md)
+
 A knowledge graph of real open geoscience data for one jurisdiction, the Norwegian Continental Shelf (NCS), published by the Norwegian Offshore Directorate. It models the three NCS main areas as `:Basin` nodes and production licences as `:LicenceBlock` nodes, alongside exploration wellbores, official discovery register entries, fields with current operators, formation tops, companies, licence operatorship and licensee histories with equity percentages, and seismic surveys.
 
 See [five reproducible findings](docs/FINDINGS.md) for snapshot-backed exploration and seismic results.

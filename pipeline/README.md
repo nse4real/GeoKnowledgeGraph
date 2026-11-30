@@ -1,5 +1,7 @@
 # pipeline/
 
+> Plain-English version for non-technical readers: [docs/plain/pipeline.md](../docs/plain/pipeline.md)
+
 Python data pipeline components for GeoKnowledgeGraph.
 
 ## Files

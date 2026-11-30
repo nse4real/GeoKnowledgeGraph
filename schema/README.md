@@ -1,5 +1,7 @@
 # schema/
 
+> Plain-English version for non-technical readers: [docs/plain/schema-folder.md](../docs/plain/schema-folder.md)
+
 | File | Description |
 |---|---|
 | [`graph_schema.md`](graph_schema.md) | Diagram (Mermaid, renders on GitHub), every node and relationship property, constraints, indexes and design decisions |
