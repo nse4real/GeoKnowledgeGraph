@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import unittest
 
 import geokg_qa
@@ -12,6 +13,7 @@ import mcp_server
 from geokg_qa import GuardError, extract_answer, load_catalogue, run_catalogue, run_guarded, score
 from mcp.server.mcpserver.exceptions import ToolError
 from neo4j_loader import split_cypher_statements
+from neo4j._work.summary import SummaryNotification, SummaryInputPosition
 from verify_queries import compare_results
 
 ROOT = geokg_qa.ROOT
@@ -26,9 +28,10 @@ PARAMETRISED = {
 
 
 class FakeSummary:
-    def __init__(self, query_type="r", plan=None):
+    def __init__(self, query_type="r", plan=None, notifications=()):
         self.query_type = query_type
         self.plan = plan if plan is not None else {"operatorType": "ProduceResults", "children": []}
+        self.summary_notifications = list(notifications)
 
 
 class FakeResult:
@@ -110,6 +113,39 @@ class CatalogueTests(unittest.TestCase):
             statement = self.statements[geokg_qa.QUERY_IDS.index(query_id)]
             rest = statement.partition("\n")[2]
             self.assertTrue(self.catalogue[query_id]["cypher"].endswith(rest), query_id)
+
+    def test_spatial_queries_use_only_derived_coordinates(self):
+        for query_id in ("Q7", "Q8"):
+            cypher = self.catalogue[query_id]["cypher"]
+            self.assertIn(".latitudeWgs84", cypher)
+            self.assertIn(".longitudeWgs84", cypher)
+            self.assertNotRegex(cypher, r"\.(latitude|longitude)\b")
+
+    def test_glossary_is_appended_and_references_existing_queries(self):
+        glossary = geokg_qa.GLOSSARY_FILE.read_text(encoding="utf-8").strip()
+        self.assertTrue(geokg_qa.load_schema_text().endswith(glossary + "\n"))
+        references = re.findall(r"\[(Q\d+)\]\(([^)]+)\)", glossary)
+        self.assertTrue(references)
+        for query_id, link in references:
+            self.assertIn(query_id, self.catalogue)
+            self.assertTrue((geokg_qa.GLOSSARY_FILE.parent / link).is_file())
+
+    def test_glossary_q14_checks_match_exactly(self):
+        glossary = geokg_qa.GLOSSARY_FILE.read_text(encoding="utf-8")
+        checks = re.findall(r"^\d+\. `([^`]+)`$", glossary, re.MULTILINE)
+        expected = re.findall(r"check: '([^']+)'", self.catalogue["Q14"]["cypher"])
+        self.assertEqual(len(expected), 8)
+        self.assertEqual(checks, expected)
+
+    def test_glossary_graph_names_exist_in_schema(self):
+        glossary = geokg_qa.GLOSSARY_FILE.read_text(encoding="utf-8")
+        schema = geokg_qa.SCHEMA_FILE.read_text(encoding="utf-8")
+        labels = set(re.findall(r"\(([A-Z]\w*)\)", glossary))
+        relationships = set(re.findall(r"\[:([A-Z_]+)\]", glossary))
+        self.assertTrue(labels)
+        self.assertTrue(relationships)
+        for name in labels | relationships:
+            self.assertRegex(schema, rf"\b{re.escape(name)}\b", name)
 
 
 class EvalPairTests(unittest.TestCase):
@@ -232,6 +268,37 @@ class GuardPlanTests(unittest.TestCase):
         self.assertTrue(explain_run[0].startswith("EXPLAIN "))
         self.assertEqual(explain_run[1], {"x": 1})
         self.assertEqual(query_run[1], {"x": 1})
+
+    def test_unknown_names_are_returned_and_queries_still_run(self):
+        for code in geokg_qa.UNKNOWN_NAME_CODES:
+            with self.subTest(code=code):
+                note = SummaryNotification(code=code, description="Native description",
+                                           position=SummaryInputPosition(1, 20, 19))
+                result, session = self.run_with_summary(FakeSummary(notifications=[note]))
+                self.assertEqual(result["warnings"], [{
+                    "code": code, "description": "Native description",
+                    "position": {"line": 1, "column": 20, "offset": 19},
+                }])
+                self.assertEqual(result["rows"], [{"n": 1}])
+                self.assertEqual(len(session.tx.runs), 2)
+
+    def test_clean_query_and_unrelated_notifications_have_no_warnings(self):
+        for notes in ([], [SummaryNotification(code="Neo.ClientNotification.Statement.CartesianProduct")]):
+            result, _ = self.run_with_summary(FakeSummary(notifications=notes))
+            self.assertEqual(result["warnings"], [])
+
+    def test_missing_warning_position_is_null(self):
+        note = SummaryNotification(code=next(iter(geokg_qa.UNKNOWN_NAME_CODES)))
+        result, _ = self.run_with_summary(FakeSummary(notifications=[note]))
+        self.assertIsNone(result["warnings"][0]["position"])
+
+    def test_warnings_do_not_bypass_guard_refusals(self):
+        note = SummaryNotification(code=next(iter(geokg_qa.UNKNOWN_NAME_CODES)))
+        for summary in (FakeSummary(query_type="w", notifications=[note]),
+                        FakeSummary(plan={"operatorType": "ProcedureCall"}, notifications=[note]),
+                        FakeSummary(plan={"operatorType": "LoadCSV"}, notifications=[note])):
+            with self.assertRaises(GuardError):
+                self.run_with_summary(summary)
 
 
 class RunCatalogueTests(unittest.TestCase):

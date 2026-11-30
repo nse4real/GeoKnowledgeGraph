@@ -61,6 +61,70 @@ RAW_DIR = REPO_ROOT / "data" / "raw" / "sodir"
 OUT_DIR = REPO_ROOT / "data"
 
 SOURCE_ID = "SODIR-FACTPAGES"
+
+
+def ed50_to_wgs84(lat: float, lon: float) -> tuple[float, float]:
+    """Convert ED50 degrees (lat, lon), h=0, using Position Vector Helmert.
+
+    ED50 latitude >= 62.0 uses EPSG:1612 (including exact equality); otherwise
+    EPSG:1613. These Norway operations have nominal accuracy about 1 m:
+    https://epsg.io/1612 and https://epsg.io/1613 (parameters and ellipsoids).
+    """
+    if not (math.isfinite(lat) and math.isfinite(lon)
+            and -90 <= lat <= 90 and -180 <= lon <= 180):
+        raise ValueError("ED50 coordinates must be finite degrees in range")
+    if lat >= 62.0:
+        tx, ty, tz, rx, ry, rz, ppm = -116.641, -56.931, -110.559, 0.893, 0.921, -0.917, -3.52
+    else:
+        tx, ty, tz, rx, ry, rz, ppm = -90.365, -101.13, -123.384, 0.333, 0.077, 0.894, 1.994
+    phi, lam = math.radians(lat), math.radians(lon)
+    f = 1 / 297.0  # International 1924
+    e2 = f * (2 - f)
+    n = 6378388.0 / math.sqrt(1 - e2 * math.sin(phi) ** 2)
+    x = n * math.cos(phi) * math.cos(lam)
+    y = n * math.cos(phi) * math.sin(lam)
+    z = n * (1 - e2) * math.sin(phi)
+    rx, ry, rz = (math.radians(r / 3600) for r in (rx, ry, rz))
+    scale = 1 + ppm * 1e-6
+    x, y, z = (tx + scale * (x - rz * y + ry * z),
+               ty + scale * (rz * x + y - rx * z),
+               tz + scale * (-ry * x + rx * y + z))
+    f = 1 / 298.257223563  # WGS 84
+    e2 = f * (2 - f)
+    p = math.hypot(x, y)
+    phi = math.atan2(z, p * (1 - e2))
+    for _ in range(20):
+        n = 6378137.0 / math.sqrt(1 - e2 * math.sin(phi) ** 2)
+        updated = math.atan2(z + e2 * n * math.sin(phi), p)
+        if abs(updated - phi) < 1e-14:
+            phi = updated
+            break
+        phi = updated
+    return math.degrees(phi), math.degrees(math.atan2(y, x))
+
+
+# Only these two blank source datums are inferred from identical ED50 parent
+# surface coordinates. Recheck the parent evidence on every transformation.
+_ED50_PARENT = {"30/9-19 A": "30/9-19", "34/7-29 SR": "34/7-29 S"}
+
+
+def _check_well_datum(well: dict, wells_by_name: dict) -> None:
+    datum = well.get("wlbGeodeticDatum", "").strip()
+    if datum == "ED50":
+        return
+    name = well["wlbWellboreName"]
+    parent = wells_by_name.get(_ED50_PARENT.get(name))
+    if not datum and parent and parent.get("wlbGeodeticDatum", "").strip() == "ED50":
+        try:
+            coordinates = tuple(float(well[k]) for k in ("wlbNsDecDeg", "wlbEwDecDeg"))
+            parent_coordinates = tuple(float(parent[k]) for k in ("wlbNsDecDeg", "wlbEwDecDeg"))
+            if all(math.isfinite(v) for v in coordinates) and coordinates == parent_coordinates:
+                return
+        except (ValueError, KeyError):
+            pass
+    raise ValueError(f"well {name}: unexpected or missing geodetic datum")
+
+
 TABLES = (
     "wellbore_exploration_all",
     "wellbore_formation_top",
@@ -341,6 +405,8 @@ def _within_outline(x: float, y: float, polygons: list) -> bool:
 
 
 def _well_survey_outlines(raw_dir: Path, wells: list[dict], surveys: list[dict]) -> list[dict]:
+    # Both seaArea outlines (FactMaps layer 4008, wkid 4230) and raw wells are
+    # ED50; containment deliberately uses the original coordinates.
     path = raw_dir / "seaArea.csv"
     if not path.exists():
         raise ValueError("seaArea.csv is missing; re-run the fetch to download survey outlines")
@@ -380,6 +446,7 @@ def _well_survey_outlines(raw_dir: Path, wells: list[dict], surveys: list[dict])
 def transform(raw_dir: Path, out_dir: Path, as_of: date) -> dict[str, int]:
     """Turn raw FactPages tables into loader CSVs. Returns rows written per file."""
     wells_raw = _read(raw_dir, "wellbore_exploration_all")
+    wells_by_name = {w["wlbWellboreName"]: w for w in wells_raw}
     tops_raw = _read(raw_dir, "wellbore_formation_top")
     licences = {row["prlName"]: row for row in _read(raw_dir, "licence")}
     companies_raw = _read(raw_dir, "company")
@@ -405,6 +472,7 @@ def transform(raw_dir: Path, out_dir: Path, as_of: date) -> dict[str, int]:
             or not _area(w["wlbMainArea"])
         ):
             continue
+        _check_well_datum(w, wells_by_name)
         well_id = f"WLB-{npdid}"
         released = _iso(w["wlbReleasedDate"])
         wells.append({

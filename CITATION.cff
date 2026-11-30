@@ -4,7 +4,7 @@ title: GeoKnowledgeGraph
 authors:
   - family-names: Udoh
     given-names: Nsenam
-version: 1.0.0
+version: 1.1.0
 date-released: 2026-11-30
 license: MIT
 repository-code: https://github.com/nse4real/GeoKnowledgeGraph

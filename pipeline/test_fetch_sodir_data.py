@@ -30,21 +30,21 @@ RAW = {
          "wlbEntryDate": "01.02.1984", "wlbCompletionDate": "03.04.1984",
          "wlbReleasedDate": "03.04.1986", "wlbTotalDepth": "2850.0", "wlbWaterDepth": "325.0",
          "wlbNsDecDeg": "71.6", "wlbEwDecDeg": "21.0", "wlbMainArea": "BARENTS SEA",
-         "wlbMaxInclation": "1.5", "wlbNpdidWellbore": "100"},
+         "wlbMaxInclation": "1.5", "wlbNpdidWellbore": "100", "wlbGeodeticDatum": "ED50"},
         # dropped: never drilled
         {"wlbWellboreName": "1/1-9", "wlbDrillingOperator": "Equinor Energy AS",
          "wlbProductionLicence": "064", "wlbPurpose": "WILDCAT",
          "wlbStatus": "WILL NEVER BE DRILLED", "wlbEntryDate": "", "wlbCompletionDate": "",
          "wlbReleasedDate": "", "wlbTotalDepth": "1000", "wlbWaterDepth": "",
          "wlbNsDecDeg": "56", "wlbEwDecDeg": "2", "wlbMainArea": "NORTH SEA",
-         "wlbMaxInclation": "", "wlbNpdidWellbore": "101"},
+         "wlbMaxInclation": "", "wlbNpdidWellbore": "101", "wlbGeodeticDatum": "ED50"},
         # dropped: no formation tops
         {"wlbWellboreName": "2/2-2", "wlbDrillingOperator": "Equinor Energy AS",
          "wlbProductionLicence": "064", "wlbPurpose": "APPRAISAL", "wlbStatus": "P&A",
          "wlbEntryDate": "01.01.2000", "wlbCompletionDate": "02.02.2000",
          "wlbReleasedDate": "", "wlbTotalDepth": "3000", "wlbWaterDepth": "70",
          "wlbNsDecDeg": "56", "wlbEwDecDeg": "3", "wlbMainArea": "NORTH SEA",
-         "wlbMaxInclation": "70", "wlbNpdidWellbore": "102"},
+         "wlbMaxInclation": "70", "wlbNpdidWellbore": "102", "wlbGeodeticDatum": "ED50"},
     ],
     "wellbore_formation_top": [
         {"wlbNpdidWellbore": "100", "lsuLevel": "FORMATION", "lsuTopDepth": "1150",
@@ -166,6 +166,66 @@ class TransformTest(unittest.TestCase):
         self.assertEqual((op["operator_id"], op["role"]), ("CMP-42", "operator"))
         survey = _read(self.out / "surveys.csv")[0]
         self.assertEqual((survey["basin"], survey["year"]), ("NCS-BARENTS-SEA", "2001"))
+
+    def test_unexpected_loaded_datums_fail(self):
+        for datum in ("", "WGS84", "ETRS89"):
+            with self.subTest(datum=datum):
+                self.write_history("wellbore_exploration_all", [
+                    {**RAW["wellbore_exploration_all"][0], "wlbGeodeticDatum": datum}
+                ])
+                with self.assertRaisesRegex(ValueError, "geodetic datum"):
+                    fetch.transform(self.raw, self.out, date(2026, 11, 29))
+
+    def test_known_blank_datums_require_matching_ed50_parent(self):
+        for name, parent_name in fetch._ED50_PARENT.items():
+            well = {**RAW["wellbore_exploration_all"][0],
+                    "wlbWellboreName": name, "wlbGeodeticDatum": ""}
+            parent = {**well, "wlbWellboreName": parent_name,
+                      "wlbNpdidWellbore": "999", "wlbGeodeticDatum": "ED50"}
+            self.write_history("wellbore_exploration_all", [well, parent])
+            self.assertEqual(fetch.transform(self.raw, self.out, date(2026, 11, 29))["wells.csv"], 1)
+            for parents in ([], [{**parent, "wlbGeodeticDatum": ""}],
+                            [{**parent, "wlbNsDecDeg": "71.7"}]):
+                with self.subTest(name=name, parents=parents):
+                    self.write_history("wellbore_exploration_all", [well] + parents)
+                    with self.assertRaisesRegex(ValueError, "geodetic datum"):
+                        fetch.transform(self.raw, self.out, date(2026, 11, 29))
+
+    def test_loader_derives_coordinates_only_for_real_source(self):
+        from neo4j_loader import Neo4jLoader, _CYPHER_MERGE_WELL
+
+        loader = Neo4jLoader.__new__(Neo4jLoader)
+        loader._execute_batch = MagicMock(return_value=1)
+        path = self.out / "wells.csv"
+        original = _read(path)
+        self.assertEqual(loader.load_wells(path), 1)
+        statement, rows, label = loader._execute_batch.call_args.args
+        self.assertEqual((statement, label), (_CYPHER_MERGE_WELL, "Well"))
+        self.assertEqual((rows[0]["latitude"], rows[0]["longitude"]), ("71.6", "21.0"))
+        self.assertEqual((rows[0]["latitudeWgs84"], rows[0]["longitudeWgs84"]),
+                         fetch.ed50_to_wgs84(71.6, 21.0))
+        self.assertIn("latitudeWgs84  : row.latitudeWgs84", statement)
+        self.assertIn("longitudeWgs84 : row.longitudeWgs84", statement)
+        synthetic = {**original[0], "source_id": "SYNTHETIC-V1",
+                     "latitude": "-20", "longitude": "130"}
+        fetch._write(self.out, "wells.csv", [synthetic])
+        with patch("neo4j_loader.ed50_to_wgs84", side_effect=AssertionError("synthetic conversion")):
+            loader.load_wells(path)
+        row = loader._execute_batch.call_args.args[1][0]
+        self.assertIsNone(row["latitudeWgs84"])
+        self.assertIsNone(row["longitudeWgs84"])
+
+    def test_loader_rejects_invalid_real_coordinates_before_writing(self):
+        from neo4j_loader import Neo4jLoader
+
+        loader = Neo4jLoader.__new__(Neo4jLoader)
+        loader._execute_batch = MagicMock()
+        original = _read(self.out / "wells.csv")[0]
+        for key, value in (("latitude", "NaN"), ("longitude", "181"), ("latitude", "")):
+            fetch._write(self.out, "wells.csv", [{**original, key: value}])
+            with self.assertRaises(ValueError):
+                loader.load_wells(self.out / "wells.csv")
+        loader._execute_batch.assert_not_called()
 
     def test_headers_match_loader(self):
         import neo4j_loader as loader

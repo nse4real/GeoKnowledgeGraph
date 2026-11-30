@@ -97,7 +97,7 @@ Key decisions:
 
 The synthetic demo (`cypher/02`, `03`) uses the same labels plus illustrative `NEAR_WELL`, `OVERLIES` and `JV_PARTNER_WITH` edges.
 
-`WITHIN_SURVEY_OUTLINE` means the well's surface location lies within a survey's net acquisition outline, excluding the turning area. Outer and hole boundaries count as inside; hole interiors count as outside. The [outline source](https://factpages.sodir.no/downloads/csv/seaArea.zip) has net outlines for 654 of the 3,179 loaded surveys; 508 contain at least one loaded well, and 1,967 of 2,015 wells lie inside at least one outline. **No link does not mean no seismic coverage.** Geometry stays in ignored raw downloads; only computed pairs enter the graph. Refreshes require a fresh database because old overlap edges are not removed.
+`WITHIN_SURVEY_OUTLINE` means the well's surface location lies within a survey's net acquisition outline, excluding the turning area. Outer and hole boundaries count as inside; hole interiors count as outside. The [outline source](https://factpages.sodir.no/downloads/csv/seaArea.zip) has net outlines for 654 of the 3,179 loaded surveys; 508 contain at least one loaded well, and 1,967 of 2,015 wells lie inside at least one outline. **No link does not mean no seismic coverage.** Outlines and raw well coordinates are both ED50 ([FactMaps layer 4008, wkid 4230](https://factmaps.sodir.no/api/rest/services/DataService/Data/MapServer/4008)), so `WITHIN_SURVEY_OUTLINE` stays on ED50. Geometry stays in ignored raw downloads; only computed pairs enter the graph. Refreshes require a fresh database because old overlap edges are not removed.
 
 ---
 
@@ -117,8 +117,8 @@ In Q1/Q3/Q9 (and the spatial comparison in Q8), a discovery remains a wellbore w
 | Q4 | Stratigraphic column of one well | Relationship properties | 7120/8-1: Torsk → Kveite → Kolmule → … |
 | Q5 | Formation depth window per area | `percentileCont` | Kolmule Fm, Barents Sea: median top 676 m (141 wells) |
 | Q6 | Most common drilled succession — formation B directly below formation A in the drilled order; not proof of stratigraphic superposition (deviation, faults, repeats); tied tops are ordered by name, an approximation | Ordered `collect` + index pairs | Balder directly above Sele in the drilled order in 1,099 wells |
-| Q7 | Offset wells within 25 km — geodesic distance on FactPages ED50 surface coordinates treated as WGS 84 (Neo4j point.distance), not seismic coverage or reservoir connectivity | `point.distance()` computed at query time | 12 offsets around 7120/8-1 |
-| Q8 | Dry Barents Sea wildcats closest to a discovery under the repository definition — geodesic distance on FactPages ED50 surface coordinates treated as WGS 84 (Neo4j point.distance), not seismic coverage or reservoir connectivity | Spatial nearest neighbour | 7122/7-5 (dry) is 1.6 km from 7122/7-6 (oil/gas) |
+| Q7 | Offset wells within 25 km — distance on approximate WGS 84 surface coordinates converted from ED50 (see datum note below), not seismic coverage or reservoir connectivity | `point.distance()` computed at query time | 12 offsets around 7120/8-1 |
+| Q8 | Dry Barents Sea wildcats closest to a discovery under the repository definition — distance on approximate WGS 84 surface coordinates converted from ED50 (see datum note below), not seismic coverage or reservoir connectivity | Spatial nearest neighbour | 7122/7-5 (dry) is 1.6 km from 7122/7-6 (oil/gas) |
 | Q9 | Licence scorecard — discoveries use the repository definition | Hierarchy aggregation | PL 050: 61 wells, 49 discoveries |
 | Q10 | Companies that drilled on the same licence | Symmetric pattern, de-duplicated | Statoil entities share up to 17 licences |
 | Q11 | Shortest company-to-company route | Bounded `shortestPath()` with path predicate | Lundin → Norsk Hydro in 8 hops |
@@ -132,6 +132,8 @@ In Q1/Q3/Q9 (and the spatial comparison in Q8), a discovery remains a wellbore w
 | Q19 | Survey outlines at one well location over time; survey year may come from planned dates, so timing is year-level only | Outline relationship, before/same/after spud year or unknown | 31/2-1: 8 outlines, all after the spud year, from ST09251 (4D, 2009) to CGG21001 (3D, 2021) |
 | Q20 | Well locations with most distinct 4D recorded outline overlap, not complete coverage | Distinct aggregation, first/last year, deterministic top 15 | Block 25/11 leads: 25/11-27 and 25/11-3 each lie within 31 distinct 4D outlines (2009–2026) |
 
+**Datum note (Q7/Q8).** The real-data loader retains ED50 `latitude`/`longitude` and derives `latitudeWgs84`/`longitudeWgs84`: approximate WGS 84 coordinates converted from ED50 with [EPSG:1612](https://epsg.io/1612) (north of 62°N) / [EPSG:1613](https://epsg.io/1613) (south), operation accuracy about 1 m; distances use [Neo4j's spherical point.distance](https://neo4j.com/docs/cypher-manual/5/functions/spatial/). The switch uses ED50 latitude, with exact 62.0 assigned to EPSG:1612. Operation accuracy does not establish source-position accuracy. Synthetic data gets no WGS 84 properties. The transform accepts the two blank source datums `30/9-19 A` and `34/7-29 SR` only while their coordinates equal their ED50 parents `30/9-19` and `34/7-29 S`; other unexpected or missing datums fail.
+
 ---
 
 ## Ask the graph (MCP)
@@ -142,12 +144,14 @@ The server exposes four tools:
 
 | Tool | What it does |
 |---|---|
-| `get_schema` | Returns `schema/graph_schema.md` plus the query-file header notes (discovery definition, depth references). |
+| `get_schema` | Returns `schema/graph_schema.md` plus the query-file header notes and [repository glossary](schema/glossary.md) (business meanings, graph patterns and catalogue links). |
 | `list_queries` | Lists the 20 curated queries with titles and parameter defaults. |
 | `run_query` | Runs one catalogue query by id, with optional parameter overrides validated against the defaults. |
 | `run_cypher` | Runs free-form read-only Cypher under the guard. |
 
 **Read-only enforcement.** Neo4j Community Edition has no role-based access control, so a read-only database user cannot be created; the server enforces read-only in code instead. Text-level checks reject empty or oversized queries, `EXPLAIN`/`PROFILE`, and any `apoc.` reference (APOC functions can run Cypher from a string, which would hide `LOAD CSV` from the planner). An `EXPLAIN` probe then rejects anything whose plan is not a pure read or contains a procedure call or `LOAD CSV` — procedure calls are refused with a pointer to `get_schema`/`list_queries`. Execution happens on a `READ_ACCESS` session inside a single unmanaged transaction with a server-side 10-second timeout, so Neo4j itself refuses writes and runaway queries. Results are capped at 200 rows with a `truncated` flag, and driver errors are reported by exception type and Neo4j error code only, never full connection details.
+
+**Unknown-name diagnostics.** Results include `warnings` with Neo4j's unknown label, relationship type and property key diagnostics (`code`, `description`, `position`), captured from the existing EXPLAIN probe; the query still runs. Positions refer to the EXPLAIN text, including its prefix. This surfaces Neo4j's diagnostics, which do not validate business meanings or label-specific property usage. See [Neo4j notifications](https://neo4j.com/docs/status-codes/current/notifications/all-notifications/).
 
 **Limits.** 10 s per query, 200 rows per result, 5,000 characters of Cypher text.
 
@@ -159,7 +163,7 @@ claude mcp add geokg --env NEO4J_URI=bolt://localhost:7687 --env NEO4J_USER=neo4
 
 On Linux/macOS use `.venv/bin/python`; the client stores the password in its own local configuration, so never commit or share that file.
 
-**Evaluation.** `eval/qa_pairs.json` holds 52 question/answer pairs over the pinned snapshot (every query except Q11, ten with non-default parameters). `pipeline/verify_qa.py` re-runs every pair against the live graph and must pass 100%; it also re-scores recorded model-written Cypher when present. All 52 catalogue answers pass. Model-written Cypher (GPT-6.1 Sol via the Codex CLI, 2026-11-30, one shot per question with no retries, given only the `get_schema` text and the question) scores **50/52**. The first scoring was 43/52; ten pairs were then corrected for answer shape only (extra expected columns, one row versus five rows, and tie order on rounded distances), without changing any model Cypher, as recorded in the file's `scoring_note`. The two misses are E23 (a tie at the 15-row cutoff) and E34 (the data-quality checks are defined only in the catalogue, which an agent reaches through `list_queries`). This is one model in one run, so treat the score as a smoke signal, not a benchmark.
+**Evaluation.** `eval/qa_pairs.json` holds 52 question/answer pairs over the pinned snapshot (every query except Q11, ten with non-default parameters). `pipeline/verify_qa.py` re-runs every pair against the live graph and must pass 100%; it also re-scores recorded model-written Cypher when present. All 52 catalogue answers pass. Model-written Cypher (GPT-6.1 Sol via the Codex CLI, 2026-11-30, one shot per question with no retries, given only the `get_schema` text and the question) scores **50/52**. The first scoring was 43/52; ten pairs were then corrected for answer shape only (extra expected columns, one row versus five rows, and tie order on rounded distances), without changing any model Cypher, as recorded in the file's `scoring_note`. The two misses are E23 (a tie at the 15-row cutoff) and E34 (at that time, the data-quality checks were defined only in the catalogue). This historical v1.0.0 run predates the glossary and derived WGS 84 properties; later executions against v1.1 data are replays, not a new blind evaluation. This is one model in one run, so treat the score as a smoke signal, not a benchmark.
 
 ---
 
@@ -282,7 +286,7 @@ ORDER BY p.topDepth_m;
 
 **Why UNWIND for batch loading in Python?** Sending 500 rows in a single parameterised `UNWIND $rows AS row MERGE ...` statement is roughly 50x faster than 500 individual `session.run()` calls, because it reduces driver round-trips and gives the Neo4j query planner a single execution plan to optimise. The `DEFAULT_BATCH_SIZE` of 500 is a tunable default, not a hard limit.
 
-**Why distances are computed at query time.** The real-data queries (Q7, Q8) build `point()` values from FactPages ED50 coordinates treated as WGS 84 and call `point.distance()` for geodesic distance, so no distance is ever typed in by hand. The datum shift is roughly 100 m. The synthetic demo's `NEAR_WELL` edges in `03_load_relationships.cypher` are illustrative only.
+**Why distances are computed at query time.** Q7/Q8 build `point()` values from the loader-derived `Well.latitudeWgs84`/`longitudeWgs84`: approximate WGS 84 coordinates converted from ED50 with EPSG:1612 (north of 62°N) / EPSG:1613 (south), operation accuracy about 1 m; distances use Neo4j's spherical point.distance. See the datum note above for sources and boundary policy. The synthetic demo's `NEAR_WELL` edges in `03_load_relationships.cypher` are illustrative only.
 
 **Why `shortestPath` is bounded.** Unbounded path traversal on a dense graph is a known performance hazard in Neo4j. The variable-length pattern in Q11 carries an explicit upper bound and excludes `Basin` nodes, which would otherwise connect everything in two hops.
 

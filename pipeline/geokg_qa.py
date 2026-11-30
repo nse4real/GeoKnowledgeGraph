@@ -26,6 +26,7 @@ from verify_queries import query_snapshot
 ROOT = Path(__file__).resolve().parent.parent
 QUERY_FILE = ROOT / "cypher" / "04_analytical_queries.cypher"
 SCHEMA_FILE = ROOT / "schema" / "graph_schema.md"
+GLOSSARY_FILE = ROOT / "schema" / "glossary.md"
 
 QUERY_IDS = [f"Q{i}" for i in range(1, 21)]
 ROW_LIMIT = 200
@@ -90,7 +91,7 @@ def load_catalogue(query_file: Path = QUERY_FILE) -> dict:
 
 
 def load_schema_text() -> str:
-    """Schema doc plus the query file header notes (definitions, depth references)."""
+    """Schema doc, query file header notes, and the repository glossary."""
     header_lines = []
     fences = 0
     for line in QUERY_FILE.read_text(encoding="utf-8").splitlines():
@@ -100,7 +101,8 @@ def load_schema_text() -> str:
             if fences == 2:
                 break
     schema = SCHEMA_FILE.read_text(encoding="utf-8").rstrip()
-    return schema + "\n\n" + "\n".join(header_lines).strip() + "\n"
+    glossary = GLOSSARY_FILE.read_text(encoding="utf-8").strip()
+    return schema + "\n\n" + "\n".join(header_lines).strip() + "\n\n" + glossary + "\n"
 
 
 # ---------------------------------------------------------------------------
@@ -108,6 +110,21 @@ def load_schema_text() -> str:
 # ---------------------------------------------------------------------------
 
 _APOC_RE = re.compile(r"(?i)\bapoc\.")
+UNKNOWN_NAME_CODES = frozenset(
+    "Neo.ClientNotification.Statement." + name
+    for name in ("UnknownLabelWarning", "UnknownRelationshipTypeWarning", "UnknownPropertyKeyWarning")
+)
+
+
+def _unknown_name_warnings(summary) -> list[dict]:
+    """Surface native diagnostics; positions refer to the EXPLAIN query text."""
+    return [
+        {"code": note.code, "description": note.description,
+         "position": ({"line": note.position.line, "column": note.position.column,
+                       "offset": note.position.offset} if note.position else None)}
+        for note in summary.summary_notifications
+        if note.code in UNKNOWN_NAME_CODES
+    ]
 
 
 def describe_error(exc: BaseException) -> str:
@@ -151,7 +168,7 @@ def _rollback_quietly(tx) -> None:
 
 def run_guarded(session, cypher: str, params: dict | None = None,
                 timeout: float = QUERY_TIMEOUT_S) -> dict:
-    """Run a read-only query with guard rails; return cypher, params, columns, rows, truncated."""
+    """Run a guarded read, returning rows and Neo4j's unknown-name diagnostics."""
     if not isinstance(cypher, str) or not cypher.strip():
         raise GuardError("empty query")
     if len(cypher) > MAX_CYPHER_CHARS:
@@ -166,7 +183,9 @@ def run_guarded(session, cypher: str, params: dict | None = None,
     tx = None
     try:
         tx = session.begin_transaction(timeout=timeout)
-        _check_summary(tx.run("EXPLAIN " + cypher, params).consume())
+        summary = tx.run("EXPLAIN " + cypher, params).consume()
+        _check_summary(summary)
+        warnings = _unknown_name_warnings(summary)
         result = tx.run(cypher, params)
         records = []
         truncated = False
@@ -192,6 +211,7 @@ def run_guarded(session, cypher: str, params: dict | None = None,
         "columns": snapshot["columns"],
         "rows": snapshot["rows"],
         "truncated": truncated,
+        "warnings": warnings,
     }
 
 

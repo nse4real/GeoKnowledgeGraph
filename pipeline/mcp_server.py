@@ -55,7 +55,7 @@ def _get_driver():
         _driver = GraphDatabase.driver(
             os.environ["NEO4J_URI"],
             auth=(os.environ["NEO4J_USER"], os.environ["NEO4J_PASSWORD"]),
-            notifications_min_severity="OFF",
+            notifications_min_severity="WARNING",
         )
     return _driver
 
@@ -102,7 +102,8 @@ def _run_cypher(cypher: str, params: dict | None) -> dict:
     description=(
         "Return the graph schema (labels, relationship types, properties) plus "
         "the catalogue header notes: the repository discovery definition and the "
-        "depth references used by formation tops. Read this before writing Cypher."
+        "depth references used by formation tops, plus the repository glossary. "
+        "Read this before writing Cypher."
     )
 )
 def get_schema() -> str:
@@ -124,7 +125,7 @@ def list_queries() -> list:
         "Run one curated catalogue query by id (e.g. 'Q4') with optional "
         "parameter overrides. Unknown ids, unknown parameter names and wrong "
         "parameter types are refused. Returns the Cypher that ran, its params, "
-        "columns, up to 200 rows and a truncated flag."
+        "columns, up to 200 rows, a truncated flag and Neo4j unknown-name warnings."
     )
 )
 def run_query(query_id: str, params: dict | None = None) -> dict:
@@ -137,7 +138,8 @@ def run_query(query_id: str, params: dict | None = None) -> dict:
         "no apoc.*, no procedure calls, no LOAD CSV, 10 s timeout, at most 200 "
         "rows (truncated flag set when more exist). Return scalar columns only: "
         "nodes and relationships come back as driver text, not structured data. "
-        "The result includes the exact Cypher and params that ran."
+        "The result includes the exact Cypher and params that ran, plus Neo4j's "
+        "unknown-name diagnostics (code, description, EXPLAIN position)."
     )
 )
 def run_cypher(cypher: str, params: dict | None = None) -> dict:

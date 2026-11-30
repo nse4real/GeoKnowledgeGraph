@@ -163,17 +163,19 @@ LIMIT 20;
 // ---------------------------------------------------------------------------
 // Q7 — Offset wells within 25 km of a target well
 // ---------------------------------------------------------------------------
-// Business context: WGS84 geodesic distance between surface well locations
-// (Neo4j point.distance), not seismic coverage or reservoir connectivity.
-// Cypher features : point() from WGS84 coordinates, point.distance (metres).
+// Business context: approximate WGS 84 coordinates converted from ED50 with
+// EPSG:1612 (north of 62 degrees N) / EPSG:1613 (south), operation accuracy
+// about 1 m; distances use Neo4j's spherical point.distance. Exact ED50
+// latitude 62.0 uses EPSG:1612. Surface locations, not reservoir connectivity.
+// Cypher features : point() from WGS 84 properties, point.distance (metres).
 // ---------------------------------------------------------------------------
 WITH '7120/8-1' AS wellName, 25.0 AS radiusKm
 MATCH (t:Well {name: wellName})
-WITH t, radiusKm, point({latitude: t.latitude, longitude: t.longitude}) AS here
+WITH t, radiusKm, point({latitude: t.latitudeWgs84, longitude: t.longitudeWgs84}) AS here
 MATCH (o:Well {basin: t.basin})
 WHERE o <> t
 WITH o, radiusKm,
-     point.distance(here, point({latitude: o.latitude, longitude: o.longitude})) / 1000.0 AS km
+     point.distance(here, point({latitude: o.latitudeWgs84, longitude: o.longitudeWgs84})) / 1000.0 AS km
 WHERE km <= radiusKm
 RETURN o.name AS offsetWell, o.content AS result, o.spudDate.year AS spudYear,
        round(km, 1) AS distanceKm
@@ -183,9 +185,9 @@ ORDER BY distanceKm, offsetWell, o.wellId;
 // ---------------------------------------------------------------------------
 // Q8 — Dry Barents Sea wildcats closest to a discovery
 // ---------------------------------------------------------------------------
-// Business context: discovery uses the repository definition above. WGS84
-// geodesic distance between surface well locations (Neo4j point.distance), not
-// seismic coverage or reservoir connectivity.
+// Business context: discovery uses the repository definition above. Uses the
+// same approximate WGS 84 conversion and spherical point.distance as Q7,
+// between surface locations, not seismic coverage or reservoir connectivity.
 // Cypher features : spatial join, per-row nearest neighbour via ordered collect.
 // ---------------------------------------------------------------------------
 WITH 'NCS-BARENTS-SEA' AS area
@@ -195,8 +197,8 @@ WHERE h.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSA
   // skip sidetracks of the same well: '7122/7-5' vs '7122/7-5 A'
   AND split(h.name, ' ')[0] <> split(d.name, ' ')[0]
 WITH d, h,
-     point.distance(point({latitude: d.latitude, longitude: d.longitude}),
-                    point({latitude: h.latitude, longitude: h.longitude})) / 1000.0 AS km
+     point.distance(point({latitude: d.latitudeWgs84, longitude: d.longitudeWgs84}),
+                    point({latitude: h.latitudeWgs84, longitude: h.longitudeWgs84})) / 1000.0 AS km
 ORDER BY d.wellId, km, h.name, h.wellId
 WITH d, collect({well: h.name, result: h.content, km: round(km, 1)})[0] AS nearest
 RETURN d.name AS dryWell, d.spudDate.year AS spudYear,
