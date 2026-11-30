@@ -4,6 +4,8 @@
 
 A knowledge graph of real open geoscience data for one jurisdiction, the Norwegian Continental Shelf (NCS), published by the Norwegian Offshore Directorate. It models the three NCS main areas as `:Basin` nodes and production licences as `:LicenceBlock` nodes, alongside exploration wellbores, official discovery register entries, fields with current operators, formation tops, companies, licence operatorship and licensee histories with equity percentages, and seismic surveys.
 
+See [five reproducible findings](docs/FINDINGS.md) for snapshot-backed exploration and seismic results.
+
 Built to demonstrate graph data modelling, metadata-driven ETL pipeline design, and domain knowledge in oil &amp; gas and frontier exploration data workflows.
 
 ## Quickstart
@@ -33,7 +35,7 @@ To stop Neo4j and remove the Quickstart data volume:
 pwsh ./quickstart.ps1 -Down     # Linux/macOS
 ```
 
-To deliberately refresh the query snapshot after loading the real data, run `.venv/Scripts/python pipeline/verify_queries.py --write` in the same Windows shell (use `.venv/bin/python` on Linux/macOS). Review the resulting JSON diff, then rerun Quickstart to verify it. Q11 compares route length, endpoints, and hop count because several shortest paths can exist.
+To deliberately refresh the query snapshot after loading the real data, run `.venv/Scripts/python pipeline/verify_queries.py --write` in the same Windows shell (use `.venv/bin/python` on Linux/macOS). Then run `.venv/Scripts/python pipeline/render_findings.py` to regenerate `docs/FINDINGS.md`. Review both diffs, then rerun Quickstart to verify it. Q11 compares route length, endpoints, and hop count because several shortest paths can exist.
 
 ---
 
@@ -99,6 +101,8 @@ The synthetic demo (`cypher/02`, `03`) uses the same labels plus illustrative `N
 ## Analytical queries
 
 `cypher/04_analytical_queries.cypher` holds 20 queries over the real NCS graph. All 20 were verified on Neo4j 5.26 with the committed data in two fresh Quickstart runs (20/20 PASS each); Q1–Q18 results are unchanged. Q1–Q16 run in about 3 s in total; Q1–Q14 each return in under 350 ms on a laptop. Their sample findings below come from those runs. Q17 compares discovery definitions; Q18 ranks fields by loaded register entries.
+
+See [docs/FINDINGS.md](docs/FINDINGS.md) for five reproducible findings with denominators and caveats.
 
 In Q1/Q3/Q9 (and the spatial comparison in Q8), a discovery remains a wellbore whose FactPages-reported result (content) is OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE. A `:Discovery` instead represents an official FactPages discovery register entry. Q17 counts distinct wells in both definitions, well result only, or register only; Q18 counts only loaded register entries and their earliest discovery year, not the entire register.
 

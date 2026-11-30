@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- [Findings page](docs/FINDINGS.md) generated from the reviewed query snapshot, with a standard-library renderer and a unit drift test.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added
