@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.0] - 2026-11-30
+
+### Added
+
+- MCP server (`pipeline/mcp_server.py`, `mcp==2.3.0`): stdio server with four tools (`get_schema`, `list_queries`, `run_query`, `run_cypher`) so any MCP client can ask natural-language questions; every result returns the Cypher and parameters that ran.
+- Guarded Cypher execution (`pipeline/geokg_qa.py`): the committed query file becomes a parameterised catalogue; read-only is enforced in code (text checks, EXPLAIN plan probe, READ_ACCESS transaction with a 10 s server-side timeout, 200-row cap) because Neo4j Community has no read-only user.
+- Evaluation set (`eval/qa_pairs.json`): 52 question/answer pairs across Q1–Q20 except Q11, ten with non-default parameters, plus `pipeline/verify_qa.py` to re-verify every answer live, exercise the guard, and re-score recorded model Cypher; `quickstart.ps1` runs it after `verify_queries.py`. One-shot model-written Cypher (GPT-6.1 Sol, schema and question only) scores 50/52.
+
 ## [0.5.0] - 2026-11-30
 
 ### Added
@@ -62,6 +70,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 - Domain-truth documentation.
 
+[1.0.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v1.0.0
 [0.5.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.5.0
 [0.4.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.4.0
 [0.3.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.3.0

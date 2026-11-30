@@ -1,0 +1,2300 @@
+{
+  "model": {
+    "name": "GPT-6.1 Sol (OpenAI, via Codex CLI)",
+    "method": "One shot per question, no retries, no database access. The model saw only the get_schema text (schema/graph_schema.md plus the query-file header notes) and the question text; no answers, catalogue Cypher or snapshot.",
+    "date": "2026-11-30",
+    "scoring_note": "First scoring 43/52. Before rescoring, ten pairs were corrected for answer shape only: E02, E27 and E33 expected more columns than the question asks for; E05 expected one row of five names instead of five rows; the Q7/Q8 lists E17, E19, E20, E22, E23 and E24 became unordered because ties on the rounded distance are undefined (the distances still have to match). No model Cypher was changed. Rescored 50/52."
+  },
+  "pairs": [
+    {
+      "id": "E01",
+      "question": "Which single area and decade combination produced the most wildcat discoveries, and how many discoveries was that? Count only wildcats with a spud date and a reported well result other than 'NOT APPLICABLE'. Count a discovery by well result (OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE).",
+      "query": "Q1",
+      "params": {},
+      "columns": [
+        "area",
+        "decade",
+        "discoveries"
+      ],
+      "rows": [
+        8
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "North Sea",
+          1990,
+          86
+        ]
+      ],
+      "model_cypher": "MATCH (b:Basin)-[:CONTAINS]->(:LicenceBlock)-[:CONTAINS]->(w:Well) WHERE w.wellType = 'wildcat' AND w.spudDate IS NOT NULL AND w.content IS NOT NULL AND w.content <> 'NOT APPLICABLE' WITH b, toInteger(floor(w.spudDate.year / 10.0)) * 10 AS decade, sum(CASE WHEN w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] THEN 1 ELSE 0 END) AS discoveries RETURN b.name AS area, decade, discoveries ORDER BY discoveries DESC, area, decade LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E02",
+      "question": "How many wildcats were drilled in the Barents Sea in the 2010s, and what share of them were discoveries? Count only wildcats with a spud date and a reported well result other than 'NOT APPLICABLE'. Count a discovery by well result (OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE). Give the share as a percentage rounded to one decimal.",
+      "query": "Q1",
+      "params": {},
+      "columns": [
+        "wildcats",
+        "successPct"
+      ],
+      "rows": [
+        3
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          60,
+          51.7
+        ]
+      ],
+      "model_cypher": "MATCH (b:Basin)-[:CONTAINS]->(:LicenceBlock)-[:CONTAINS]->(w:Well) WHERE w.wellType = 'wildcat' AND w.spudDate IS NOT NULL AND w.content IS NOT NULL AND w.content <> 'NOT APPLICABLE' AND b.basinId = 'NCS-BARENTS-SEA' AND w.spudDate >= date('2010-01-01') AND w.spudDate < date('2020-01-01') WITH count(w) AS wells, sum(CASE WHEN w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] THEN 1 ELSE 0 END) AS discoveries RETURN wells, round(100.0 * discoveries / wells, 1) AS discoveryPct",
+      "model_pass": true
+    },
+    {
+      "id": "E03",
+      "question": "List every area and decade where the wildcat discovery success rate was at least 55 percent. Count only wildcats with a spud date and a reported well result other than 'NOT APPLICABLE'. Count a discovery by well result (OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE). Treat the rate as a percentage rounded to one decimal.",
+      "query": "Q1",
+      "params": {},
+      "columns": [
+        "area",
+        "decade",
+        "successPct"
+      ],
+      "rows": [
+        2,
+        9,
+        14,
+        15
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "Barents Sea",
+          2000,
+          55.0
+        ],
+        [
+          "North Sea",
+          2000,
+          55.6
+        ],
+        [
+          "Norwegian Sea",
+          2000,
+          60.8
+        ],
+        [
+          "Norwegian Sea",
+          2010,
+          55.3
+        ]
+      ],
+      "model_cypher": "MATCH (b:Basin)-[:CONTAINS]->(:LicenceBlock)-[:CONTAINS]->(w:Well) WHERE w.wellType = 'wildcat' AND w.spudDate IS NOT NULL AND w.content IS NOT NULL AND w.content <> 'NOT APPLICABLE' WITH b, toInteger(floor(w.spudDate.year / 10.0)) * 10 AS decade, count(w) AS wells, sum(CASE WHEN w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] THEN 1 ELSE 0 END) AS discoveries WITH b, decade, round(100.0 * discoveries / wells, 1) AS discoveryPct WHERE discoveryPct >= 55 RETURN b.name AS area, decade, discoveryPct ORDER BY area, decade",
+      "model_pass": true
+    },
+    {
+      "id": "E04",
+      "question": "In the Barents Sea, which formation has the most hydrocarbon-bearing wells, and in how many wells does it bear hydrocarbons? A well counts when FactPages names the formation as hydrocarbon-bearing in that well.",
+      "query": "Q2",
+      "params": {},
+      "columns": [
+        "top5.0.formation",
+        "top5.0.wells"
+      ],
+      "rows": [
+        0
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "STØ FM",
+          43
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well)-[p:PENETRATES]->(f:Formation) WHERE w.basin = 'NCS-BARENTS-SEA' AND p.fluidType IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] RETURN f.name AS formation, count(DISTINCT w) AS wells ORDER BY wells DESC, formation LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E05",
+      "question": "List the five formations with the most hydrocarbon-bearing wells in the North Sea, in rank order. A well counts when FactPages names the formation as hydrocarbon-bearing in that well; ties in well count are ordered by formation name.",
+      "query": "Q2",
+      "params": {},
+      "columns": [
+        "formation"
+      ],
+      "rows": [
+        1
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "TARBERT FM"
+        ],
+        [
+          "HEIMDAL FM"
+        ],
+        [
+          "SOGNEFJORD FM"
+        ],
+        [
+          "HUGIN FM"
+        ],
+        [
+          "INTRA DRAUPNE FM SS"
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well)-[p:PENETRATES]->(f:Formation) WHERE w.basin = 'NCS-NORTH-SEA' AND p.fluidType IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] RETURN f.name AS formation, count(DISTINCT w) AS wells ORDER BY wells DESC, formation LIMIT 5",
+      "model_pass": true,
+      "unnest": "top5"
+    },
+    {
+      "id": "E06",
+      "question": "Which single company has drilled the most wells, and how many wells has it drilled? The league table ranks only drilling operators (legal entities as FactPages records them, historical names separate) with at least 25 wells.",
+      "query": "Q3",
+      "params": {},
+      "columns": [
+        "company",
+        "wells"
+      ],
+      "rows": [
+        0
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "Den norske stats oljeselskap a.s",
+          268
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well)-[:DRILLED_BY]->(o:Operator) WITH o, count(DISTINCT w) AS wells WHERE wells >= 25 RETURN o.name AS company, wells ORDER BY wells DESC, company LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E07",
+      "question": "List the top five companies by number of wells drilled, in ranking order. The league table ranks only operators with at least 25 wells (top 15 returned).",
+      "query": "Q3",
+      "params": {},
+      "columns": [
+        "company",
+        "wells"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "ordered": true,
+      "answer": [
+        [
+          "Den norske stats oljeselskap a.s",
+          268
+        ],
+        [
+          "Norsk Hydro Produksjon AS",
+          226
+        ],
+        [
+          "Statoil Petroleum AS",
+          119
+        ],
+        [
+          "Saga Petroleum ASA",
+          111
+        ],
+        [
+          "Equinor Energy AS",
+          94
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well)-[:DRILLED_BY]->(o:Operator) WITH o, count(DISTINCT w) AS wells WHERE wells >= 25 WITH o, wells ORDER BY wells DESC, o.name LIMIT 15 RETURN o.name AS company, wells ORDER BY wells DESC, company LIMIT 5",
+      "model_pass": true
+    },
+    {
+      "id": "E08",
+      "question": "Which company in the league table has the highest discovery success rate, and what is that rate? The table ranks only operators with at least 25 wells and returns the top 15 by well count; Count a discovery by well result (OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE). Give the rate as a percentage rounded to one decimal.",
+      "query": "Q3",
+      "params": {},
+      "columns": [
+        "company",
+        "successPct"
+      ],
+      "rows": [
+        12
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "StatoilHydro Petroleum AS",
+          75.0
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well)-[:DRILLED_BY]->(o:Operator) WITH o, count(DISTINCT w) AS wells, count(DISTINCT CASE WHEN w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] THEN w END) AS discoveries WHERE wells >= 25 WITH o, wells, discoveries ORDER BY wells DESC, o.name LIMIT 15 WITH o, round(100.0 * discoveries / wells, 1) AS discoveryPct RETURN o.name AS company, discoveryPct ORDER BY discoveryPct DESC, company LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E09",
+      "question": "List every formation that well 7120/8-1 penetrates, with its top depth, in depth order.",
+      "query": "Q4",
+      "params": {},
+      "columns": [
+        "formation",
+        "top_m"
+      ],
+      "rows": "all",
+      "ordered": true,
+      "answer": [
+        [
+          "TORSK FM",
+          603.0
+        ],
+        [
+          "KVEITE FM",
+          1056.0
+        ],
+        [
+          "KOLMULE FM",
+          1150.0
+        ],
+        [
+          "KOLJE FM",
+          1650.0
+        ],
+        [
+          "KNURR FM",
+          1942.0
+        ],
+        [
+          "HEKKINGEN FM",
+          1990.0
+        ],
+        [
+          "FUGLEN FM",
+          2086.0
+        ],
+        [
+          "STØ FM",
+          2092.0
+        ],
+        [
+          "NORDMELA FM",
+          2190.0
+        ],
+        [
+          "TUBÅEN FM",
+          2330.0
+        ],
+        [
+          "FRUHOLMEN FM",
+          2462.0
+        ]
+      ],
+      "model_cypher": "MATCH (:Well {name: '7120/8-1'})-[p:PENETRATES]->(f:Formation) RETURN f.name AS formation, p.topDepth_m AS topDepthM ORDER BY topDepthM, formation",
+      "model_pass": true
+    },
+    {
+      "id": "E10",
+      "question": "Which single formation in well 7120/8-1 is reported to carry hydrocarbons, and what type does it carry?",
+      "query": "Q4",
+      "params": {},
+      "columns": [
+        "formation",
+        "hydrocarbons"
+      ],
+      "rows": [
+        7
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "STØ FM",
+          "GAS/CONDENSATE"
+        ]
+      ],
+      "model_cypher": "MATCH (:Well {name: '7120/8-1'})-[p:PENETRATES]->(f:Formation) WHERE p.fluidType IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] RETURN f.name AS formation, p.fluidType AS fluidType",
+      "model_pass": true
+    },
+    {
+      "id": "E11",
+      "question": "List every formation that well 31/2-1 penetrates, with top and base depth, in depth order.",
+      "query": "Q4",
+      "params": {
+        "wellName": "31/2-1"
+      },
+      "columns": [
+        "formation",
+        "top_m",
+        "base_m"
+      ],
+      "rows": "all",
+      "ordered": true,
+      "answer": [
+        [
+          "BALDER FM",
+          1184.0,
+          1250.0
+        ],
+        [
+          "SELE FM",
+          1250.0,
+          1322.0
+        ],
+        [
+          "LISTA FM",
+          1322.0,
+          1393.0
+        ],
+        [
+          "VÅLE FM",
+          1393.0,
+          1405.0
+        ],
+        [
+          "DRAUPNE FM",
+          1414.0,
+          1440.0
+        ],
+        [
+          "SOGNEFJORD FM",
+          1440.0,
+          1532.0
+        ],
+        [
+          "HEATHER FM",
+          1532.0,
+          1595.0
+        ],
+        [
+          "FENSFJORD FM",
+          1595.0,
+          1742.0
+        ],
+        [
+          "KROSSFJORD FM",
+          1742.0,
+          1880.0
+        ],
+        [
+          "DRAKE FM",
+          1985.0,
+          2093.0
+        ],
+        [
+          "COOK FM",
+          2093.0,
+          2134.0
+        ],
+        [
+          "AMUNDSEN FM",
+          2134.0,
+          2176.0
+        ],
+        [
+          "JOHANSEN FM",
+          2176.0,
+          2273.0
+        ]
+      ],
+      "model_cypher": "MATCH (:Well {name: '31/2-1'})-[p:PENETRATES]->(f:Formation) RETURN f.name AS formation, p.topDepth_m AS topDepthM, p.baseDepth_m AS baseDepthM ORDER BY topDepthM, formation",
+      "model_pass": true
+    },
+    {
+      "id": "E12",
+      "question": "List every formation that well 25/11-3 penetrates, with its top depth, in depth order.",
+      "query": "Q4",
+      "params": {
+        "wellName": "25/11-3"
+      },
+      "columns": [
+        "formation",
+        "top_m"
+      ],
+      "rows": "all",
+      "ordered": true,
+      "answer": [
+        [
+          "UTSIRA FM",
+          622.0
+        ],
+        [
+          "SKADE FM",
+          1003.0
+        ],
+        [
+          "NO FORMAL NAME",
+          1120.0
+        ],
+        [
+          "BALDER FM",
+          1711.0
+        ],
+        [
+          "SELE FM",
+          1747.0
+        ],
+        [
+          "LISTA FM",
+          1757.0
+        ],
+        [
+          "HEIMDAL FM",
+          1782.0
+        ],
+        [
+          "VÅLE FM",
+          1817.0
+        ],
+        [
+          "TY FM",
+          1824.0
+        ],
+        [
+          "EKOFISK FM",
+          1852.0
+        ]
+      ],
+      "model_cypher": "MATCH (:Well {name: '25/11-3'})-[p:PENETRATES]->(f:Formation) RETURN f.name AS formation, p.topDepth_m AS topDepthM ORDER BY topDepthM, formation",
+      "model_pass": true
+    },
+    {
+      "id": "E13",
+      "question": "What is the median top depth of the STØ formation in the Barents Sea? The catalogue summarises only formations seen in at least 20 wells and computes the median as the 50% continuous percentile of recorded top depths, rounded to the nearest metre.",
+      "query": "Q5",
+      "params": {},
+      "columns": [
+        "medianTop_m"
+      ],
+      "rows": [
+        12
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          1554.0
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well)-[p:PENETRATES]->(f:Formation {name: 'STØ FM'}) WHERE w.basin = 'NCS-BARENTS-SEA' WITH f, count(DISTINCT w) AS wells, percentileCont(p.topDepth_m, 0.5) AS median WHERE wells >= 20 RETURN round(median) AS medianTopDepthM",
+      "model_pass": true
+    },
+    {
+      "id": "E14",
+      "question": "In the Barents Sea, which formation has the deepest median top depth, and what is that depth? The catalogue summarises only formations seen in at least 20 wells and computes each median as the 50% continuous percentile of recorded top depths, rounded to the nearest metre.",
+      "query": "Q5",
+      "params": {},
+      "columns": [
+        "formation",
+        "medianTop_m"
+      ],
+      "rows": [
+        19
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "HAVERT FM",
+          2480.0
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well)-[p:PENETRATES]->(f:Formation) WHERE w.basin = 'NCS-BARENTS-SEA' WITH f, count(DISTINCT w) AS wells, percentileCont(p.topDepth_m, 0.5) AS median WHERE wells >= 20 RETURN f.name AS formation, round(median) AS medianTopDepthM ORDER BY medianTopDepthM DESC, formation LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E15",
+      "question": "What is the most common drilled formation succession on the Norwegian Continental Shelf, and in how many wells does it occur? A succession is one formation directly below another in a well's drilled sequence, not proof of stratigraphic superposition.",
+      "query": "Q6",
+      "params": {},
+      "columns": [
+        "upper",
+        "lower",
+        "wells"
+      ],
+      "rows": [
+        0
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "BALDER FM",
+          "SELE FM",
+          1099
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well)-[p:PENETRATES]->(f:Formation) WHERE p.topDepth_m IS NOT NULL WITH w, f, p ORDER BY w.wellId, p.topDepth_m, f.name WITH w, collect(f) AS formations UNWIND CASE WHEN size(formations) >= 2 THEN range(0, size(formations) - 2) ELSE [] END AS i WITH w, formations[i] AS upper, formations[i + 1] AS lower RETURN upper.name AS upperFormation, lower.name AS lowerFormation, count(DISTINCT w) AS wells ORDER BY wells DESC, upperFormation, lowerFormation LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E16",
+      "question": "List the five most common drilled successions, in order. A succession is one formation directly below another in a well's drilled sequence; ties in well count are ordered by formation name.",
+      "query": "Q6",
+      "params": {},
+      "columns": [
+        "upper",
+        "lower",
+        "wells"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "ordered": true,
+      "answer": [
+        [
+          "BALDER FM",
+          "SELE FM",
+          1099
+        ],
+        [
+          "SELE FM",
+          "LISTA FM",
+          973
+        ],
+        [
+          "LISTA FM",
+          "VÅLE FM",
+          564
+        ],
+        [
+          "EKOFISK FM",
+          "TOR FM",
+          445
+        ],
+        [
+          "TOR FM",
+          "HOD FM",
+          430
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well)-[p:PENETRATES]->(f:Formation) WHERE p.topDepth_m IS NOT NULL WITH w, f, p ORDER BY w.wellId, p.topDepth_m, f.name WITH w, collect(f) AS formations UNWIND CASE WHEN size(formations) >= 2 THEN range(0, size(formations) - 2) ELSE [] END AS i WITH w, formations[i] AS upper, formations[i + 1] AS lower RETURN upper.name AS upperFormation, lower.name AS lowerFormation, count(DISTINCT w) AS wells ORDER BY wells DESC, upperFormation, lowerFormation LIMIT 5",
+      "model_pass": true
+    },
+    {
+      "id": "E17",
+      "question": "List every offset well within 25 km of well 7120/8-1, nearest first. Distances are geodesic distances from the stored well latitude/longitude (Neo4j point.distance) between surface well locations, in kilometres rounded to one decimal. Include only offset wells in the same basin as the target well.",
+      "query": "Q7",
+      "params": {},
+      "columns": [
+        "offsetWell",
+        "distanceKm"
+      ],
+      "rows": "all",
+      "ordered": false,
+      "answer": [
+        [
+          "7120/8-4",
+          7.5
+        ],
+        [
+          "7120/8-2",
+          8.1
+        ],
+        [
+          "7120/8-3",
+          8.4
+        ],
+        [
+          "7120/7-2",
+          10.7
+        ],
+        [
+          "7120/7-3",
+          10.8
+        ],
+        [
+          "7120/9-2",
+          13.4
+        ],
+        [
+          "7120/7-1",
+          14.1
+        ],
+        [
+          "7120/5-1",
+          19.1
+        ],
+        [
+          "7120/9-1",
+          20.3
+        ],
+        [
+          "7119/9-1",
+          21.5
+        ],
+        [
+          "7121/7-2",
+          22.3
+        ],
+        [
+          "7121/7-1",
+          24.2
+        ]
+      ],
+      "model_cypher": "MATCH (target:Well {name: '7120/8-1'}), (w:Well) WHERE w <> target AND w.basin = target.basin WITH w, point.distance(point({latitude: target.latitude, longitude: target.longitude}), point({latitude: w.latitude, longitude: w.longitude})) / 1000.0 AS rawDistanceKm WHERE rawDistanceKm <= 25 RETURN w.name AS well, round(rawDistanceKm, 1) AS distanceKm ORDER BY rawDistanceKm ASC, well",
+      "model_pass": true
+    },
+    {
+      "id": "E18",
+      "question": "What is the nearest offset well to 7120/8-1 within 25 km, and what was its drilling result? Distances are geodesic distances from the stored well latitude/longitude (Neo4j point.distance) between surface well locations, in kilometres rounded to one decimal. Include only offset wells in the same basin as the target well.",
+      "query": "Q7",
+      "params": {},
+      "columns": [
+        "offsetWell",
+        "result",
+        "distanceKm"
+      ],
+      "rows": [
+        0
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "7120/8-4",
+          "DRY",
+          7.5
+        ]
+      ],
+      "model_cypher": "MATCH (target:Well {name: '7120/8-1'}), (w:Well) WHERE w <> target AND w.basin = target.basin WITH w, point.distance(point({latitude: target.latitude, longitude: target.longitude}), point({latitude: w.latitude, longitude: w.longitude})) / 1000.0 AS rawDistanceKm WHERE rawDistanceKm <= 25 RETURN w.name AS well, w.content AS result, round(rawDistanceKm, 1) AS distanceKm ORDER BY rawDistanceKm ASC, well LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E19",
+      "question": "List every offset well within 10 km of well 31/2-1, nearest first. Distances are geodesic distances from the stored well latitude/longitude (Neo4j point.distance) between surface well locations, in kilometres rounded to one decimal. Include only offset wells in the same basin as the target well.",
+      "query": "Q7",
+      "params": {
+        "wellName": "31/2-1",
+        "radiusKm": 10.0
+      },
+      "columns": [
+        "offsetWell",
+        "distanceKm"
+      ],
+      "rows": "all",
+      "ordered": false,
+      "answer": [
+        [
+          "31/2-1 R",
+          0.0
+        ],
+        [
+          "31/2-2",
+          3.8
+        ],
+        [
+          "31/2-2 R",
+          3.8
+        ],
+        [
+          "31/2-10",
+          4.1
+        ],
+        [
+          "31/5-2",
+          5.1
+        ],
+        [
+          "31/5-2 R",
+          5.1
+        ],
+        [
+          "31/5-4 A",
+          5.7
+        ],
+        [
+          "31/5-4 AR",
+          5.7
+        ],
+        [
+          "31/5-4 AR2",
+          5.7
+        ],
+        [
+          "31/5-4 S",
+          5.7
+        ],
+        [
+          "31/2-20 S",
+          6.5
+        ],
+        [
+          "31/2-13 S",
+          6.7
+        ],
+        [
+          "31/2-5",
+          6.7
+        ],
+        [
+          "31/2-5 R",
+          6.7
+        ],
+        [
+          "31/2-5 R2",
+          6.7
+        ],
+        [
+          "31/5-3",
+          7.0
+        ],
+        [
+          "31/2-16 S",
+          7.1
+        ],
+        [
+          "31/2-16 SR",
+          7.1
+        ],
+        [
+          "31/2-12",
+          7.3
+        ],
+        [
+          "31/2-3",
+          7.9
+        ],
+        [
+          "31/2-11",
+          9.1
+        ],
+        [
+          "31/5-5",
+          9.1
+        ],
+        [
+          "31/5-5 R",
+          9.1
+        ],
+        [
+          "31/2-4",
+          9.7
+        ],
+        [
+          "31/2-4 R",
+          9.7
+        ],
+        [
+          "31/2-4 R2",
+          9.7
+        ],
+        [
+          "31/3-1",
+          9.8
+        ]
+      ],
+      "model_cypher": "MATCH (target:Well {name: '31/2-1'}), (w:Well) WHERE w <> target AND w.basin = target.basin WITH w, point.distance(point({latitude: target.latitude, longitude: target.longitude}), point({latitude: w.latitude, longitude: w.longitude})) / 1000.0 AS rawDistanceKm WHERE rawDistanceKm <= 10 RETURN w.name AS well, round(rawDistanceKm, 1) AS distanceKm ORDER BY rawDistanceKm ASC, well",
+      "model_pass": true
+    },
+    {
+      "id": "E20",
+      "question": "List every offset well within 25 km of well 6507/7-1, nearest first. Distances are geodesic distances from the stored well latitude/longitude (Neo4j point.distance) between surface well locations, in kilometres rounded to one decimal. Include only offset wells in the same basin as the target well.",
+      "query": "Q7",
+      "params": {
+        "wellName": "6507/7-1",
+        "radiusKm": 25.0
+      },
+      "columns": [
+        "offsetWell",
+        "distanceKm"
+      ],
+      "rows": "all",
+      "ordered": false,
+      "answer": [
+        [
+          "6507/7-14 S",
+          3.6
+        ],
+        [
+          "6507/7-12",
+          4.3
+        ],
+        [
+          "6507/7-15 S",
+          6.3
+        ],
+        [
+          "6507/7-13",
+          8.0
+        ],
+        [
+          "6507/7-13 A",
+          8.0
+        ],
+        [
+          "6507/7-10",
+          9.0
+        ],
+        [
+          "6507/4-2 S",
+          9.6
+        ],
+        [
+          "6507/8-11 S",
+          11.1
+        ],
+        [
+          "6507/7-5",
+          11.3
+        ],
+        [
+          "6507/7-5 A",
+          11.3
+        ],
+        [
+          "6507/8-4",
+          11.3
+        ],
+        [
+          "6507/7-6",
+          11.8
+        ],
+        [
+          "6507/8-9",
+          12.0
+        ],
+        [
+          "6507/4-4 A",
+          12.1
+        ],
+        [
+          "6507/4-4 S",
+          12.1
+        ],
+        [
+          "6507/4-5 S",
+          12.7
+        ],
+        [
+          "6507/4-3 S",
+          12.9
+        ],
+        [
+          "6507/8-6",
+          13.3
+        ],
+        [
+          "6507/7-16 S",
+          13.7
+        ],
+        [
+          "6506/9-1",
+          13.8
+        ],
+        [
+          "6507/7-2",
+          13.8
+        ],
+        [
+          "6506/6-1",
+          14.5
+        ],
+        [
+          "6507/5-11",
+          14.7
+        ],
+        [
+          "6507/5-10 S",
+          14.8
+        ],
+        [
+          "6507/7-4",
+          15.2
+        ],
+        [
+          "6507/7-9",
+          15.2
+        ],
+        [
+          "6507/7-3",
+          15.8
+        ],
+        [
+          "6507/8-2",
+          16.6
+        ],
+        [
+          "6507/8-1",
+          17.3
+        ],
+        [
+          "6507/5-3",
+          17.5
+        ],
+        [
+          "6507/7-11 S",
+          17.5
+        ],
+        [
+          "6507/7-8",
+          18.0
+        ],
+        [
+          "6507/7-7",
+          18.1
+        ],
+        [
+          "6507/8-7",
+          19.0
+        ],
+        [
+          "6507/5-7",
+          19.2
+        ],
+        [
+          "6507/8-3",
+          19.7
+        ],
+        [
+          "6507/8-8",
+          21.6
+        ],
+        [
+          "6507/8-10 S",
+          22.1
+        ],
+        [
+          "6507/4-1",
+          22.2
+        ],
+        [
+          "6507/8-5",
+          23.1
+        ]
+      ],
+      "model_cypher": "MATCH (target:Well {name: '6507/7-1'}), (w:Well) WHERE w <> target AND w.basin = target.basin WITH w, point.distance(point({latitude: target.latitude, longitude: target.longitude}), point({latitude: w.latitude, longitude: w.longitude})) / 1000.0 AS rawDistanceKm WHERE rawDistanceKm <= 25 RETURN w.name AS well, round(rawDistanceKm, 1) AS distanceKm ORDER BY rawDistanceKm ASC, well",
+      "model_pass": true
+    },
+    {
+      "id": "E21",
+      "question": "Which single dry Barents Sea wildcat lies closest to a discovery, and which discovery is nearest to it? Count a discovery by well result (OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE). Distances are geodesic distances from the stored well latitude/longitude (Neo4j point.distance) between surface well locations, in kilometres rounded to one decimal. Sidetracks of the dry well itself are excluded. Consider only discoveries in the same area as the dry well.",
+      "query": "Q8",
+      "params": {},
+      "columns": [
+        "dryWell",
+        "nearestDiscovery",
+        "distanceKm"
+      ],
+      "rows": [
+        0
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "7122/7-5",
+          "7122/7-6",
+          1.6
+        ]
+      ],
+      "model_cypher": "MATCH (dry:Well {basin: 'NCS-BARENTS-SEA', wellType: 'wildcat', content: 'DRY'}) CALL { WITH dry MATCH (d:Well) WHERE d.basin = dry.basin AND d.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] AND split(d.name, ' ')[0] <> split(dry.name, ' ')[0] WITH d, point.distance(point({latitude: dry.latitude, longitude: dry.longitude}), point({latitude: d.latitude, longitude: d.longitude})) / 1000.0 AS rawDistanceKm WHERE rawDistanceKm IS NOT NULL RETURN d.name AS discovery, rawDistanceKm ORDER BY rawDistanceKm, discovery LIMIT 1 } RETURN dry.name AS dryWell, discovery, round(rawDistanceKm, 1) AS distanceKm ORDER BY rawDistanceKm, dryWell, discovery LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E22",
+      "question": "List the five dry Barents Sea wildcats closest to a discovery, in order of distance. Count a discovery by well result (OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE). Distances are geodesic distances from the stored well latitude/longitude (Neo4j point.distance) between surface well locations, in kilometres rounded to one decimal. Sidetracks of the dry well itself are excluded. Consider only discoveries in the same area as the dry well.",
+      "query": "Q8",
+      "params": {},
+      "columns": [
+        "dryWell",
+        "nearestDiscovery",
+        "distanceKm"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "7122/7-5",
+          "7122/7-6",
+          1.6
+        ],
+        [
+          "7125/4-3",
+          "7125/4-1",
+          3.9
+        ],
+        [
+          "7120/12-5",
+          "7120/12-3",
+          4.9
+        ],
+        [
+          "7219/9-3",
+          "7219/9-2",
+          5.3
+        ],
+        [
+          "7120/8-4",
+          "7120/8-1",
+          7.5
+        ]
+      ],
+      "model_cypher": "MATCH (dry:Well {basin: 'NCS-BARENTS-SEA', wellType: 'wildcat', content: 'DRY'}) CALL { WITH dry MATCH (d:Well) WHERE d.basin = dry.basin AND d.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] AND split(d.name, ' ')[0] <> split(dry.name, ' ')[0] WITH d, point.distance(point({latitude: dry.latitude, longitude: dry.longitude}), point({latitude: d.latitude, longitude: d.longitude})) / 1000.0 AS rawDistanceKm WHERE rawDistanceKm IS NOT NULL RETURN d.name AS discovery, rawDistanceKm ORDER BY rawDistanceKm, discovery LIMIT 1 } RETURN dry.name AS dryWell, discovery, round(rawDistanceKm, 1) AS distanceKm ORDER BY rawDistanceKm, dryWell, discovery LIMIT 5",
+      "model_pass": true
+    },
+    {
+      "id": "E23",
+      "question": "List the dry North Sea wildcats nearest to a discovery, in order of distance (at most 15 are returned). Count a discovery by well result (OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE). Distances are geodesic distances from the stored well latitude/longitude (Neo4j point.distance) between surface well locations, in kilometres rounded to one decimal. Sidetracks of the dry well itself are excluded. Consider only discoveries in the same area as the dry well.",
+      "query": "Q8",
+      "params": {
+        "area": "NCS-NORTH-SEA"
+      },
+      "columns": [
+        "dryWell",
+        "nearestDiscovery",
+        "distanceKm"
+      ],
+      "rows": "all",
+      "ordered": false,
+      "answer": [
+        [
+          "7/12-12 S",
+          "7/12-2",
+          0.0
+        ],
+        [
+          "9/2-8 S",
+          "9/2-6 S",
+          0.0
+        ],
+        [
+          "34/8-19 S",
+          "34/8-15 S",
+          0.1
+        ],
+        [
+          "15/6-1",
+          "15/6-2 R",
+          0.3
+        ],
+        [
+          "15/6-14 S",
+          "15/6-11 A",
+          0.5
+        ],
+        [
+          "16/4-7",
+          "16/4-4",
+          0.5
+        ],
+        [
+          "2/5-13",
+          "2/5-11",
+          0.6
+        ],
+        [
+          "33/12-6",
+          "33/12-8 A",
+          0.6
+        ],
+        [
+          "7/11-4",
+          "7/11-10 S",
+          0.6
+        ],
+        [
+          "2/1-7",
+          "2/1-9",
+          0.7
+        ],
+        [
+          "25/2-23 S",
+          "25/2-1",
+          0.7
+        ],
+        [
+          "24/9-2",
+          "24/9-10 A",
+          0.8
+        ],
+        [
+          "25/10-16 B",
+          "25/10-8",
+          0.8
+        ],
+        [
+          "25/2-19 A",
+          "25/2-17",
+          1.0
+        ],
+        [
+          "30/2-4 S",
+          "30/2-3",
+          1.0
+        ]
+      ],
+      "model_cypher": "MATCH (dry:Well {basin: 'NCS-NORTH-SEA', wellType: 'wildcat', content: 'DRY'}) CALL { WITH dry MATCH (d:Well) WHERE d.basin = dry.basin AND d.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] AND split(d.name, ' ')[0] <> split(dry.name, ' ')[0] WITH d, point.distance(point({latitude: dry.latitude, longitude: dry.longitude}), point({latitude: d.latitude, longitude: d.longitude})) / 1000.0 AS rawDistanceKm WHERE rawDistanceKm IS NOT NULL RETURN d.name AS discovery, rawDistanceKm ORDER BY rawDistanceKm, discovery LIMIT 1 } RETURN dry.name AS dryWell, discovery, round(rawDistanceKm, 1) AS distanceKm ORDER BY rawDistanceKm, dryWell, discovery LIMIT 15",
+      "model_pass": false
+    },
+    {
+      "id": "E24",
+      "question": "List the dry Norwegian Sea wildcats nearest to a discovery, in order of distance (at most 15 are returned). Count a discovery by well result (OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE). Distances are geodesic distances from the stored well latitude/longitude (Neo4j point.distance) between surface well locations, in kilometres rounded to one decimal. Sidetracks of the dry well itself are excluded. Consider only discoveries in the same area as the dry well.",
+      "query": "Q8",
+      "params": {
+        "area": "NCS-NORWEGIAN-SEA"
+      },
+      "columns": [
+        "dryWell",
+        "nearestDiscovery",
+        "distanceKm"
+      ],
+      "rows": "all",
+      "ordered": false,
+      "answer": [
+        [
+          "6507/5-11",
+          "6507/5-10 S",
+          0.7
+        ],
+        [
+          "6608/10-R-2 H",
+          "6608/10-14 S",
+          0.7
+        ],
+        [
+          "6608/10-10",
+          "6608/10-8",
+          1.4
+        ],
+        [
+          "6507/3-11 S",
+          "6507/3-15",
+          1.5
+        ],
+        [
+          "6201/11-3",
+          "6201/11-1",
+          1.7
+        ],
+        [
+          "6406/12-4 A",
+          "6406/12-3 A",
+          1.7
+        ],
+        [
+          "6507/8-7",
+          "6507/8-1",
+          1.7
+        ],
+        [
+          "6507/11-4",
+          "6507/11-9",
+          1.9
+        ],
+        [
+          "6608/11-6",
+          "6608/11-2",
+          1.9
+        ],
+        [
+          "6407/9-13",
+          "6407/8-4 A",
+          2.0
+        ],
+        [
+          "6507/8-6",
+          "6507/8-9",
+          2.2
+        ],
+        [
+          "6507/3-16",
+          "6507/3-15",
+          2.3
+        ],
+        [
+          "6507/10-1",
+          "6507/10-2 S",
+          2.4
+        ],
+        [
+          "6305/5-C-3 H",
+          "6305/4-1",
+          2.5
+        ],
+        [
+          "6608/10-5",
+          "6608/10-14 S",
+          2.7
+        ]
+      ],
+      "model_cypher": "MATCH (dry:Well {basin: 'NCS-NORWEGIAN-SEA', wellType: 'wildcat', content: 'DRY'}) CALL { WITH dry MATCH (d:Well) WHERE d.basin = dry.basin AND d.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] AND split(d.name, ' ')[0] <> split(dry.name, ' ')[0] WITH d, point.distance(point({latitude: dry.latitude, longitude: dry.longitude}), point({latitude: d.latitude, longitude: d.longitude})) / 1000.0 AS rawDistanceKm WHERE rawDistanceKm IS NOT NULL RETURN d.name AS discovery, rawDistanceKm ORDER BY rawDistanceKm, discovery LIMIT 1 } RETURN dry.name AS dryWell, discovery, round(rawDistanceKm, 1) AS distanceKm ORDER BY rawDistanceKm, dryWell, discovery LIMIT 15",
+      "model_pass": true
+    },
+    {
+      "id": "E25",
+      "question": "Which production licence has the most discoveries, and how many discoveries does it have? Count a discovery by well result (OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE).",
+      "query": "Q9",
+      "params": {},
+      "columns": [
+        "licence",
+        "discoveries"
+      ],
+      "rows": [
+        0
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "PL 050",
+          49
+        ]
+      ],
+      "model_cypher": "MATCH (l:LicenceBlock)-[:CONTAINS]->(w:Well) WHERE w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] RETURN l.name AS licence, count(DISTINCT w) AS discoveries ORDER BY discoveries DESC, licence LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E26",
+      "question": "List the top five licences by number of discoveries, in order. Count a discovery by well result (OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE).",
+      "query": "Q9",
+      "params": {},
+      "columns": [
+        "licence",
+        "discoveries"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "ordered": true,
+      "answer": [
+        [
+          "PL 050",
+          49
+        ],
+        [
+          "PL 018",
+          38
+        ],
+        [
+          "PL 089",
+          34
+        ],
+        [
+          "PL 053",
+          29
+        ],
+        [
+          "PL 054",
+          27
+        ]
+      ],
+      "model_cypher": "MATCH (l:LicenceBlock)-[:CONTAINS]->(w:Well) WHERE w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] RETURN l.name AS licence, count(DISTINCT w) AS discoveries ORDER BY discoveries DESC, licence LIMIT 5",
+      "model_pass": true
+    },
+    {
+      "id": "E27",
+      "question": "How many wells and discoveries does licence PL 089 have? Count a discovery by well result (OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE).",
+      "query": "Q9",
+      "params": {},
+      "columns": [
+        "wells",
+        "discoveries"
+      ],
+      "rows": [
+        2
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          48,
+          34
+        ]
+      ],
+      "model_cypher": "MATCH (l:LicenceBlock {blockId: 'PL089'}) OPTIONAL MATCH (l)-[:CONTAINS]->(w:Well) RETURN count(DISTINCT w) AS wells, count(DISTINCT CASE WHEN w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] THEN w END) AS discoveries",
+      "model_pass": true
+    },
+    {
+      "id": "E28",
+      "question": "Which pair of companies has drilled on the most shared licences, and how many licences do they share? Companies are the legal entities FactPages records (historical names separate), and each shared licence is counted once.",
+      "query": "Q10",
+      "params": {},
+      "columns": [
+        "companyA",
+        "companyB",
+        "sharedLicences"
+      ],
+      "rows": [
+        0
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "Den norske stats oljeselskap a.s",
+          "Statoil ASA (old)",
+          17
+        ]
+      ],
+      "model_cypher": "MATCH (a:Operator)<-[:DRILLED_BY]-(:Well)<-[:CONTAINS]-(l:LicenceBlock)-[:CONTAINS]->(:Well)-[:DRILLED_BY]->(b:Operator) WHERE a.operatorId < b.operatorId WITH a, b, count(DISTINCT l) AS sharedLicences RETURN CASE WHEN a.name <= b.name THEN a.name ELSE b.name END AS company1, CASE WHEN a.name <= b.name THEN b.name ELSE a.name END AS company2, sharedLicences ORDER BY sharedLicences DESC, company1, company2 LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E29",
+      "question": "How many licences have both Norsk Hydro Produksjon AS and Statoil Petroleum AS drilled on?",
+      "query": "Q10",
+      "params": {},
+      "columns": [
+        "sharedLicences"
+      ],
+      "rows": [
+        2
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          10
+        ]
+      ],
+      "model_cypher": "MATCH (:Operator {name: 'Norsk Hydro Produksjon AS'})<-[:DRILLED_BY]-(:Well)<-[:CONTAINS]-(l:LicenceBlock)-[:CONTAINS]->(:Well)-[:DRILLED_BY]->(:Operator {name: 'Statoil Petroleum AS'}) RETURN count(DISTINCT l) AS sharedLicences",
+      "model_pass": true
+    },
+    {
+      "id": "E30",
+      "question": "How many 3D surveys were acquired in the Barents Sea in the 2010s, and what total area did they report? Give the total reported area in square kilometres rounded to the nearest whole number, summed over all surveys in that area, type and decade, with a missing area counted as 0.",
+      "query": "Q12",
+      "params": {},
+      "columns": [
+        "surveys",
+        "reportedAreaKm2"
+      ],
+      "rows": [
+        9
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          76,
+          11292.0
+        ]
+      ],
+      "model_cypher": "MATCH (s:Survey {basin: 'NCS-BARENTS-SEA', type: '3D'}) WHERE s.year >= 2010 AND s.year < 2020 RETURN count(s) AS surveys, round(sum(coalesce(s.areaKm2, 0))) AS totalAreaKm2",
+      "model_pass": true
+    },
+    {
+      "id": "E31",
+      "question": "In which area and decade were the most 2D surveys acquired, and how many were acquired?",
+      "query": "Q12",
+      "params": {},
+      "columns": [
+        "area",
+        "decade",
+        "surveys"
+      ],
+      "rows": [
+        16
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "North Sea",
+          1980,
+          478
+        ]
+      ],
+      "model_cypher": "MATCH (s:Survey {type: '2D'})-[:COVERS]->(b:Basin) WHERE s.year IS NOT NULL WITH b, toInteger(floor(s.year / 10.0)) * 10 AS decade, count(DISTINCT s) AS surveys RETURN b.name AS area, decade, surveys ORDER BY surveys DESC, area, decade LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E32",
+      "question": "Which company reports the most 4D seismic surveys, and how many does it report?",
+      "query": "Q13",
+      "params": {},
+      "columns": [
+        "company",
+        "surveys4d"
+      ],
+      "rows": [
+        0
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "Equinor Energy AS",
+          74
+        ]
+      ],
+      "model_cypher": "MATCH (s:Survey {type: '4D'})-[:ACQUIRED_BY]->(o:Operator) RETURN o.name AS company, count(DISTINCT s) AS surveys ORDER BY surveys DESC, company LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E33",
+      "question": "Which single company among the top 4D reporters — the ten companies reporting the most 4D seismic surveys — has no exploration wells in the graph?",
+      "query": "Q13",
+      "params": {},
+      "columns": [
+        "company"
+      ],
+      "rows": [
+        3
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "Statoil ASA"
+        ]
+      ],
+      "model_cypher": "MATCH (s:Survey {type: '4D'})-[:ACQUIRED_BY]->(o:Operator) WITH o, count(DISTINCT s) AS surveys ORDER BY surveys DESC, o.name LIMIT 10 WITH o WHERE NOT EXISTS { MATCH (:Well)-[:DRILLED_BY]->(o) } RETURN o.name AS company",
+      "model_pass": true
+    },
+    {
+      "id": "E34",
+      "question": "Which data quality checks currently find rows, and how many rows does each check find?",
+      "query": "Q14",
+      "params": {},
+      "columns": [
+        "check",
+        "rows"
+      ],
+      "rows": [
+        0,
+        1
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "formation base below well TD",
+          5
+        ],
+        [
+          "formation top not above base",
+          1
+        ]
+      ],
+      "model_cypher": "CALL { MATCH (w:Well) WHERE w.spudDate IS NULL RETURN 'well without spud date' AS check, count(w) AS rows UNION ALL MATCH (w:Well) WHERE NOT EXISTS { MATCH (:LicenceBlock)-[:CONTAINS]->(w) } RETURN 'well without licence' AS check, count(w) AS rows UNION ALL MATCH (w:Well) WHERE NOT EXISTS { MATCH (w)-[:DRILLED_BY]->(:Operator) } RETURN 'well without drilling operator' AS check, count(w) AS rows UNION ALL MATCH (w:Well) WHERE NOT EXISTS { MATCH (w)-[:PENETRATES]->(:Formation) } RETURN 'well without formation' AS check, count(w) AS rows UNION ALL MATCH (w:Well) WHERE w.tdM IS NULL OR w.tdM <= 0 RETURN 'well without valid total depth' AS check, count(w) AS rows UNION ALL MATCH (:Well)-[p:PENETRATES]->(:Formation) WHERE p.topDepth_m IS NULL OR p.baseDepth_m IS NULL OR p.topDepth_m < 0 OR p.baseDepth_m < p.topDepth_m RETURN 'invalid formation depth interval' AS check, count(p) AS rows UNION ALL MATCH (w:Well)-[p:PENETRATES]->(:Formation) WHERE p.baseDepth_m > w.tdM RETURN 'formation base below well total depth' AS check, count(p) AS rows } WITH check, rows WHERE rows > 0 RETURN check, rows ORDER BY check",
+      "model_pass": false
+    },
+    {
+      "id": "E35",
+      "question": "How many wells does the data quality gate's 'well without spud date' check currently find?",
+      "query": "Q14",
+      "params": {},
+      "columns": [
+        "rows"
+      ],
+      "rows": [
+        2
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          0
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well) WHERE w.spudDate IS NULL RETURN count(w) AS wells",
+      "model_pass": true
+    },
+    {
+      "id": "E36",
+      "question": "List the full operatorship history of licence PL 001, oldest period first.",
+      "query": "Q15",
+      "params": {},
+      "columns": [
+        "company",
+        "validFrom",
+        "validTo"
+      ],
+      "rows": "all",
+      "ordered": true,
+      "answer": [
+        [
+          "Esso Exploration and Production Norway A/S",
+          "1965-09-01",
+          "2004-09-30"
+        ],
+        [
+          "ExxonMobil Exploration and Production Norway AS",
+          "2004-10-01",
+          "2017-10-31"
+        ],
+        [
+          "Point Resources AS",
+          "2017-11-01",
+          "2018-12-09"
+        ],
+        [
+          "Vår Energi AS",
+          "2018-12-10",
+          "2022-01-27"
+        ],
+        [
+          "Vår Energi ASA",
+          "2022-01-28",
+          null
+        ]
+      ],
+      "model_cypher": "MATCH (o:Operator)-[r:OPERATOR_OF]->(:LicenceBlock {blockId: 'PL001'}) RETURN o.name AS company, r.validFrom AS validFrom, r.validTo AS validTo ORDER BY validFrom, company",
+      "model_pass": true
+    },
+    {
+      "id": "E37",
+      "question": "Which company currently operates licence PL 001, and since when?",
+      "query": "Q15",
+      "params": {},
+      "columns": [
+        "company",
+        "validFrom"
+      ],
+      "rows": [
+        4
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "Vår Energi ASA",
+          "2022-01-28"
+        ]
+      ],
+      "model_cypher": "MATCH (o:Operator)-[r:OPERATOR_OF]->(:LicenceBlock {blockId: 'PL001'}) WHERE r.validTo IS NULL RETURN o.name AS company, r.validFrom AS since",
+      "model_pass": true
+    },
+    {
+      "id": "E38",
+      "question": "List the full operatorship history of licence PL 050, oldest period first.",
+      "query": "Q15",
+      "params": {
+        "licenceName": "PL 050"
+      },
+      "columns": [
+        "company",
+        "validFrom",
+        "validTo"
+      ],
+      "rows": "all",
+      "ordered": true,
+      "answer": [
+        [
+          "Den norske stats oljeselskap a.s",
+          "1978-06-16",
+          "2001-05-09"
+        ],
+        [
+          "Statoil ASA (old)",
+          "2001-05-10",
+          "2007-09-30"
+        ],
+        [
+          "StatoilHydro ASA",
+          "2007-10-01",
+          "2008-12-31"
+        ],
+        [
+          "StatoilHydro Petroleum AS",
+          "2009-01-01",
+          "2009-11-01"
+        ],
+        [
+          "Statoil Petroleum AS",
+          "2009-11-02",
+          "2018-05-15"
+        ],
+        [
+          "Equinor Energy AS",
+          "2018-05-16",
+          null
+        ]
+      ],
+      "model_cypher": "MATCH (o:Operator)-[r:OPERATOR_OF]->(:LicenceBlock {blockId: 'PL050'}) RETURN o.name AS company, r.validFrom AS validFrom, r.validTo AS validTo ORDER BY validFrom, company",
+      "model_pass": true
+    },
+    {
+      "id": "E39",
+      "question": "List the full operatorship history of licence PL 018, oldest period first.",
+      "query": "Q15",
+      "params": {
+        "licenceName": "PL 018"
+      },
+      "columns": [
+        "company",
+        "validFrom",
+        "validTo"
+      ],
+      "rows": "all",
+      "ordered": true,
+      "answer": [
+        [
+          "Phillips Petroleum Company Norway",
+          "1965-09-01",
+          "2002-10-22"
+        ],
+        [
+          "ConocoPhillips Norge",
+          "2002-10-23",
+          "2003-04-24"
+        ],
+        [
+          "Phillips Petroleum Norsk AS",
+          "2003-04-25",
+          "2003-05-05"
+        ],
+        [
+          "ConocoPhillips Skandinavia AS",
+          "2003-05-06",
+          null
+        ]
+      ],
+      "model_cypher": "MATCH (o:Operator)-[r:OPERATOR_OF]->(:LicenceBlock {blockId: 'PL018'}) RETURN o.name AS company, r.validFrom AS validFrom, r.validTo AS validTo ORDER BY validFrom, company",
+      "model_pass": true
+    },
+    {
+      "id": "E40",
+      "question": "Which two companies share the most licences with overlapping licensee periods, and how many licences do they share? Companies are the legal entities FactPages records (historical names separate). Period end dates are inclusive; a missing end date means the period is ongoing.",
+      "query": "Q16",
+      "params": {},
+      "columns": [
+        "companyA",
+        "companyB",
+        "sharedLicences"
+      ],
+      "rows": [
+        0
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "Norsk Hydro Produksjon AS",
+          "Den norske stats oljeselskap a.s",
+          129
+        ]
+      ],
+      "model_cypher": "MATCH (a:Operator)-[ra:LICENSEE_OF]->(l:LicenceBlock)<-[rb:LICENSEE_OF]-(b:Operator) WHERE a.operatorId < b.operatorId AND (rb.validTo IS NULL OR ra.validFrom <= rb.validTo) AND (ra.validTo IS NULL OR rb.validFrom <= ra.validTo) WITH a, b, count(DISTINCT l) AS sharedLicences RETURN CASE WHEN a.name <= b.name THEN a.name ELSE b.name END AS company1, CASE WHEN a.name <= b.name THEN b.name ELSE a.name END AS company2, sharedLicences ORDER BY sharedLicences DESC, company1, company2 LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E41",
+      "question": "List the top five company pairs by number of distinct shared licences with overlapping licensee periods, in order. Ties in shared-licence count are broken by company names. Period end dates are inclusive; a missing end date means the period is ongoing.",
+      "query": "Q16",
+      "params": {},
+      "columns": [
+        "companyA",
+        "companyB",
+        "sharedLicences"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "ordered": true,
+      "answer": [
+        [
+          "Norsk Hydro Produksjon AS",
+          "Den norske stats oljeselskap a.s",
+          129
+        ],
+        [
+          "Petoro AS",
+          "Statoil Petroleum AS",
+          101
+        ],
+        [
+          "Petoro AS",
+          "Equinor Energy AS",
+          89
+        ],
+        [
+          "Statoil ASA (old)",
+          "Norsk Hydro Produksjon AS",
+          86
+        ],
+        [
+          "Statoil ASA (old)",
+          "Statens Direkte Økonomiske Engasjement SDØE",
+          86
+        ]
+      ],
+      "model_cypher": "MATCH (a:Operator)-[ra:LICENSEE_OF]->(l:LicenceBlock)<-[rb:LICENSEE_OF]-(b:Operator) WHERE a.operatorId < b.operatorId AND (rb.validTo IS NULL OR ra.validFrom <= rb.validTo) AND (ra.validTo IS NULL OR rb.validFrom <= ra.validTo) WITH a, b, count(DISTINCT l) AS sharedLicences RETURN CASE WHEN a.name <= b.name THEN a.name ELSE b.name END AS company1, CASE WHEN a.name <= b.name THEN b.name ELSE a.name END AS company2, sharedLicences ORDER BY sharedLicences DESC, company1, company2 LIMIT 5",
+      "model_pass": true
+    },
+    {
+      "id": "E42",
+      "question": "How many loaded wells are discoveries under both the repository well-result definition and the formal register definition?",
+      "query": "Q17",
+      "params": {},
+      "columns": [
+        "wells"
+      ],
+      "rows": [
+        0
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          583
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well) WHERE w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] AND EXISTS { MATCH (w)-[:DISCOVERED]->(:Discovery) } RETURN count(w) AS wells",
+      "model_pass": true
+    },
+    {
+      "id": "E43",
+      "question": "How many loaded wells are discoveries under the well-result definition only, with no register entry?",
+      "query": "Q17",
+      "params": {},
+      "columns": [
+        "wells"
+      ],
+      "rows": [
+        1
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          593
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well) WHERE w.content IN ['OIL', 'GAS', 'OIL/GAS', 'GAS/CONDENSATE', 'OIL/GAS/CONDENSATE'] AND NOT EXISTS { MATCH (w)-[:DISCOVERED]->(:Discovery) } RETURN count(w) AS wells",
+      "model_pass": true
+    },
+    {
+      "id": "E44",
+      "question": "Which field has the most loaded discovery register entries, and how many does it have? Only register entries linked to loaded discovery wells are counted.",
+      "query": "Q18",
+      "params": {},
+      "columns": [
+        "field",
+        "loadedDiscoveries"
+      ],
+      "rows": [
+        0
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "GULLFAKS SØR",
+          15
+        ]
+      ],
+      "model_cypher": "MATCH (:Well)-[:DISCOVERED]->(d:Discovery)-[:PART_OF]->(f:Field) RETURN f.name AS field, count(DISTINCT d) AS discoveries ORDER BY discoveries DESC, field LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E45",
+      "question": "Which company operates the Snøhvit field, and what is the field's status?",
+      "query": "Q18",
+      "params": {},
+      "columns": [
+        "operator",
+        "status"
+      ],
+      "rows": [
+        4
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "Equinor Energy AS",
+          "Producing"
+        ]
+      ],
+      "model_cypher": "MATCH (f:Field)-[:OPERATED_BY]->(o:Operator) WHERE toUpper(f.name) = 'SNØHVIT' RETURN o.name AS company, f.status AS status",
+      "model_pass": true
+    },
+    {
+      "id": "E46",
+      "question": "List the top five fields by loaded discovery register entries, in order.",
+      "query": "Q18",
+      "params": {},
+      "columns": [
+        "field",
+        "loadedDiscoveries"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "ordered": true,
+      "answer": [
+        [
+          "GULLFAKS SØR",
+          15
+        ],
+        [
+          "OSEBERG SØR",
+          13
+        ],
+        [
+          "OSEBERG",
+          12
+        ],
+        [
+          "MUNIN",
+          11
+        ],
+        [
+          "SNØHVIT",
+          9
+        ]
+      ],
+      "model_cypher": "MATCH (:Well)-[:DISCOVERED]->(d:Discovery)-[:PART_OF]->(f:Field) RETURN f.name AS field, count(DISTINCT d) AS discoveries ORDER BY discoveries DESC, field LIMIT 5",
+      "model_pass": true
+    },
+    {
+      "id": "E47",
+      "question": "List every seismic survey whose recorded outline contains the surface location of well 31/2-1, in year order.",
+      "query": "Q19",
+      "params": {},
+      "columns": [
+        "survey",
+        "year"
+      ],
+      "rows": "all",
+      "ordered": true,
+      "answer": [
+        [
+          "ST09251",
+          2009
+        ],
+        [
+          "MC2D-CRRG2010",
+          2010
+        ],
+        [
+          "ST10005",
+          2010
+        ],
+        [
+          "ST13003",
+          2013
+        ],
+        [
+          "CGG14003",
+          2014
+        ],
+        [
+          "ST16003",
+          2016
+        ],
+        [
+          "EQ19001",
+          2019
+        ],
+        [
+          "CGG21001",
+          2021
+        ]
+      ],
+      "model_cypher": "MATCH (:Well {name: '31/2-1'})-[:WITHIN_SURVEY_OUTLINE]->(s:Survey)  RETURN DISTINCT s.name AS survey, s.type AS type, s.year AS year ORDER BY year, survey",
+      "model_pass": true
+    },
+    {
+      "id": "E48",
+      "question": "List the 4D surveys whose recorded outlines contain the location of well 31/2-1.",
+      "query": "Q19",
+      "params": {},
+      "columns": [
+        "survey",
+        "year"
+      ],
+      "rows": [
+        0,
+        2,
+        3,
+        5,
+        6
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "ST09251",
+          2009
+        ],
+        [
+          "ST10005",
+          2010
+        ],
+        [
+          "ST13003",
+          2013
+        ],
+        [
+          "ST16003",
+          2016
+        ],
+        [
+          "EQ19001",
+          2019
+        ]
+      ],
+      "model_cypher": "MATCH (:Well {name: '31/2-1'})-[:WITHIN_SURVEY_OUTLINE]->(s:Survey) WHERE s.type = '4D' RETURN DISTINCT s.name AS survey, s.type AS type, s.year AS year ORDER BY year, survey",
+      "model_pass": true
+    },
+    {
+      "id": "E49",
+      "question": "List every seismic survey outline containing the surface location of well 25/11-3, in year order.",
+      "query": "Q19",
+      "params": {
+        "wellName": "25/11-3"
+      },
+      "columns": [
+        "survey",
+        "year"
+      ],
+      "rows": "all",
+      "ordered": true,
+      "answer": [
+        [
+          "EM0901",
+          2009
+        ],
+        [
+          "ST09002",
+          2009
+        ],
+        [
+          "MC3D-NVG10",
+          2010
+        ],
+        [
+          "MC3D-SVG11",
+          2011
+        ],
+        [
+          "ST11007 Grane 4D",
+          2011
+        ],
+        [
+          "EM1201",
+          2012
+        ],
+        [
+          "ST13007",
+          2013
+        ],
+        [
+          "ST14221",
+          2014
+        ],
+        [
+          "ST15221",
+          2015
+        ],
+        [
+          "ST15222",
+          2015
+        ],
+        [
+          "CGG16001",
+          2016
+        ],
+        [
+          "ST16221",
+          2016
+        ],
+        [
+          "ST16222",
+          2016
+        ],
+        [
+          "ST17221",
+          2017
+        ],
+        [
+          "ST17222",
+          2017
+        ],
+        [
+          "EQ18222",
+          2018
+        ],
+        [
+          "PO18001",
+          2018
+        ],
+        [
+          "ST18221",
+          2018
+        ],
+        [
+          "EQ19221",
+          2019
+        ],
+        [
+          "EQ19222",
+          2019
+        ],
+        [
+          "PGS19004",
+          2019
+        ],
+        [
+          "EQ20221",
+          2020
+        ],
+        [
+          "EQ20222",
+          2020
+        ],
+        [
+          "EQ21202",
+          2021
+        ],
+        [
+          "EQ21204",
+          2021
+        ],
+        [
+          "VE21003",
+          2021
+        ],
+        [
+          "VE21201",
+          2021
+        ],
+        [
+          "EQ22202",
+          2022
+        ],
+        [
+          "EQ22206",
+          2022
+        ],
+        [
+          "EQ23201",
+          2023
+        ],
+        [
+          "EQ23206",
+          2023
+        ],
+        [
+          "TGS23202",
+          2023
+        ],
+        [
+          "EQ24204",
+          2024
+        ],
+        [
+          "EQ25203",
+          2025
+        ],
+        [
+          "EQ26033",
+          2026
+        ],
+        [
+          "VE26003",
+          2026
+        ]
+      ],
+      "model_cypher": "MATCH (:Well {name: '25/11-3'})-[:WITHIN_SURVEY_OUTLINE]->(s:Survey)  RETURN DISTINCT s.name AS survey, s.type AS type, s.year AS year ORDER BY year, survey",
+      "model_pass": true
+    },
+    {
+      "id": "E50",
+      "question": "List every seismic survey outline containing the surface location of well 2/4-4, in year order.",
+      "query": "Q19",
+      "params": {
+        "wellName": "2/4-4"
+      },
+      "columns": [
+        "survey",
+        "year"
+      ],
+      "rows": "all",
+      "ordered": true,
+      "answer": [
+        [
+          "CoPh0901",
+          2009
+        ],
+        [
+          "CP10L01",
+          2010
+        ],
+        [
+          "CP11L02",
+          2011
+        ],
+        [
+          "CP11L03",
+          2011
+        ],
+        [
+          "CP12L04",
+          2012
+        ],
+        [
+          "CP13L05",
+          2013
+        ],
+        [
+          "CP13L06",
+          2013
+        ],
+        [
+          "MC3D-CGRN13",
+          2013
+        ],
+        [
+          "CP14207",
+          2014
+        ],
+        [
+          "CP14208",
+          2014
+        ],
+        [
+          "CP15209",
+          2015
+        ],
+        [
+          "CP16210",
+          2016
+        ],
+        [
+          "CP16211",
+          2016
+        ],
+        [
+          "CP17212",
+          2017
+        ],
+        [
+          "CP17213",
+          2017
+        ],
+        [
+          "CP18214",
+          2018
+        ],
+        [
+          "CP18215",
+          2018
+        ],
+        [
+          "CP19216",
+          2019
+        ],
+        [
+          "CP19217",
+          2019
+        ],
+        [
+          "CP20218",
+          2020
+        ],
+        [
+          "CP20219",
+          2020
+        ],
+        [
+          "CP21200",
+          2021
+        ],
+        [
+          "CP21202",
+          2021
+        ],
+        [
+          "CP22200",
+          2022
+        ],
+        [
+          "CP23200",
+          2023
+        ],
+        [
+          "CP23202",
+          2023
+        ],
+        [
+          "CP24200",
+          2024
+        ],
+        [
+          "CP24201",
+          2024
+        ],
+        [
+          "CP25201",
+          2025
+        ],
+        [
+          "CP26001",
+          2026
+        ]
+      ],
+      "model_cypher": "MATCH (:Well {name: '2/4-4'})-[:WITHIN_SURVEY_OUTLINE]->(s:Survey)  RETURN DISTINCT s.name AS survey, s.type AS type, s.year AS year ORDER BY year, survey",
+      "model_pass": true
+    },
+    {
+      "id": "E51",
+      "question": "Which well location has the most distinct 4D recorded outline overlaps, and how many outlines does it have? Break ties by well name.",
+      "query": "Q20",
+      "params": {},
+      "columns": [
+        "well",
+        "outlines4d"
+      ],
+      "rows": [
+        0
+      ],
+      "ordered": false,
+      "answer": [
+        [
+          "25/11-27",
+          31
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well)-[:WITHIN_SURVEY_OUTLINE]->(s:Survey {type: '4D'}) RETURN w.name AS well, count(DISTINCT s) AS outlines ORDER BY outlines DESC, well LIMIT 1",
+      "model_pass": true
+    },
+    {
+      "id": "E52",
+      "question": "List the top five well locations by distinct recorded 4D outline overlap, in order. Ties are broken by well name.",
+      "query": "Q20",
+      "params": {},
+      "columns": [
+        "well",
+        "outlines4d"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "ordered": true,
+      "answer": [
+        [
+          "25/11-27",
+          31
+        ],
+        [
+          "25/11-3",
+          31
+        ],
+        [
+          "25/11-15",
+          30
+        ],
+        [
+          "25/11-21 A",
+          30
+        ],
+        [
+          "25/11-21 S",
+          30
+        ]
+      ],
+      "model_cypher": "MATCH (w:Well)-[:WITHIN_SURVEY_OUTLINE]->(s:Survey {type: '4D'}) RETURN w.name AS well, count(DISTINCT s) AS outlines ORDER BY outlines DESC, well LIMIT 5",
+      "model_pass": true
+    }
+  ]
+}

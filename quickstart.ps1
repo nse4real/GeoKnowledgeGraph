@@ -92,6 +92,7 @@ try {
     Invoke-Checked -Command $venvPython -Arguments @("-m", "unittest", "discover", "-s", "pipeline") -FailureMessage "Unit tests failed."
     Invoke-Checked -Command $venvPython -Arguments @("pipeline/neo4j_loader.py") -FailureMessage "Loading the real NCS data failed."
     Invoke-Checked -Command $venvPython -Arguments @("pipeline/verify_queries.py") -FailureMessage "Analytical query verification failed."
+    Invoke-Checked -Command $venvPython -Arguments @("pipeline/verify_qa.py") -FailureMessage "Q&A evaluation verification failed."
 
     Write-Host "Neo4j Browser: http://localhost:7474 (user: neo4j)."
     Write-Host 'The password lives only in this shell session as $env:NEO4J_PASSWORD. Preset that variable before running to choose your own.'

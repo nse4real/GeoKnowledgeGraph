@@ -134,6 +134,35 @@ In Q1/Q3/Q9 (and the spatial comparison in Q8), a discovery remains a wellbore w
 
 ---
 
+## Ask the graph (MCP)
+
+The repository ships a stdio [MCP](https://modelcontextprotocol.io) server, `pipeline/mcp_server.py`, that lets any MCP client (Claude Code, Kimi, or another agent) answer natural-language questions against the live graph. There is no LLM and no API key in the repository: the agent in your client reads the schema, picks one of the 20 curated catalogue queries or writes its own Cypher, and the server executes it under guard. Every result includes the exact Cypher text and parameters that ran, so answers stay auditable.
+
+The server exposes four tools:
+
+| Tool | What it does |
+|---|---|
+| `get_schema` | Returns `schema/graph_schema.md` plus the query-file header notes (discovery definition, depth references). |
+| `list_queries` | Lists the 20 curated queries with titles and parameter defaults. |
+| `run_query` | Runs one catalogue query by id, with optional parameter overrides validated against the defaults. |
+| `run_cypher` | Runs free-form read-only Cypher under the guard. |
+
+**Read-only enforcement.** Neo4j Community Edition has no role-based access control, so a read-only database user cannot be created; the server enforces read-only in code instead. Text-level checks reject empty or oversized queries, `EXPLAIN`/`PROFILE`, and any `apoc.` reference (APOC functions can run Cypher from a string, which would hide `LOAD CSV` from the planner). An `EXPLAIN` probe then rejects anything whose plan is not a pure read or contains a procedure call or `LOAD CSV` — procedure calls are refused with a pointer to `get_schema`/`list_queries`. Execution happens on a `READ_ACCESS` session inside a single unmanaged transaction with a server-side 10-second timeout, so Neo4j itself refuses writes and runaway queries. Results are capped at 200 rows with a `truncated` flag, and driver errors are reported by exception type and Neo4j error code only, never full connection details.
+
+**Limits.** 10 s per query, 200 rows per result, 5,000 characters of Cypher text.
+
+**Claude Code setup.** Run from the Quickstart PowerShell shell, which already holds the random password in `$env:NEO4J_PASSWORD`:
+
+```powershell
+claude mcp add geokg --env NEO4J_URI=bolt://localhost:7687 --env NEO4J_USER=neo4j --env "NEO4J_PASSWORD=$env:NEO4J_PASSWORD" -- "$PWD\.venv\Scripts\python.exe" "$PWD\pipeline\mcp_server.py"
+```
+
+On Linux/macOS use `.venv/bin/python`; the client stores the password in its own local configuration, so never commit or share that file.
+
+**Evaluation.** `eval/qa_pairs.json` holds 52 question/answer pairs over the pinned snapshot (every query except Q11, ten with non-default parameters). `pipeline/verify_qa.py` re-runs every pair against the live graph and must pass 100%; it also re-scores recorded model-written Cypher when present. All 52 catalogue answers pass. Model-written Cypher (GPT-6.1 Sol via the Codex CLI, 2026-11-30, one shot per question with no retries, given only the `get_schema` text and the question) scores **50/52**. The first scoring was 43/52; ten pairs were then corrected for answer shape only (extra expected columns, one row versus five rows, and tie order on rounded distances), without changing any model Cypher, as recorded in the file's `scoring_note`. The two misses are E23 (a tie at the 15-row cutoff) and E34 (the data-quality checks are defined only in the catalogue, which an agent reaches through `list_queries`). This is one model in one run, so treat the score as a smoke signal, not a benchmark.
+
+---
+
 ## Project structure
 
 ```
@@ -157,10 +186,16 @@ GeoKnowledgeGraph/
 │   ├── fields.csv                     # 134 referenced fields, current operator only
 │   ├── licence_operators.csv          # 1,731 operatorship periods
 │   └── licence_licensees.csv          # 18,522 licensee periods
+├── eval/
+│   └── qa_pairs.json                  # 52 Q&A pairs; model Cypher filled by the reviewer
 ├── exports/                            # Small OSDU sample and mapping notes
 ├── pipeline/
 │   ├── generate_synthetic_data.py     # Deterministic CSV generator (stdlib only)
 │   ├── neo4j_loader.py                # Class-based Python Neo4j ingestion utility
+│   ├── geokg_qa.py                    # Query catalogue, read-only guard, answer scoring
+│   ├── mcp_server.py                  # stdio MCP server: get_schema, list_queries, run_query, run_cypher
+│   ├── verify_qa.py                   # Live guard checks and eval-set verification (--write to regenerate)
+│   ├── test_geokg_qa.py               # Offline unit tests for the above
 │   └── airflow_dag.py                 # Airflow DAG: validate → constrain → load → verify
 ├── docker-compose.yml                 # Neo4j + Airflow local environment
 ├── requirements.txt
