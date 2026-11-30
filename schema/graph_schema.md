@@ -84,7 +84,7 @@ Exploration wellbores that were drilled, have a total depth, a known licence and
 | `content` | string | yes | Well result: `OIL`, `GAS`, `OIL/GAS`, `GAS/CONDENSATE`, `DRY`, `SHOWS`… |
 | `spudDate`, `completionDate` | date | yes | |
 | `tdM`, `waterDepthM` | float | yes | Total depth and water depth, metres |
-| `latitude`, `longitude` | float | yes | WGS84 decimal degrees |
+| `latitude`, `longitude` | float | yes | ED50 geographic decimal degrees (FactPages wlbGeodeticDatum); Q7/Q8 treat them as WGS 84 for distance, a shift of roughly 100 m |
 | `basin`, `blockId` | string | yes | Keys copied from the hierarchy, for fast filtering |
 | `confidential` | boolean | yes | True when the release date is after the retrieval date |
 | `hdp` | boolean | yes | Maximum inclination ≥ 60° |

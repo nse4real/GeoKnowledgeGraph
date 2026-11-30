@@ -1,0 +1,839 @@
+[
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "OrganisationID": "CMP-31123361",
+      "OrganisationName": "Neptune Energy Norge AS",
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)"
+    },
+    "id": "osdu:master-data--Organisation:CMP-31123361:",
+    "kind": "osdu:wks:master-data--Organisation:1.2.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    }
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "OrganisationID": "CMP-32011216",
+      "OrganisationName": "Equinor Energy AS",
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)"
+    },
+    "id": "osdu:master-data--Organisation:CMP-32011216:",
+    "kind": "osdu:wks:master-data--Organisation:1.2.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    }
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "OrganisationID": "CMP-35318843",
+      "OrganisationName": "Wintershall Dea Norge AS",
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)"
+    },
+    "id": "osdu:master-data--Organisation:CMP-35318843:",
+    "kind": "osdu:wks:master-data--Organisation:1.2.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    }
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "OrganisationID": "CMP-430",
+      "OrganisationName": "Norsk Hydro Produksjon AS",
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)"
+    },
+    "id": "osdu:master-data--Organisation:CMP-430:",
+    "kind": "osdu:wks:master-data--Organisation:1.2.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    }
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "DefaultVerticalMeasurementID": "TD",
+      "FacilityEvents": [
+        {
+          "EffectiveDateTime": "2023-11-20T00:00:00Z",
+          "FacilityEventTypeID": "osdu:reference-data--FacilityEventType:Spud:",
+          "TerminationDateTime": "2023-11-20T00:00:00Z"
+        }
+      ],
+      "FacilityID": "WLB-10009",
+      "FacilityName": "35/6-4 A",
+      "FacilityOperators": [
+        {
+          "FacilityOperatorOrganisationID": "osdu:master-data--Organisation:CMP-31123361:"
+        }
+      ],
+      "NameAliases": [
+        {
+          "AliasName": "NPDID-10009"
+        }
+      ],
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)",
+      "SpatialLocation": {
+        "AsIngestedCoordinates": {
+          "CoordinateReferenceSystemID": "osdu:reference-data--CoordinateReferenceSystem:Geographic2D:EPSG::4230:",
+          "features": [
+            {
+              "geometry": {
+                "coordinates": [
+                  3.977833,
+                  61.541408
+                ],
+                "type": "AnyCrsPoint"
+              },
+              "properties": null,
+              "type": "AnyCrsFeature"
+            }
+          ],
+          "persistableReferenceCrs": "{\"authCode\":{\"auth\":\"EPSG\",\"code\":\"4230\"},\"name\":\"GCS_European_1950\",\"type\":\"LBC\",\"ver\":\"PE_10_9_1\",\"wkt\":\"GEOGCS[\\\"GCS_European_1950\\\",DATUM[\\\"D_European_1950\\\",SPHEROID[\\\"International_1924\\\",6378388.0,297.0]],PRIMEM[\\\"Greenwich\\\",0.0],UNIT[\\\"Degree\\\",0.0174532925199433],AUTHORITY[\\\"EPSG\\\",4230]]\"}",
+          "type": "AnyCrsFeatureCollection"
+        }
+      },
+      "VerticalMeasurements": [
+        {
+          "VerticalMeasurement": 2380.0,
+          "VerticalMeasurementDescription": "Total depth, measured depth from rotary kelly bushing (mMD RKB)",
+          "VerticalMeasurementID": "TD",
+          "VerticalMeasurementPathID": "osdu:reference-data--VerticalMeasurementPath:MD:",
+          "VerticalMeasurementTypeID": "osdu:reference-data--VerticalMeasurementType:TD:",
+          "VerticalMeasurementUnitOfMeasureID": "osdu:reference-data--UnitOfMeasure:m:"
+        }
+      ]
+    },
+    "id": "osdu:master-data--Wellbore:WLB-10009:",
+    "kind": "osdu:wks:master-data--Wellbore:1.5.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    }
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "DefaultVerticalMeasurementID": "TD",
+      "FacilityEvents": [
+        {
+          "EffectiveDateTime": "2024-01-09T00:00:00Z",
+          "FacilityEventTypeID": "osdu:reference-data--FacilityEventType:Spud:",
+          "TerminationDateTime": "2024-01-09T00:00:00Z"
+        }
+      ],
+      "FacilityID": "WLB-10010",
+      "FacilityName": "35/11-28 S",
+      "FacilityOperators": [
+        {
+          "FacilityOperatorOrganisationID": "osdu:master-data--Organisation:CMP-32011216:"
+        }
+      ],
+      "NameAliases": [
+        {
+          "AliasName": "NPDID-10010"
+        }
+      ],
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)",
+      "SpatialLocation": {
+        "AsIngestedCoordinates": {
+          "CoordinateReferenceSystemID": "osdu:reference-data--CoordinateReferenceSystem:Geographic2D:EPSG::4230:",
+          "features": [
+            {
+              "geometry": {
+                "coordinates": [
+                  3.356392,
+                  61.118511
+                ],
+                "type": "AnyCrsPoint"
+              },
+              "properties": null,
+              "type": "AnyCrsFeature"
+            }
+          ],
+          "persistableReferenceCrs": "{\"authCode\":{\"auth\":\"EPSG\",\"code\":\"4230\"},\"name\":\"GCS_European_1950\",\"type\":\"LBC\",\"ver\":\"PE_10_9_1\",\"wkt\":\"GEOGCS[\\\"GCS_European_1950\\\",DATUM[\\\"D_European_1950\\\",SPHEROID[\\\"International_1924\\\",6378388.0,297.0]],PRIMEM[\\\"Greenwich\\\",0.0],UNIT[\\\"Degree\\\",0.0174532925199433],AUTHORITY[\\\"EPSG\\\",4230]]\"}",
+          "type": "AnyCrsFeatureCollection"
+        }
+      },
+      "VerticalMeasurements": [
+        {
+          "VerticalMeasurement": 3333.0,
+          "VerticalMeasurementDescription": "Total depth, measured depth from rotary kelly bushing (mMD RKB)",
+          "VerticalMeasurementID": "TD",
+          "VerticalMeasurementPathID": "osdu:reference-data--VerticalMeasurementPath:MD:",
+          "VerticalMeasurementTypeID": "osdu:reference-data--VerticalMeasurementType:TD:",
+          "VerticalMeasurementUnitOfMeasureID": "osdu:reference-data--UnitOfMeasure:m:"
+        }
+      ]
+    },
+    "id": "osdu:master-data--Wellbore:WLB-10010:",
+    "kind": "osdu:wks:master-data--Wellbore:1.5.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    }
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "DefaultVerticalMeasurementID": "TD",
+      "FacilityEvents": [
+        {
+          "EffectiveDateTime": "2023-12-21T00:00:00Z",
+          "FacilityEventTypeID": "osdu:reference-data--FacilityEventType:Spud:",
+          "TerminationDateTime": "2023-12-21T00:00:00Z"
+        }
+      ],
+      "FacilityID": "WLB-10012",
+      "FacilityName": "6507/4-4 S",
+      "FacilityOperators": [
+        {
+          "FacilityOperatorOrganisationID": "osdu:master-data--Organisation:CMP-35318843:"
+        }
+      ],
+      "NameAliases": [
+        {
+          "AliasName": "NPDID-10012"
+        }
+      ],
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)",
+      "SpatialLocation": {
+        "AsIngestedCoordinates": {
+          "CoordinateReferenceSystemID": "osdu:reference-data--CoordinateReferenceSystem:Geographic2D:EPSG::4230:",
+          "features": [
+            {
+              "geometry": {
+                "coordinates": [
+                  7.216272,
+                  65.563692
+                ],
+                "type": "AnyCrsPoint"
+              },
+              "properties": null,
+              "type": "AnyCrsFeature"
+            }
+          ],
+          "persistableReferenceCrs": "{\"authCode\":{\"auth\":\"EPSG\",\"code\":\"4230\"},\"name\":\"GCS_European_1950\",\"type\":\"LBC\",\"ver\":\"PE_10_9_1\",\"wkt\":\"GEOGCS[\\\"GCS_European_1950\\\",DATUM[\\\"D_European_1950\\\",SPHEROID[\\\"International_1924\\\",6378388.0,297.0]],PRIMEM[\\\"Greenwich\\\",0.0],UNIT[\\\"Degree\\\",0.0174532925199433],AUTHORITY[\\\"EPSG\\\",4230]]\"}",
+          "type": "AnyCrsFeatureCollection"
+        }
+      },
+      "VerticalMeasurements": [
+        {
+          "VerticalMeasurement": 3100.0,
+          "VerticalMeasurementDescription": "Total depth, measured depth from rotary kelly bushing (mMD RKB)",
+          "VerticalMeasurementID": "TD",
+          "VerticalMeasurementPathID": "osdu:reference-data--VerticalMeasurementPath:MD:",
+          "VerticalMeasurementTypeID": "osdu:reference-data--VerticalMeasurementType:TD:",
+          "VerticalMeasurementUnitOfMeasureID": "osdu:reference-data--UnitOfMeasure:m:"
+        }
+      ]
+    },
+    "id": "osdu:master-data--Wellbore:WLB-10012:",
+    "kind": "osdu:wks:master-data--Wellbore:1.5.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    }
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "DefaultVerticalMeasurementID": "TD",
+      "FacilityEvents": [
+        {
+          "EffectiveDateTime": "2024-01-24T00:00:00Z",
+          "FacilityEventTypeID": "osdu:reference-data--FacilityEventType:Spud:",
+          "TerminationDateTime": "2024-01-24T00:00:00Z"
+        }
+      ],
+      "FacilityID": "WLB-10014",
+      "FacilityName": "6507/4-4 A",
+      "FacilityOperators": [
+        {
+          "FacilityOperatorOrganisationID": "osdu:master-data--Organisation:CMP-35318843:"
+        }
+      ],
+      "NameAliases": [
+        {
+          "AliasName": "NPDID-10014"
+        }
+      ],
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)",
+      "SpatialLocation": {
+        "AsIngestedCoordinates": {
+          "CoordinateReferenceSystemID": "osdu:reference-data--CoordinateReferenceSystem:Geographic2D:EPSG::4230:",
+          "features": [
+            {
+              "geometry": {
+                "coordinates": [
+                  7.216272,
+                  65.563692
+                ],
+                "type": "AnyCrsPoint"
+              },
+              "properties": null,
+              "type": "AnyCrsFeature"
+            }
+          ],
+          "persistableReferenceCrs": "{\"authCode\":{\"auth\":\"EPSG\",\"code\":\"4230\"},\"name\":\"GCS_European_1950\",\"type\":\"LBC\",\"ver\":\"PE_10_9_1\",\"wkt\":\"GEOGCS[\\\"GCS_European_1950\\\",DATUM[\\\"D_European_1950\\\",SPHEROID[\\\"International_1924\\\",6378388.0,297.0]],PRIMEM[\\\"Greenwich\\\",0.0],UNIT[\\\"Degree\\\",0.0174532925199433],AUTHORITY[\\\"EPSG\\\",4230]]\"}",
+          "type": "AnyCrsFeatureCollection"
+        }
+      },
+      "VerticalMeasurements": [
+        {
+          "VerticalMeasurement": 2955.0,
+          "VerticalMeasurementDescription": "Total depth, measured depth from rotary kelly bushing (mMD RKB)",
+          "VerticalMeasurementID": "TD",
+          "VerticalMeasurementPathID": "osdu:reference-data--VerticalMeasurementPath:MD:",
+          "VerticalMeasurementTypeID": "osdu:reference-data--VerticalMeasurementType:TD:",
+          "VerticalMeasurementUnitOfMeasureID": "osdu:reference-data--UnitOfMeasure:m:"
+        }
+      ]
+    },
+    "id": "osdu:master-data--Wellbore:WLB-10014:",
+    "kind": "osdu:wks:master-data--Wellbore:1.5.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    }
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "DefaultVerticalMeasurementID": "TD",
+      "FacilityEvents": [
+        {
+          "EffectiveDateTime": "1986-09-09T00:00:00Z",
+          "FacilityEventTypeID": "osdu:reference-data--FacilityEventType:Spud:",
+          "TerminationDateTime": "1986-09-09T00:00:00Z"
+        }
+      ],
+      "FacilityID": "WLB-1001",
+      "FacilityName": "25/1-9",
+      "FacilityOperators": [
+        {
+          "FacilityOperatorOrganisationID": "osdu:master-data--Organisation:CMP-430:"
+        }
+      ],
+      "NameAliases": [
+        {
+          "AliasName": "NPDID-1001"
+        }
+      ],
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)",
+      "SpatialLocation": {
+        "AsIngestedCoordinates": {
+          "CoordinateReferenceSystemID": "osdu:reference-data--CoordinateReferenceSystem:Geographic2D:EPSG::4230:",
+          "features": [
+            {
+              "geometry": {
+                "coordinates": [
+                  2.225067,
+                  59.837039
+                ],
+                "type": "AnyCrsPoint"
+              },
+              "properties": null,
+              "type": "AnyCrsFeature"
+            }
+          ],
+          "persistableReferenceCrs": "{\"authCode\":{\"auth\":\"EPSG\",\"code\":\"4230\"},\"name\":\"GCS_European_1950\",\"type\":\"LBC\",\"ver\":\"PE_10_9_1\",\"wkt\":\"GEOGCS[\\\"GCS_European_1950\\\",DATUM[\\\"D_European_1950\\\",SPHEROID[\\\"International_1924\\\",6378388.0,297.0]],PRIMEM[\\\"Greenwich\\\",0.0],UNIT[\\\"Degree\\\",0.0174532925199433],AUTHORITY[\\\"EPSG\\\",4230]]\"}",
+          "type": "AnyCrsFeatureCollection"
+        }
+      },
+      "VerticalMeasurements": [
+        {
+          "VerticalMeasurement": 2807.0,
+          "VerticalMeasurementDescription": "Total depth, measured depth from rotary kelly bushing (mMD RKB)",
+          "VerticalMeasurementID": "TD",
+          "VerticalMeasurementPathID": "osdu:reference-data--VerticalMeasurementPath:MD:",
+          "VerticalMeasurementTypeID": "osdu:reference-data--VerticalMeasurementType:TD:",
+          "VerticalMeasurementUnitOfMeasureID": "osdu:reference-data--UnitOfMeasure:m:"
+        }
+      ]
+    },
+    "id": "osdu:master-data--Wellbore:WLB-1001:",
+    "kind": "osdu:wks:master-data--Wellbore:1.5.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    }
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "Markers": [
+        {
+          "MarkerMeasuredDepth": 1262.0,
+          "MarkerName": "VÅLE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 1406.0,
+          "MarkerName": "JORSALFARE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 1496.0,
+          "MarkerName": "KYRRE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2238.0,
+          "MarkerName": "UNDIFFERENTIATED"
+        }
+      ],
+      "Name": "35/6-4 A formation tops",
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)",
+      "WellboreID": "osdu:master-data--Wellbore:WLB-10009:"
+    },
+    "id": "osdu:work-product-component--WellboreMarkerSet:WLB-10009:",
+    "kind": "osdu:wks:work-product-component--WellboreMarkerSet:1.5.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    },
+    "meta": [
+      {
+        "kind": "Unit",
+        "name": "m",
+        "persistableReference": "{\"scaleOffset\":{\"scale\":1.0,\"offset\":0.0},\"symbol\":\"m\",\"baseMeasurement\":{\"ancestry\":\"Length\",\"type\":\"UM\"},\"type\":\"USO\"}",
+        "propertyNames": [
+          "Markers.MarkerMeasuredDepth"
+        ],
+        "unitOfMeasureID": "osdu:reference-data--UnitOfMeasure:m:"
+      }
+    ]
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "Markers": [
+        {
+          "MarkerMeasuredDepth": 798.0,
+          "MarkerName": "UTSIRA FM"
+        },
+        {
+          "MarkerMeasuredDepth": 1760.0,
+          "MarkerName": "BALDER FM"
+        },
+        {
+          "MarkerMeasuredDepth": 1820.0,
+          "MarkerName": "SELE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 1850.0,
+          "MarkerName": "LISTA FM"
+        },
+        {
+          "MarkerMeasuredDepth": 1940.0,
+          "MarkerName": "VÅLE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2042.0,
+          "MarkerName": "JORSALFARE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2248.0,
+          "MarkerName": "KYRRE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2765.0,
+          "MarkerName": "SVARTE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2800.0,
+          "MarkerName": "UNDIFFERENTIATED"
+        },
+        {
+          "MarkerMeasuredDepth": 2927.0,
+          "MarkerName": "DRAUPNE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 3178.0,
+          "MarkerName": "HEATHER FM"
+        }
+      ],
+      "Name": "35/11-28 S formation tops",
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)",
+      "WellboreID": "osdu:master-data--Wellbore:WLB-10010:"
+    },
+    "id": "osdu:work-product-component--WellboreMarkerSet:WLB-10010:",
+    "kind": "osdu:wks:work-product-component--WellboreMarkerSet:1.5.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    },
+    "meta": [
+      {
+        "kind": "Unit",
+        "name": "m",
+        "persistableReference": "{\"scaleOffset\":{\"scale\":1.0,\"offset\":0.0},\"symbol\":\"m\",\"baseMeasurement\":{\"ancestry\":\"Length\",\"type\":\"UM\"},\"type\":\"USO\"}",
+        "propertyNames": [
+          "Markers.MarkerMeasuredDepth"
+        ],
+        "unitOfMeasureID": "osdu:reference-data--UnitOfMeasure:m:"
+      }
+    ]
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "Markers": [
+        {
+          "MarkerMeasuredDepth": 479.0,
+          "MarkerName": "NAUST FM"
+        },
+        {
+          "MarkerMeasuredDepth": 1437.0,
+          "MarkerName": "KAI FM"
+        },
+        {
+          "MarkerMeasuredDepth": 1918.0,
+          "MarkerName": "BRYGGE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2011.0,
+          "MarkerName": "TARE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2054.0,
+          "MarkerName": "TANG FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2116.0,
+          "MarkerName": "SPRINGAR FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2255.0,
+          "MarkerName": "NISE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2633.0,
+          "MarkerName": "KVITNOS FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2924.0,
+          "MarkerName": "LYSING FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2994.0,
+          "MarkerName": "LANGE FM"
+        }
+      ],
+      "Name": "6507/4-4 S formation tops",
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)",
+      "WellboreID": "osdu:master-data--Wellbore:WLB-10012:"
+    },
+    "id": "osdu:work-product-component--WellboreMarkerSet:WLB-10012:",
+    "kind": "osdu:wks:work-product-component--WellboreMarkerSet:1.5.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    },
+    "meta": [
+      {
+        "kind": "Unit",
+        "name": "m",
+        "persistableReference": "{\"scaleOffset\":{\"scale\":1.0,\"offset\":0.0},\"symbol\":\"m\",\"baseMeasurement\":{\"ancestry\":\"Length\",\"type\":\"UM\"},\"type\":\"USO\"}",
+        "propertyNames": [
+          "Markers.MarkerMeasuredDepth"
+        ],
+        "unitOfMeasureID": "osdu:reference-data--UnitOfMeasure:m:"
+      }
+    ]
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "Markers": [
+        {
+          "MarkerMeasuredDepth": 479.0,
+          "MarkerName": "NAUST FM"
+        },
+        {
+          "MarkerMeasuredDepth": 1437.0,
+          "MarkerName": "KAI FM"
+        },
+        {
+          "MarkerMeasuredDepth": 1937.0,
+          "MarkerName": "BRYGGE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2032.0,
+          "MarkerName": "TARE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2076.0,
+          "MarkerName": "TANG FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2143.0,
+          "MarkerName": "SPRINGAR FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2297.0,
+          "MarkerName": "NISE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2675.0,
+          "MarkerName": "KVITNOS FM"
+        }
+      ],
+      "Name": "6507/4-4 A formation tops",
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)",
+      "WellboreID": "osdu:master-data--Wellbore:WLB-10014:"
+    },
+    "id": "osdu:work-product-component--WellboreMarkerSet:WLB-10014:",
+    "kind": "osdu:wks:work-product-component--WellboreMarkerSet:1.5.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    },
+    "meta": [
+      {
+        "kind": "Unit",
+        "name": "m",
+        "persistableReference": "{\"scaleOffset\":{\"scale\":1.0,\"offset\":0.0},\"symbol\":\"m\",\"baseMeasurement\":{\"ancestry\":\"Length\",\"type\":\"UM\"},\"type\":\"USO\"}",
+        "propertyNames": [
+          "Markers.MarkerMeasuredDepth"
+        ],
+        "unitOfMeasureID": "osdu:reference-data--UnitOfMeasure:m:"
+      }
+    ]
+  },
+  {
+    "acl": {
+      "owners": [
+        "data.default.owners@example.org"
+      ],
+      "viewers": [
+        "data.default.viewers@example.org"
+      ]
+    },
+    "data": {
+      "Markers": [
+        {
+          "MarkerMeasuredDepth": 367.0,
+          "MarkerName": "UTSIRA FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2035.0,
+          "MarkerName": "FRIGG FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2237.0,
+          "MarkerName": "INTRA BALDER FM SS"
+        },
+        {
+          "MarkerMeasuredDepth": 2332.0,
+          "MarkerName": "BALDER FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2373.0,
+          "MarkerName": "SELE FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2402.0,
+          "MarkerName": "HERMOD FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2420.0,
+          "MarkerName": "LISTA FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2452.0,
+          "MarkerName": "HEIMDAL FM"
+        },
+        {
+          "MarkerMeasuredDepth": 2757.0,
+          "MarkerName": "JORSALFARE FM"
+        }
+      ],
+      "Name": "25/1-9 formation tops",
+      "Source": "Norwegian Offshore Directorate FactPages (NLOD 2.0)",
+      "WellboreID": "osdu:master-data--Wellbore:WLB-1001:"
+    },
+    "id": "osdu:work-product-component--WellboreMarkerSet:WLB-1001:",
+    "kind": "osdu:wks:work-product-component--WellboreMarkerSet:1.5.0",
+    "legal": {
+      "legaltags": [
+        "osdu-nlod-2-0-placeholder"
+      ],
+      "otherRelevantDataCountries": [
+        "NO"
+      ],
+      "status": "compliant"
+    },
+    "meta": [
+      {
+        "kind": "Unit",
+        "name": "m",
+        "persistableReference": "{\"scaleOffset\":{\"scale\":1.0,\"offset\":0.0},\"symbol\":\"m\",\"baseMeasurement\":{\"ancestry\":\"Length\",\"type\":\"UM\"},\"type\":\"USO\"}",
+        "propertyNames": [
+          "Markers.MarkerMeasuredDepth"
+        ],
+        "unitOfMeasureID": "osdu:reference-data--UnitOfMeasure:m:"
+      }
+    ]
+  }
+]

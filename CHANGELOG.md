@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.0] - 2026-11-30
+
+### Added
+
+- Small OSDU export: 99 Organisation, 2,015 Wellbore and 2,015 WellboreMarkerSet records, validated offline against pinned schemas v0.30.1 with `jsonschema==4.23.0`; a sample of five wellbores with linked operators and marker sets, mapping notes and an unmappable-fields list.
+
+### Fixed
+
+- Coordinate datum wording: FactPages coordinates are ED50, not WGS84; Q7/Q8 treat them as WGS 84 for geodesic distance.
+
 ## [0.4.0] - 2026-11-30
 
 ### Added
@@ -52,6 +62,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 - Domain-truth documentation.
 
+[0.5.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.5.0
 [0.4.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.4.0
 [0.3.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.3.0
 [0.2.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.2.0
