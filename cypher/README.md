@@ -1,5 +1,7 @@
 # cypher/
 
+> Plain-English version for non-technical readers: [docs/plain/queries.md](../docs/plain/queries.md)
+
 This directory contains all Cypher query scripts for the GeoKnowledgeGraph project.
 
 ## Files

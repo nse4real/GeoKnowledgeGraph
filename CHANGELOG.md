@@ -1,5 +1,7 @@
 # Changelog
 
+> Plain-English version for non-technical readers: [docs/plain/changelog.md](docs/plain/changelog.md)
+
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [1.1.0] - 2026-11-30

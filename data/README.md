@@ -1,5 +1,7 @@
 # data/
 
+> Plain-English version for non-technical readers: [docs/plain/data.md](../docs/plain/data.md)
+
 ## Real data (default): Norwegian Continental Shelf
 
 Source: [Norwegian Offshore Directorate FactPages](https://factpages.sodir.no), published under the
