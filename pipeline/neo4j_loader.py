@@ -38,6 +38,8 @@ from typing import Any, Generator, Iterable, Optional
 from neo4j import GraphDatabase, Session, Driver
 from neo4j.exceptions import Neo4jError, ServiceUnavailable
 
+from fetch_sodir_data import SOURCE_ID, ed50_to_wgs84
+
 
 # ---------------------------------------------------------------------------
 # Logging configuration
@@ -228,6 +230,8 @@ SET w += {
   waterDepthM    : CASE row.waterDepthM WHEN '' THEN null ELSE toFloat(row.waterDepthM) END,
   latitude       : CASE row.latitude WHEN '' THEN null ELSE toFloat(row.latitude) END,
   longitude      : CASE row.longitude WHEN '' THEN null ELSE toFloat(row.longitude) END,
+  latitudeWgs84  : row.latitudeWgs84,
+  longitudeWgs84 : row.longitudeWgs84,
   basin          : row.basin,
   blockId        : row.blockId,
   confidential   : toBoolean(row.confidential),
@@ -847,6 +851,16 @@ class Neo4jLoader:
         Expects date columns (spud_date, completion_date) as ISO-8601 strings or empty.
         """
         rows = self._read_csv(csv_path, _WELL_COLUMN_MAP)
+        for row in rows:
+            # Only curated SODIR coordinates have the verified ED50 datum.
+            # Null removes derived properties if a synthetic well is reloaded.
+            row["latitudeWgs84"] = row["longitudeWgs84"] = None
+            if row["sourceId"] == SOURCE_ID:
+                if row["latitude"] is None or row["longitude"] is None:
+                    raise ValueError("SODIR well coordinates must not be blank")
+                row["latitudeWgs84"], row["longitudeWgs84"] = ed50_to_wgs84(
+                    float(row["latitude"]), float(row["longitude"])
+                )
         return self._execute_batch(_CYPHER_MERGE_WELL, rows, "Well")
 
     def load_formations(self, csv_path: Path) -> int:

@@ -78,6 +78,30 @@ def check_pairs(session, pairs) -> int:
     return failures
 
 
+def check_unknown_names(session) -> int:
+    """Check Neo4j's three unknown-name diagnostics and one clean query live."""
+    prefix = "Neo.ClientNotification.Statement."
+    probes = [
+        ("MATCH (w:Wellbore) RETURN count(w)", "UnknownLabelWarning"),
+        ("MATCH (:Well)-[r:GEOKG_UNKNOWN_RELATIONSHIP]->() RETURN count(r)",
+         "UnknownRelationshipTypeWarning"),
+        ("MATCH (w:Well) RETURN count(w.geokgUnknownProperty)", "UnknownPropertyKeyWarning"),
+        ("MATCH (w:Well) RETURN count(w)", None),
+    ]
+    failures = 0
+    for cypher, kind in probes:
+        expected = {prefix + kind} if kind else set()
+        result = run_guarded(session, cypher)
+        codes = {note["code"] for note in result["warnings"]}
+        label = kind or "clean query"
+        if codes == expected:
+            print(f"PASS unknown-name diagnostics: {label}")
+        else:
+            print(f"FAIL unknown-name diagnostics: {label}: {sorted(codes)}")
+            failures += 1
+    return failures
+
+
 def write_pairs(session, pairs) -> None:
     """Regenerate answers (and model_pass where model Cypher exists) for review."""
     for pair in pairs:
@@ -130,13 +154,14 @@ def main() -> int:
     with GraphDatabase.driver(
         os.environ["NEO4J_URI"],
         auth=(os.environ["NEO4J_USER"], os.environ["NEO4J_PASSWORD"]),
-        notifications_min_severity="OFF",
+        notifications_min_severity="WARNING",
     ) as driver:
         with driver.session(
             database=os.environ.get("NEO4J_DATABASE", "neo4j"),
             default_access_mode=READ_ACCESS,
         ) as session:
             failures = check_guards(session)
+            failures += check_unknown_names(session)
             if failures:
                 return 1
             if args.write:

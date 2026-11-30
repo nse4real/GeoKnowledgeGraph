@@ -3,7 +3,7 @@
     "name": "GPT-6.1 Sol (OpenAI, via Codex CLI)",
     "method": "One shot per question, no retries, no database access. The model saw only the get_schema text (schema/graph_schema.md plus the query-file header notes) and the question text; no answers, catalogue Cypher or snapshot.",
     "date": "2026-11-30",
-    "scoring_note": "First scoring 43/52. Before rescoring, ten pairs were corrected for answer shape only: E02, E27 and E33 expected more columns than the question asks for; E05 expected one row of five names instead of five rows; the Q7/Q8 lists E17, E19, E20, E22, E23 and E24 became unordered because ties on the rounded distance are undefined (the distances still have to match). No model Cypher was changed. Rescored 50/52."
+    "scoring_note": "First scoring 43/52. Before rescoring, ten pairs were corrected for answer shape only: E02, E27 and E33 expected more columns than the question asks for; E05 expected one row of five names instead of five rows; the Q7/Q8 lists E17, E19, E20, E22, E23 and E24 became unordered because ties on the rounded distance are undefined (the distances still have to match). No model Cypher was changed. Rescored 50/52. Replayed against v1.1.0 data (Q7/Q8 on WGS 84 properties converted from ED50): 50/52, unchanged; the recorded Cypher still reads the ED50 properties."
   },
   "pairs": [
     {

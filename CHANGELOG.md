@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] - 2026-11-30
+
+### Fixed
+
+- Q7/Q8 use approximate WGS 84 properties derived in the real SODIR loader from ED50 with EPSG:1612/1613; original coordinates and CSV columns are retained. The transform now validates source datums, including the two documented parent-coordinate exceptions. Survey outline containment remains on ED50.
+- Q7/Q8 snapshot changes: none. Every rounded distance (0.1 km) and every row is identical after the conversion, because neighbouring wells shift by almost the same 39–117 m vector. The recorded model Cypher replays at 50/52 against the new data.
+
+### Added
+
+- Small repository glossary appended by `get_schema`, linking demonstrated business ambiguities and the eight Q14 checks to catalogue queries.
+- Neo4j unknown-name warnings from the existing EXPLAIN probe (label, relationship type and property key); queries still run. Offline tests and live verification probes cover these diagnostics.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added
@@ -70,6 +82,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 - Domain-truth documentation.
 
+[1.1.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v1.1.0
 [1.0.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v1.0.0
 [0.5.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.5.0
 [0.4.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.4.0

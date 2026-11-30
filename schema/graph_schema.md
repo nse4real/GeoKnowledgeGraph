@@ -84,7 +84,8 @@ Exploration wellbores that were drilled, have a total depth, a known licence and
 | `content` | string | yes | Well result: `OIL`, `GAS`, `OIL/GAS`, `GAS/CONDENSATE`, `DRY`, `SHOWS`… |
 | `spudDate`, `completionDate` | date | yes | |
 | `tdM`, `waterDepthM` | float | yes | Total depth and water depth, metres |
-| `latitude`, `longitude` | float | yes | ED50 geographic decimal degrees (FactPages wlbGeodeticDatum); Q7/Q8 treat them as WGS 84 for distance, a shift of roughly 100 m |
+| `latitude`, `longitude` | float | yes | Original ED50 geographic decimal degrees (FactPages wlbGeodeticDatum); retained for Q14, outline containment and OSDU export |
+| `latitudeWgs84`, `longitudeWgs84` | float | real SODIR only | Loader-derived approximate WGS 84 decimal degrees for Q7/Q8; see coordinate datum below |
 | `basin`, `blockId` | string | yes | Keys copied from the hierarchy, for fast filtering |
 | `confidential` | boolean | yes | True when the release date is after the retrieval date |
 | `hdp` | boolean | yes | Maximum inclination ≥ 60° |
@@ -163,6 +164,25 @@ Completed 2D, 3D and 4D seismic surveys.
 | `sourceId` | string, unique | yes | `SODIR-FACTPAGES` |
 | `name`, `url`, `description` | string | yes | Licence: NLOD 2.0 |
 
+## Coordinate datum
+
+`Well.latitude`/`longitude` retain the source ED50 coordinates. Only the real SODIR
+loader derives `Well.latitudeWgs84`/`longitudeWgs84`, without changing CSV columns:
+approximate WGS 84 coordinates converted from ED50 with [EPSG:1612](https://epsg.io/1612)
+(north of 62°N) / [EPSG:1613](https://epsg.io/1613) (south), operation accuracy about
+1 m; distances use [Neo4j's spherical point.distance](https://neo4j.com/docs/cypher-manual/5/functions/spatial/).
+The operation is selected by ED50 latitude; exact 62.0 uses EPSG:1612. The
+conversion assumes zero ellipsoidal height and uses International 1924 geodetic
+coordinates, ECEF, Position Vector Helmert and WGS 84 geodetic coordinates.
+Nominal operation accuracy does not establish source-position accuracy.
+Synthetic wells receive no derived WGS 84 properties. Q7/Q8 use the derived
+properties; Q14 and OSDU export retain the originals.
+
+The transform requires ED50 for loaded wells. Blank datums on `30/9-19 A` and
+`34/7-29 SR` are inferred only when their coordinates exactly equal those of their
+ED50 parents `30/9-19` and `34/7-29 S`, respectively; that evidence is checked on
+refresh. Any other unexpected or missing datum fails.
+
 ## Relationships
 
 | Relationship | Properties | Count (real) | Built from |
@@ -199,7 +219,9 @@ Refreshes require a fresh database: changed `PART_OF` and `OPERATED_BY` edges ar
 Q18's discovery count and earliest year cover loaded register entries only.
 
 `WITHIN_SURVEY_OUTLINE` links a well's surface longitude/latitude to a survey's net acquisition
-area, excluding turning area. The transform uses a planar test on lon/lat with straight segments
+area, excluding turning area. Outlines and raw well coordinates are both ED50
+([FactMaps layer 4008, wkid 4230](https://factmaps.sodir.no/api/rest/services/DataService/Data/MapServer/4008)),
+so `WITHIN_SURVEY_OUTLINE` stays on ED50. The transform uses a planar test on lon/lat with straight segments
 between FactPages vertices; switch to a geodesic library if outlines with long edges appear.
 Outer edges/vertices and hole boundaries count as inside; strict hole interiors count as outside.
 No geometry or timing properties are stored in Neo4j. Q19 computes before/same/after spud year
