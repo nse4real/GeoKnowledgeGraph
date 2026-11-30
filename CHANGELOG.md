@@ -2,11 +2,17 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.4.0] - 2026-11-30
 
 ### Added
 
 - [Findings page](docs/FINDINGS.md) generated from the reviewed query snapshot, with a standard-library renderer and a unit drift test, plus two Neo4j Browser screenshots and a short animation.
+
+### Changed
+
+- Q5 and Q20 return the area name (e.g. "North Sea") instead of the basin id, like the other queries.
+- Q12's area column is renamed `reportedAreaKm2`; it always summed reported area over all survey types.
+- CI runs on pushes to `main` and on pull requests, so a PR push runs once instead of twice.
 
 ## [0.3.0] - 2026-11-29
 
@@ -46,6 +52,7 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 - Domain-truth documentation.
 
+[0.4.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.4.0
 [0.3.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.3.0
 [0.2.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.2.0
 [0.1.0]: https://github.com/nse4real/GeoKnowledgeGraph/releases/tag/v0.1.0

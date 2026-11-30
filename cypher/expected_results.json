@@ -574,7 +574,7 @@
     ],
     "rows": [
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 123.0,
         "deepest": 1400.0,
         "formation": "NAUST FM",
@@ -583,7 +583,7 @@
         "wells": 32
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 113.0,
         "deepest": 3362.0,
         "formation": "UNDIFFERENTIATED",
@@ -592,7 +592,7 @@
         "wells": 37
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 520.0,
         "deepest": 3091.0,
         "formation": "TORSK FM",
@@ -601,7 +601,7 @@
         "wells": 106
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 481.0,
         "deepest": 2815.0,
         "formation": "KOLMULE FM",
@@ -610,7 +610,7 @@
         "wells": 141
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 41.0,
         "deepest": 1443.0,
         "formation": "KVITING FM",
@@ -619,7 +619,7 @@
         "wells": 32
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 182.0,
         "deepest": 3752.0,
         "formation": "KVEITE FM",
@@ -628,7 +628,7 @@
         "wells": 34
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 630.0,
         "deepest": 3145.0,
         "formation": "SNADD FM",
@@ -637,7 +637,7 @@
         "wells": 112
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 137.0,
         "deepest": 3283.0,
         "formation": "FRUHOLMEN FM",
@@ -646,7 +646,7 @@
         "wells": 118
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 79.0,
         "deepest": 3472.0,
         "formation": "HEKKINGEN FM",
@@ -655,7 +655,7 @@
         "wells": 118
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 33.0,
         "deepest": 4328.0,
         "formation": "FUGLEN FM",
@@ -664,7 +664,7 @@
         "wells": 108
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 84.0,
         "deepest": 2953.0,
         "formation": "KNURR FM",
@@ -673,7 +673,7 @@
         "wells": 109
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 172.0,
         "deepest": 2715.0,
         "formation": "KOLJE FM",
@@ -682,7 +682,7 @@
         "wells": 93
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 71.0,
         "deepest": 4521.0,
         "formation": "STØ FM",
@@ -691,7 +691,7 @@
         "wells": 108
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 298.0,
         "deepest": 3962.0,
         "formation": "KOBBE FM",
@@ -700,7 +700,7 @@
         "wells": 65
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 88.0,
         "deepest": 3448.0,
         "formation": "NORDMELA FM",
@@ -709,7 +709,7 @@
         "wells": 86
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 81.0,
         "deepest": 3143.0,
         "formation": "TUBÅEN FM",
@@ -718,7 +718,7 @@
         "wells": 78
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 416.0,
         "deepest": 4361.0,
         "formation": "ØRN FM",
@@ -727,7 +727,7 @@
         "wells": 23
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 239.0,
         "deepest": 4245.0,
         "formation": "KLAPPMYSS FM",
@@ -736,7 +736,7 @@
         "wells": 46
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 138.0,
         "deepest": 4956.0,
         "formation": "RØYE FM",
@@ -745,7 +745,7 @@
         "wells": 23
       },
       {
-        "area": "NCS-BARENTS-SEA",
+        "area": "Barents Sea",
         "avgThickness_m": 473.0,
         "deepest": 4806.0,
         "formation": "HAVERT FM",
@@ -754,7 +754,7 @@
         "wells": 34
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 436.0,
         "deepest": 613.0,
         "formation": "NAUST FM",
@@ -763,7 +763,7 @@
         "wells": 39
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 172.0,
         "deepest": 1470.0,
         "formation": "UTSIRA FM",
@@ -772,7 +772,7 @@
         "wells": 919
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 188.0,
         "deepest": 2225.0,
         "formation": "SKADE FM",
@@ -781,7 +781,7 @@
         "wells": 399
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 334.0,
         "deepest": 4486.0,
         "formation": "UNDIFFERENTIATED",
@@ -790,7 +790,7 @@
         "wells": 352
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 286.0,
         "deepest": 7256.0,
         "formation": "NO FORMAL NAME",
@@ -799,7 +799,7 @@
         "wells": 627
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 167.0,
         "deepest": 3011.0,
         "formation": "GRID FM",
@@ -808,7 +808,7 @@
         "wells": 330
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 137.0,
         "deepest": 4131.0,
         "formation": "SOGNEFJORD FM",
@@ -817,7 +817,7 @@
         "wells": 102
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 70.0,
         "deepest": 3376.0,
         "formation": "KROSSFJORD FM",
@@ -826,7 +826,7 @@
         "wells": 50
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 269.0,
         "deepest": 2373.0,
         "formation": "FRIGG FM",
@@ -835,7 +835,7 @@
         "wells": 103
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 50.0,
         "deepest": 4253.0,
         "formation": "BALDER FM",
@@ -844,7 +844,7 @@
         "wells": 1348
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 213.0,
         "deepest": 3340.0,
         "formation": "JORSALFARE FM",
@@ -853,7 +853,7 @@
         "wells": 361
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 107.0,
         "deepest": 4568.0,
         "formation": "LISTA FM",
@@ -862,7 +862,7 @@
         "wells": 1302
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 50.0,
         "deepest": 4392.0,
         "formation": "SELE FM",
@@ -871,7 +871,7 @@
         "wells": 1152
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 123.0,
         "deepest": 5209.0,
         "formation": "FENSFJORD FM",
@@ -880,7 +880,7 @@
         "wells": 95
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 74.0,
         "deepest": 4762.0,
         "formation": "FLEKKEFJORD FM",
@@ -889,7 +889,7 @@
         "wells": 51
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 30.0,
         "deepest": 2583.0,
         "formation": "INTRA BALDER FM SS",
@@ -898,7 +898,7 @@
         "wells": 52
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 231.0,
         "deepest": 4995.0,
         "formation": "SAUDA FM",
@@ -907,7 +907,7 @@
         "wells": 49
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 76.0,
         "deepest": 2925.0,
         "formation": "HERMOD FM",
@@ -916,7 +916,7 @@
         "wells": 118
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 159.0,
         "deepest": 3771.0,
         "formation": "HEIMDAL FM",
@@ -925,7 +925,7 @@
         "wells": 253
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 35.0,
         "deepest": 4916.0,
         "formation": "VÅLE FM",
@@ -934,7 +934,7 @@
         "wells": 788
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 565.0,
         "deepest": 7126.0,
         "formation": "KYRRE FM",
@@ -943,7 +943,7 @@
         "wells": 407
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 58.0,
         "deepest": 5689.0,
         "formation": "TAU FM",
@@ -952,7 +952,7 @@
         "wells": 47
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 66.0,
         "deepest": 5769.0,
         "formation": "EGERSUND FM",
@@ -961,7 +961,7 @@
         "wells": 42
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 153.0,
         "deepest": 3160.0,
         "formation": "HARDRÅDE FM",
@@ -970,7 +970,7 @@
         "wells": 124
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 42.0,
         "deepest": 4704.0,
         "formation": "INTRA DRAUPNE FM SS",
@@ -979,7 +979,7 @@
         "wells": 92
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 75.0,
         "deepest": 3352.0,
         "formation": "TY FM",
@@ -988,7 +988,7 @@
         "wells": 144
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 73.0,
         "deepest": 5823.0,
         "formation": "SANDNES FM",
@@ -997,7 +997,7 @@
         "wells": 57
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 78.0,
         "deepest": 4895.0,
         "formation": "JOHANSEN FM",
@@ -1006,7 +1006,7 @@
         "wells": 40
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 57.0,
         "deepest": 4955.0,
         "formation": "EKOFISK FM",
@@ -1015,7 +1015,7 @@
         "wells": 533
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 192.0,
         "deepest": 5180.0,
         "formation": "TOR FM",
@@ -1024,7 +1024,7 @@
         "wells": 523
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 44.0,
         "deepest": 3449.0,
         "formation": "MAUREEN FM",
@@ -1033,7 +1033,7 @@
         "wells": 55
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 192.0,
         "deepest": 5598.0,
         "formation": "HOD FM",
@@ -1042,7 +1042,7 @@
         "wells": 446
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 11.0,
         "deepest": 6525.0,
         "formation": "MIME FM",
@@ -1051,7 +1051,7 @@
         "wells": 117
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 150.0,
         "deepest": 3805.0,
         "formation": "AGAT FM",
@@ -1060,7 +1060,7 @@
         "wells": 22
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 9.0,
         "deepest": 5820.0,
         "formation": "BROOM FM",
@@ -1069,7 +1069,7 @@
         "wells": 42
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 104.0,
         "deepest": 6414.0,
         "formation": "ÅSGARD FM",
@@ -1078,7 +1078,7 @@
         "wells": 528
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 156.0,
         "deepest": 5818.0,
         "formation": "SKAGERRAK FM",
@@ -1087,7 +1087,7 @@
         "wells": 220
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 67.0,
         "deepest": 7486.0,
         "formation": "DRAUPNE FM",
@@ -1096,7 +1096,7 @@
         "wells": 576
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 42.0,
         "deepest": 6260.0,
         "formation": "SOLA FM",
@@ -1105,7 +1105,7 @@
         "wells": 400
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 55.0,
         "deepest": 6208.0,
         "formation": "RØDBY FM",
@@ -1114,7 +1114,7 @@
         "wells": 593
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 81.0,
         "deepest": 3516.0,
         "formation": "FORTIES FM",
@@ -1123,7 +1123,7 @@
         "wells": 34
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 68.0,
         "deepest": 6626.0,
         "formation": "INTRA HEATHER FM SS",
@@ -1132,7 +1132,7 @@
         "wells": 74
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 51.0,
         "deepest": 4691.0,
         "formation": "NANSEN FM",
@@ -1141,7 +1141,7 @@
         "wells": 56
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 93.0,
         "deepest": 7496.0,
         "formation": "HEATHER FM",
@@ -1150,7 +1150,7 @@
         "wells": 596
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 3.0,
         "deepest": 5397.0,
         "formation": "KUPFERSCHIEFER FM",
@@ -1159,7 +1159,7 @@
         "wells": 25
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 73.0,
         "deepest": 7274.0,
         "formation": "RAUDE FM",
@@ -1168,7 +1168,7 @@
         "wells": 33
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 96.0,
         "deepest": 5978.0,
         "formation": "SVARTE FM",
@@ -1177,7 +1177,7 @@
         "wells": 263
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 55.0,
         "deepest": 4640.0,
         "formation": "VIDAR FM",
@@ -1186,7 +1186,7 @@
         "wells": 54
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 281.0,
         "deepest": 7390.0,
         "formation": "LUNDE FM",
@@ -1195,7 +1195,7 @@
         "wells": 98
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 29.0,
         "deepest": 7291.0,
         "formation": "ETIVE FM",
@@ -1204,7 +1204,7 @@
         "wells": 242
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 99.0,
         "deepest": 7490.0,
         "formation": "AMUNDSEN FM",
@@ -1213,7 +1213,7 @@
         "wells": 246
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 90.0,
         "deepest": 7370.0,
         "formation": "DRAKE FM",
@@ -1222,7 +1222,7 @@
         "wells": 352
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 204.0,
         "deepest": 5300.0,
         "formation": "TRYGGVASON FM",
@@ -1231,7 +1231,7 @@
         "wells": 240
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 96.0,
         "deepest": 7720.0,
         "formation": "NESS FM",
@@ -1240,7 +1240,7 @@
         "wells": 291
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 26.0,
         "deepest": 5852.0,
         "formation": "BLODØKS FM",
@@ -1249,7 +1249,7 @@
         "wells": 385
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 107.0,
         "deepest": 5912.0,
         "formation": "EIRIKSSON FM",
@@ -1258,7 +1258,7 @@
         "wells": 58
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 156.0,
         "deepest": 5537.0,
         "formation": "SMITH BANK FM",
@@ -1267,7 +1267,7 @@
         "wells": 114
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 79.0,
         "deepest": 7851.0,
         "formation": "TARBERT FM",
@@ -1276,7 +1276,7 @@
         "wells": 230
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 72.0,
         "deepest": 7426.0,
         "formation": "COOK FM",
@@ -1285,7 +1285,7 @@
         "wells": 255
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 53.0,
         "deepest": 7070.0,
         "formation": "OSEBERG FM",
@@ -1294,7 +1294,7 @@
         "wells": 72
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 48.0,
         "deepest": 7307.0,
         "formation": "RANNOCH FM",
@@ -1303,7 +1303,7 @@
         "wells": 231
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 74.0,
         "deepest": 5029.0,
         "formation": "HUGIN FM",
@@ -1312,7 +1312,7 @@
         "wells": 144
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 52.0,
         "deepest": 5592.0,
         "formation": "BURTON FM",
@@ -1321,7 +1321,7 @@
         "wells": 137
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 102.0,
         "deepest": 6036.0,
         "formation": "BRYNE FM",
@@ -1330,7 +1330,7 @@
         "wells": 89
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 54.0,
         "deepest": 5729.0,
         "formation": "HIDRA FM",
@@ -1339,7 +1339,7 @@
         "wells": 165
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 36.0,
         "deepest": 5785.0,
         "formation": "TUXEN FM",
@@ -1348,7 +1348,7 @@
         "wells": 85
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 88.0,
         "deepest": 5120.0,
         "formation": "SLEIPNER FM",
@@ -1357,7 +1357,7 @@
         "wells": 117
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 39.0,
         "deepest": 5947.0,
         "formation": "MANDAL FM",
@@ -1366,7 +1366,7 @@
         "wells": 123
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 96.0,
         "deepest": 6022.0,
         "formation": "ULA FM",
@@ -1375,7 +1375,7 @@
         "wells": 74
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 192.0,
         "deepest": 5927.0,
         "formation": "FARSUND FM",
@@ -1384,7 +1384,7 @@
         "wells": 110
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "avgThickness_m": 208.0,
         "deepest": 5752.0,
         "formation": "HAUGESUND FM",
@@ -1393,7 +1393,7 @@
         "wells": 47
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 840.0,
         "deepest": 1746.0,
         "formation": "NAUST FM",
@@ -1402,7 +1402,7 @@
         "wells": 351
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 291.0,
         "deepest": 2463.0,
         "formation": "KAI FM",
@@ -1411,7 +1411,7 @@
         "wells": 339
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 264.0,
         "deepest": 4231.0,
         "formation": "UNDIFFERENTIATED",
@@ -1420,7 +1420,7 @@
         "wells": 24
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 350.0,
         "deepest": 2582.0,
         "formation": "BRYGGE FM",
@@ -1429,7 +1429,7 @@
         "wells": 367
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 83.0,
         "deepest": 3223.0,
         "formation": "TARE FM",
@@ -1438,7 +1438,7 @@
         "wells": 374
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 118.0,
         "deepest": 3395.0,
         "formation": "TANG FM",
@@ -1447,7 +1447,7 @@
         "wells": 362
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 187.0,
         "deepest": 4080.0,
         "formation": "SPRINGAR FM",
@@ -1456,7 +1456,7 @@
         "wells": 294
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 42.0,
         "deepest": 4053.0,
         "formation": "ROGN FM",
@@ -1465,7 +1465,7 @@
         "wells": 29
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 268.0,
         "deepest": 4866.0,
         "formation": "NISE FM",
@@ -1474,7 +1474,7 @@
         "wells": 256
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 139.0,
         "deepest": 4124.0,
         "formation": "INTRA MELKE FM SS",
@@ -1483,7 +1483,7 @@
         "wells": 23
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 89.0,
         "deepest": 2989.0,
         "formation": "EGGA FM (INFORMAL)",
@@ -1492,7 +1492,7 @@
         "wells": 23
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 380.0,
         "deepest": 4426.0,
         "formation": "KVITNOS FM",
@@ -1501,7 +1501,7 @@
         "wells": 217
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 204.0,
         "deepest": 5711.0,
         "formation": "ÅRE FM",
@@ -1510,7 +1510,7 @@
         "wells": 186
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 465.0,
         "deepest": 4772.0,
         "formation": "LANGE FM",
@@ -1519,7 +1519,7 @@
         "wells": 235
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 82.0,
         "deepest": 4676.0,
         "formation": "LYSING FM",
@@ -1528,7 +1528,7 @@
         "wells": 157
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 35.0,
         "deepest": 4901.0,
         "formation": "SPEKK FM",
@@ -1537,7 +1537,7 @@
         "wells": 221
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 123.0,
         "deepest": 4446.0,
         "formation": "NO FORMAL NAME",
@@ -1546,7 +1546,7 @@
         "wells": 77
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 136.0,
         "deepest": 5238.0,
         "formation": "MELKE FM",
@@ -1555,7 +1555,7 @@
         "wells": 212
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 134.0,
         "deepest": 5552.0,
         "formation": "TILJE FM",
@@ -1564,7 +1564,7 @@
         "wells": 205
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 48.0,
         "deepest": 5334.0,
         "formation": "LYR FM",
@@ -1573,7 +1573,7 @@
         "wells": 166
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 35.0,
         "deepest": 5440.0,
         "formation": "NOT FM",
@@ -1582,7 +1582,7 @@
         "wells": 215
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 65.0,
         "deepest": 5481.0,
         "formation": "ILE FM",
@@ -1591,7 +1591,7 @@
         "wells": 200
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 64.0,
         "deepest": 5577.0,
         "formation": "ROR FM",
@@ -1600,7 +1600,7 @@
         "wells": 194
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 69.0,
         "deepest": 5305.0,
         "formation": "GARN FM",
@@ -1609,7 +1609,7 @@
         "wells": 178
       },
       {
-        "area": "NCS-NORWEGIAN-SEA",
+        "area": "Norwegian Sea",
         "avgThickness_m": 58.0,
         "deepest": 5468.0,
         "formation": "TOFTE FM",
@@ -2258,314 +2258,314 @@
       "surveyType",
       "decade",
       "surveys",
-      "reported3dKm2"
+      "reportedAreaKm2"
     ],
     "rows": [
       {
         "area": "Barents Sea",
         "decade": 1970,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 33
       },
       {
         "area": "Barents Sea",
         "decade": 1980,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 198
       },
       {
         "area": "Barents Sea",
         "decade": 1980,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "3D",
         "surveys": 1
       },
       {
         "area": "Barents Sea",
         "decade": 1990,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 65
       },
       {
         "area": "Barents Sea",
         "decade": 1990,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "3D",
         "surveys": 13
       },
       {
         "area": "Barents Sea",
         "decade": 2000,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 52
       },
       {
         "area": "Barents Sea",
         "decade": 2000,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "3D",
         "surveys": 48
       },
       {
         "area": "Barents Sea",
         "decade": 2000,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "4D",
         "surveys": 2
       },
       {
         "area": "Barents Sea",
         "decade": 2010,
-        "reported3dKm2": 1180.0,
+        "reportedAreaKm2": 1180.0,
         "surveyType": "2D",
         "surveys": 39
       },
       {
         "area": "Barents Sea",
         "decade": 2010,
-        "reported3dKm2": 11292.0,
+        "reportedAreaKm2": 11292.0,
         "surveyType": "3D",
         "surveys": 76
       },
       {
         "area": "Barents Sea",
         "decade": 2010,
-        "reported3dKm2": 109.0,
+        "reportedAreaKm2": 109.0,
         "surveyType": "4D",
         "surveys": 4
       },
       {
         "area": "Barents Sea",
         "decade": 2020,
-        "reported3dKm2": 10623.0,
+        "reportedAreaKm2": 10623.0,
         "surveyType": "3D",
         "surveys": 7
       },
       {
         "area": "Barents Sea",
         "decade": 2020,
-        "reported3dKm2": 2744.0,
+        "reportedAreaKm2": 2744.0,
         "surveyType": "4D",
         "surveys": 5
       },
       {
         "area": "North Sea",
         "decade": 1960,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 9
       },
       {
         "area": "North Sea",
         "decade": 1970,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 244
       },
       {
         "area": "North Sea",
         "decade": 1970,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "3D",
         "surveys": 3
       },
       {
         "area": "North Sea",
         "decade": 1980,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 478
       },
       {
         "area": "North Sea",
         "decade": 1980,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "3D",
         "surveys": 46
       },
       {
         "area": "North Sea",
         "decade": 1990,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 207
       },
       {
         "area": "North Sea",
         "decade": 1990,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "3D",
         "surveys": 157
       },
       {
         "area": "North Sea",
         "decade": 2000,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 80
       },
       {
         "area": "North Sea",
         "decade": 2000,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "3D",
         "surveys": 194
       },
       {
         "area": "North Sea",
         "decade": 2000,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "4D",
         "surveys": 13
       },
       {
         "area": "North Sea",
         "decade": 2010,
-        "reported3dKm2": 185.0,
+        "reportedAreaKm2": 185.0,
         "surveyType": "2D",
         "surveys": 17
       },
       {
         "area": "North Sea",
         "decade": 2010,
-        "reported3dKm2": 13034.0,
+        "reportedAreaKm2": 13034.0,
         "surveyType": "3D",
         "surveys": 90
       },
       {
         "area": "North Sea",
         "decade": 2010,
-        "reported3dKm2": 8696.0,
+        "reportedAreaKm2": 8696.0,
         "surveyType": "4D",
         "surveys": 105
       },
       {
         "area": "North Sea",
         "decade": 2020,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 2
       },
       {
         "area": "North Sea",
         "decade": 2020,
-        "reported3dKm2": 43189.0,
+        "reportedAreaKm2": 43189.0,
         "surveyType": "3D",
         "surveys": 27
       },
       {
         "area": "North Sea",
         "decade": 2020,
-        "reported3dKm2": 19086.0,
+        "reportedAreaKm2": 19086.0,
         "surveyType": "4D",
         "surveys": 84
       },
       {
         "area": "Norwegian Sea",
         "decade": 1960,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 1
       },
       {
         "area": "Norwegian Sea",
         "decade": 1970,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 50
       },
       {
         "area": "Norwegian Sea",
         "decade": 1980,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 192
       },
       {
         "area": "Norwegian Sea",
         "decade": 1980,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "3D",
         "surveys": 8
       },
       {
         "area": "Norwegian Sea",
         "decade": 1990,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 189
       },
       {
         "area": "Norwegian Sea",
         "decade": 1990,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "3D",
         "surveys": 67
       },
       {
         "area": "Norwegian Sea",
         "decade": 2000,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 122
       },
       {
         "area": "Norwegian Sea",
         "decade": 2000,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "3D",
         "surveys": 125
       },
       {
         "area": "Norwegian Sea",
         "decade": 2000,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "4D",
         "surveys": 2
       },
       {
         "area": "Norwegian Sea",
         "decade": 2010,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 27
       },
       {
         "area": "Norwegian Sea",
         "decade": 2010,
-        "reported3dKm2": 30637.0,
+        "reportedAreaKm2": 30637.0,
         "surveyType": "3D",
         "surveys": 55
       },
       {
         "area": "Norwegian Sea",
         "decade": 2010,
-        "reported3dKm2": 1431.0,
+        "reportedAreaKm2": 1431.0,
         "surveyType": "4D",
         "surveys": 15
       },
       {
         "area": "Norwegian Sea",
         "decade": 2020,
-        "reported3dKm2": 0.0,
+        "reportedAreaKm2": 0.0,
         "surveyType": "2D",
         "surveys": 1
       },
       {
         "area": "Norwegian Sea",
         "decade": 2020,
-        "reported3dKm2": 65043.0,
+        "reportedAreaKm2": 65043.0,
         "surveyType": "3D",
         "surveys": 13
       },
       {
         "area": "Norwegian Sea",
         "decade": 2020,
-        "reported3dKm2": 3619.0,
+        "reportedAreaKm2": 3619.0,
         "surveyType": "4D",
         "surveys": 13
       }
@@ -3032,105 +3032,105 @@
     ],
     "rows": [
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2009,
         "last4dYear": 2026,
         "outlines4d": 31,
         "well": "25/11-27"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2009,
         "last4dYear": 2026,
         "outlines4d": 31,
         "well": "25/11-3"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2009,
         "last4dYear": 2026,
         "outlines4d": 30,
         "well": "25/11-15"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2009,
         "last4dYear": 2026,
         "outlines4d": 30,
         "well": "25/11-21 A"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2009,
         "last4dYear": 2026,
         "outlines4d": 30,
         "well": "25/11-21 S"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2009,
         "last4dYear": 2026,
         "outlines4d": 29,
         "well": "25/8-1"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2010,
         "last4dYear": 2026,
         "outlines4d": 28,
         "well": "2/4-4"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2010,
         "last4dYear": 2026,
         "outlines4d": 28,
         "well": "2/4-5"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2010,
         "last4dYear": 2026,
         "outlines4d": 28,
         "well": "2/7-14"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2010,
         "last4dYear": 2026,
         "outlines4d": 28,
         "well": "2/7-14 R"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2010,
         "last4dYear": 2026,
         "outlines4d": 27,
         "well": "2/4-2"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2010,
         "last4dYear": 2026,
         "outlines4d": 27,
         "well": "2/4-3"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2009,
         "last4dYear": 2026,
         "outlines4d": 27,
         "well": "25/11-18"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2009,
         "last4dYear": 2026,
         "outlines4d": 27,
         "well": "25/11-22"
       },
       {
-        "area": "NCS-NORTH-SEA",
+        "area": "North Sea",
         "first4dYear": 2010,
         "last4dYear": 2026,
         "outlines4d": 26,

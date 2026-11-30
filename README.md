@@ -26,7 +26,7 @@ pwsh ./quickstart.ps1
 
 The script **resets the `geokg-quickstart` project's containers and data volume on every run**, starts Neo4j 5.26 with APOC, creates `.venv` if needed, installs `pipeline/requirements.txt`, runs unit tests, loads the committed NCS data, and compares the analytical queries with `cypher/expected_results.json`. Ports 7474 and 7687 must be free; stop any other Neo4j using them first. Airflow is optional and its parse test skips locally when it is not installed; CI runs it separately with Airflow 2.10.5.
 
-All 20 queries were verified on Neo4j 5.26 with the committed data in two fresh Quickstart runs (20/20 PASS each). Q1–Q18 results are unchanged. See [data/README.md](data/README.md) for the refreshed snapshot counts.
+All 20 queries were verified on Neo4j 5.26 with the committed data in two fresh Quickstart runs (20/20 PASS each). See [data/README.md](data/README.md) for the refreshed snapshot counts.
 
 Open [Neo4j Browser](http://localhost:7474) and sign in as `neo4j`. The script generates a password only when `NEO4J_PASSWORD` is unset. It keeps the password in `$env:NEO4J_PASSWORD` in the running shell, without printing it or writing a password file. You can set that environment variable beforehand to choose your own. On Linux/macOS, `pwsh ./quickstart.ps1` exits its child shell at completion; preset `NEO4J_PASSWORD` in the parent shell if you need to sign in afterwards.
 
@@ -102,7 +102,7 @@ The synthetic demo (`cypher/02`, `03`) uses the same labels plus illustrative `N
 
 ## Analytical queries
 
-`cypher/04_analytical_queries.cypher` holds 20 queries over the real NCS graph. All 20 were verified on Neo4j 5.26 with the committed data in two fresh Quickstart runs (20/20 PASS each); Q1–Q18 results are unchanged. Q1–Q16 run in about 3 s in total; Q1–Q14 each return in under 350 ms on a laptop. Their sample findings below come from those runs. Q17 compares discovery definitions; Q18 ranks fields by loaded register entries.
+`cypher/04_analytical_queries.cypher` holds 20 queries over the real NCS graph. All 20 were verified on Neo4j 5.26 with the committed data in two fresh Quickstart runs (20/20 PASS each). Q1–Q16 run in about 3 s in total; Q1–Q14 each return in under 350 ms on a laptop. Their sample findings below come from those runs. Q17 compares discovery definitions; Q18 ranks fields by loaded register entries.
 
 See [docs/FINDINGS.md](docs/FINDINGS.md) for five reproducible findings with denominators and caveats.
 
