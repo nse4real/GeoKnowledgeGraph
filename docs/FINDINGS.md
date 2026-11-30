@@ -5,8 +5,11 @@ Data as-of: 2026-11-29T23:19:58+00:00. Publisher: Norwegian Offshore Directorate
 Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate.
 
 CI's quickstart job checks the snapshot against a fresh load of the committed data, and the unit job checks this page against the snapshot.
+The two screenshots and the animation were captured by hand in Neo4j Browser from a fresh load of this snapshot; CI does not check images.
 
 Unless a finding says otherwise, **discovery** means a wellbore result of OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE; this is the repository definition, not the formal register.
+
+![Dragging the Gullfaks Sør field graph in Neo4j Browser: the field, its 15 register discoveries, their discovery wells and the operator](img/graph-explore.gif)
 
 ## 1. Two definitions of discovery overlap on fewer than half the wells
 
@@ -24,6 +27,9 @@ Caveats:
 - The register side covers only register entries whose discovery wellbore is in the graph.
 - A register discovery is one per discovery; the well-result definition counts every successful wellbore.
 - Wells that neither definition counts are not in the denominator.
+
+![Gullfaks Sør field with its 15 register discoveries, their discovery wells and the field operator](img/field-discoveries.jpg)
+Neo4j Browser view of the same graph. Cypher: `MATCH p=(w:Well)-[:DISCOVERED]->(d:Discovery)-[:PART_OF]->(f:Field {name: 'GULLFAKS SØR'}) OPTIONAL MATCH q=(f)-[:OPERATED_BY]->(:Operator) RETURN p, q`
 
 ## 2. Wildcat discovery share is similar across areas
 
@@ -109,3 +115,6 @@ Caveats:
 - Q13 lists the top 10 only.
 - Company is the company FactPages records for the survey; legal entities are separate, so Statoil Petroleum AS appears separately.
 - explorationWells counts DRILLED_BY wells in this graph.
+
+![Well 25/11-27 inside 31 4D survey outlines, each linked to its reporting company](img/well-4d-outlines.jpg)
+Neo4j Browser view of the same graph. Cypher: `MATCH p=(w:Well {name: '25/11-27'})-[:WITHIN_SURVEY_OUTLINE]->(s:Survey {type: '4D'})-[:ACQUIRED_BY]->(:Operator) RETURN p`

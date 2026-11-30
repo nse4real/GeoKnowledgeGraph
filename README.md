@@ -6,6 +6,8 @@ A knowledge graph of real open geoscience data for one jurisdiction, the Norwegi
 
 See [five reproducible findings](docs/FINDINGS.md) for snapshot-backed exploration and seismic results.
 
+![Dragging the Gullfaks Sør field graph in Neo4j Browser](docs/img/graph-explore.gif)
+
 Built to demonstrate graph data modelling, metadata-driven ETL pipeline design, and domain knowledge in oil &amp; gas and frontier exploration data workflows.
 
 ## Quickstart

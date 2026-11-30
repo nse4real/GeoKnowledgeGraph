@@ -27,13 +27,18 @@ def pct(part, total):
     return f"{100 * part / total:.1f}%"
 
 
-def section(title, finding, headers, rows, query, denominator, caveats):
+def section(title, finding, headers, rows, query, denominator, caveats, shot=None):
     lines = [f"## {title}", "", finding, "", "| " + " | ".join(headers) + " |",
              "|" + "|".join(["---"] * len(headers)) + "|"]
     lines += ["| " + " | ".join(map(str, row)) + " |" for row in rows]
     lines += ["", f"Query: {query} in `cypher/04_analytical_queries.cypher`.",
               f"Denominator: {denominator}", "Caveats:"]
-    return "\n".join(lines + [f"- {caveat}" for caveat in caveats])
+    lines += [f"- {caveat}" for caveat in caveats]
+    if shot:
+        path, alt, cypher = shot
+        lines += ["", f"![{alt}]({path})",
+                  f"Neo4j Browser view of the same graph. Cypher: `{cypher}`"]
+    return "\n".join(lines)
 
 
 def render() -> str:
@@ -74,14 +79,20 @@ Data as-of: {manifest['retrieved_at']}. Publisher: {manifest['publisher']}. Lice
 {ATTRIBUTION}
 
 CI's quickstart job checks the snapshot against a fresh load of the committed data, and the unit job checks this page against the snapshot.
+The two screenshots and the animation were captured by hand in Neo4j Browser from a fresh load of this snapshot; CI does not check images.
 
-Unless a finding says otherwise, **discovery** means a wellbore result of OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE; this is the repository definition, not the formal register."""
+Unless a finding says otherwise, **discovery** means a wellbore result of OIL, GAS, OIL/GAS, GAS/CONDENSATE or OIL/GAS/CONDENSATE; this is the repository definition, not the formal register.
+
+![Dragging the Gullfaks Sør field graph in Neo4j Browser: the field, its 15 register discoveries, their discovery wells and the operator](img/graph-explore.gif)"""
     findings = [
         section("1. Two definitions of discovery overlap on fewer than half the wells",
                 f"Of the {either:,} wells that are a discovery under either definition, only {both:,} ({pct(both, either)}) are a discovery under both.",
                 ("Category", "Wells"), [(r["category"], f"{r['wells']:,}") for r in q17], "Q17",
                 f"the {either:,} wells counted by either definition.",
-                ("The register side covers only register entries whose discovery wellbore is in the graph.", "A register discovery is one per discovery; the well-result definition counts every successful wellbore.", "Wells that neither definition counts are not in the denominator.")),
+                ("The register side covers only register entries whose discovery wellbore is in the graph.", "A register discovery is one per discovery; the well-result definition counts every successful wellbore.", "Wells that neither definition counts are not in the denominator."),
+                shot=("img/field-discoveries.jpg",
+                      "Gullfaks Sør field with its 15 register discoveries, their discovery wells and the field operator",
+                      "MATCH p=(w:Well)-[:DISCOVERED]->(d:Discovery)-[:PART_OF]->(f:Field {name: 'GULLFAKS SØR'}) OPTIONAL MATCH q=(f)-[:OPERATED_BY]->(:Operator) RETURN p, q")),
         section("2. Wildcat discovery share is similar across areas",
                 f"Wildcat discovery share is about the same in all three areas, all decades summed: Barents Sea {areas['Barents Sea'][1]:,} of {areas['Barents Sea'][0]:,} ({pct(areas['Barents Sea'][1], areas['Barents Sea'][0])}), North Sea {areas['North Sea'][1]:,} of {areas['North Sea'][0]:,} ({pct(areas['North Sea'][1], areas['North Sea'][0])}), and Norwegian Sea {areas['Norwegian Sea'][1]:,} of {areas['Norwegian Sea'][0]:,} ({pct(areas['Norwegian Sea'][1], areas['Norwegian Sea'][0])}).",
                 ("Area", "Wildcats", "Discoveries", "Share"), [(a, f"{v[0]:,}", f"{v[1]:,}", pct(v[1], v[0])) for a, v in areas.items()],
@@ -101,7 +112,10 @@ Unless a finding says otherwise, **discovery** means a wellbore result of OIL, G
                 f"{top_4d['company']} reports the most 4D surveys: {top_4d['surveys4d']:,} of {surveys['4D']:,} ({pct(top_4d['surveys4d'], surveys['4D'])}).",
                 ("Company", "4D surveys", "Share of 4D total", "Exploration wells drilled"), [(r["company"], f"{r['surveys4d']:,}", pct(r["surveys4d"], surveys["4D"]), f"{r['explorationWells']:,}") for r in q13],
                 "Q13 + Q12", "Q13 4D surveys by reporting company; shares use Q12's 4D total.",
-                ("Q13 lists the top 10 only.", "Company is the company FactPages records for the survey; legal entities are separate, so Statoil Petroleum AS appears separately.", "explorationWells counts DRILLED_BY wells in this graph.")),
+                ("Q13 lists the top 10 only.", "Company is the company FactPages records for the survey; legal entities are separate, so Statoil Petroleum AS appears separately.", "explorationWells counts DRILLED_BY wells in this graph."),
+                shot=("img/well-4d-outlines.jpg",
+                      "Well 25/11-27 inside 31 4D survey outlines, each linked to its reporting company",
+                      "MATCH p=(w:Well {name: '25/11-27'})-[:WITHIN_SURVEY_OUTLINE]->(s:Survey {type: '4D'})-[:ACQUIRED_BY]->(:Operator) RETURN p")),
     ]
     return "\n\n".join([header] + findings) + "\n"
 
