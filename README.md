@@ -5,6 +5,7 @@
 A knowledge graph of real open geoscience data for one jurisdiction, the Norwegian Continental Shelf (NCS), published by the Norwegian Offshore Directorate. It models the three NCS main areas as `:Basin` nodes and production licences as `:LicenceBlock` nodes, alongside exploration wellbores, official discovery register entries, fields with current operators, formation tops, companies, licence operatorship and licensee histories with equity percentages, and seismic surveys.
 
 See [five reproducible findings](docs/FINDINGS.md) for snapshot-backed exploration and seismic results.
+Small [OSDU export](exports/osdu/README.md) of wellbores, drilling operators and formation tops, validated against pinned OSDU schemas v0.30.1.
 
 ![Dragging the Gullfaks Sør field graph in Neo4j Browser](docs/img/graph-explore.gif)
 
@@ -116,8 +117,8 @@ In Q1/Q3/Q9 (and the spatial comparison in Q8), a discovery remains a wellbore w
 | Q4 | Stratigraphic column of one well | Relationship properties | 7120/8-1: Torsk → Kveite → Kolmule → … |
 | Q5 | Formation depth window per area | `percentileCont` | Kolmule Fm, Barents Sea: median top 676 m (141 wells) |
 | Q6 | Most common drilled succession — formation B directly below formation A in the drilled order; not proof of stratigraphic superposition (deviation, faults, repeats); tied tops are ordered by name, an approximation | Ordered `collect` + index pairs | Balder directly above Sele in the drilled order in 1,099 wells |
-| Q7 | Offset wells within 25 km — WGS84 geodesic distance between surface well locations (Neo4j point.distance), not seismic coverage or reservoir connectivity | `point.distance()` computed at query time | 12 offsets around 7120/8-1 |
-| Q8 | Dry Barents Sea wildcats closest to a discovery under the repository definition — WGS84 geodesic distance between surface well locations (Neo4j point.distance), not seismic coverage or reservoir connectivity | Spatial nearest neighbour | 7122/7-5 (dry) is 1.6 km from 7122/7-6 (oil/gas) |
+| Q7 | Offset wells within 25 km — geodesic distance on FactPages ED50 surface coordinates treated as WGS 84 (Neo4j point.distance), not seismic coverage or reservoir connectivity | `point.distance()` computed at query time | 12 offsets around 7120/8-1 |
+| Q8 | Dry Barents Sea wildcats closest to a discovery under the repository definition — geodesic distance on FactPages ED50 surface coordinates treated as WGS 84 (Neo4j point.distance), not seismic coverage or reservoir connectivity | Spatial nearest neighbour | 7122/7-5 (dry) is 1.6 km from 7122/7-6 (oil/gas) |
 | Q9 | Licence scorecard — discoveries use the repository definition | Hierarchy aggregation | PL 050: 61 wells, 49 discoveries |
 | Q10 | Companies that drilled on the same licence | Symmetric pattern, de-duplicated | Statoil entities share up to 17 licences |
 | Q11 | Shortest company-to-company route | Bounded `shortestPath()` with path predicate | Lundin → Norsk Hydro in 8 hops |
@@ -156,6 +157,7 @@ GeoKnowledgeGraph/
 │   ├── fields.csv                     # 134 referenced fields, current operator only
 │   ├── licence_operators.csv          # 1,731 operatorship periods
 │   └── licence_licensees.csv          # 18,522 licensee periods
+├── exports/                            # Small OSDU sample and mapping notes
 ├── pipeline/
 │   ├── generate_synthetic_data.py     # Deterministic CSV generator (stdlib only)
 │   ├── neo4j_loader.py                # Class-based Python Neo4j ingestion utility
@@ -245,7 +247,7 @@ ORDER BY p.topDepth_m;
 
 **Why UNWIND for batch loading in Python?** Sending 500 rows in a single parameterised `UNWIND $rows AS row MERGE ...` statement is roughly 50x faster than 500 individual `session.run()` calls, because it reduces driver round-trips and gives the Neo4j query planner a single execution plan to optimise. The `DEFAULT_BATCH_SIZE` of 500 is a tunable default, not a hard limit.
 
-**Why distances are computed at query time.** The real-data queries (Q7, Q8) build `point()` values from WGS84 coordinates and call `point.distance()`, so no distance is ever typed in by hand. The synthetic demo's `NEAR_WELL` edges in `03_load_relationships.cypher` are illustrative only.
+**Why distances are computed at query time.** The real-data queries (Q7, Q8) build `point()` values from FactPages ED50 coordinates treated as WGS 84 and call `point.distance()` for geodesic distance, so no distance is ever typed in by hand. The datum shift is roughly 100 m. The synthetic demo's `NEAR_WELL` edges in `03_load_relationships.cypher` are illustrative only.
 
 **Why `shortestPath` is bounded.** Unbounded path traversal on a dense graph is a known performance hazard in Neo4j. The variable-length pattern in Q11 carries an explicit upper bound and excludes `Basin` nodes, which would otherwise connect everything in two hops.
 
