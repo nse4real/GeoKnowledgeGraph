@@ -126,14 +126,15 @@ ORDER BY top_m, formation, f.formationId;
 // Cypher features : percentileCont, grouped statistics.
 // ---------------------------------------------------------------------------
 MATCH (w:Well)-[p:PENETRATES]->(f:Formation)
-WITH w.basin AS area, f.name AS formation,
+WITH w.basin AS basinId, f.name AS formation,
      count(*) AS wells,
      min(p.topDepth_m) AS shallowest,
      percentileCont(p.topDepth_m, 0.5) AS medianTop,
      max(p.topDepth_m) AS deepest,
      avg(p.baseDepth_m - p.topDepth_m) AS avgThickness
 WHERE wells >= 20
-RETURN area, formation, wells, shallowest, round(medianTop) AS medianTop_m, deepest,
+OPTIONAL MATCH (b:Basin {basinId: basinId})
+RETURN coalesce(b.name, basinId) AS area, formation, wells, shallowest, round(medianTop) AS medianTop_m, deepest,
        round(avgThickness) AS avgThickness_m
 ORDER BY area, medianTop_m, formation;
 
@@ -275,7 +276,7 @@ RETURN [n IN nodes(path) | coalesce(n.name, n.blockId)] AS route, length(path) A
 MATCH (s:Survey)-[:COVERS]->(b:Basin)
 WHERE s.year IS NOT NULL
 RETURN b.name AS area, s.type AS surveyType, (s.year / 10) * 10 AS decade,
-       count(*) AS surveys, round(sum(coalesce(s.areaKm2, 0.0))) AS reported3dKm2
+       count(*) AS surveys, round(sum(coalesce(s.areaKm2, 0.0))) AS reportedAreaKm2
 ORDER BY area, decade, surveyType;
 
 
@@ -445,6 +446,7 @@ ORDER BY year, survey, s.surveyId;
 MATCH (w:Well)-[:WITHIN_SURVEY_OUTLINE]->(s:Survey {type: '4D'})
 WITH w, count(DISTINCT s) AS outlines4d,
      min(s.year) AS first4dYear, max(s.year) AS last4dYear
-RETURN w.name AS well, w.basin AS area, outlines4d, first4dYear, last4dYear
+OPTIONAL MATCH (b:Basin {basinId: w.basin})
+RETURN w.name AS well, coalesce(b.name, w.basin) AS area, outlines4d, first4dYear, last4dYear
 ORDER BY outlines4d DESC, well, area, w.wellId
 LIMIT 15;

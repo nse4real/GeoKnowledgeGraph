@@ -9,7 +9,7 @@ This directory contains all Cypher query scripts for the GeoKnowledgeGraph proje
 | `01_create_constraints.cypher` | Uniqueness constraints and indexes for all node labels |
 | `02_load_nodes.cypher` | Synthetic demo nodes (illustrative; not used by the real-data load) |
 | `03_load_relationships.cypher` | Synthetic demo relationships (no-op on the real data) |
-| `04_analytical_queries.cypher` | 20 analytical queries over the real NCS graph; all verified on Neo4j 5.26 with the committed data in two fresh Quickstart runs (20/20 PASS each), Q1–Q18 results unchanged; Q1–Q16 take about 3 s total |
+| `04_analytical_queries.cypher` | 20 analytical queries over the real NCS graph; all verified on Neo4j 5.26 with the committed data in two fresh Quickstart runs (20/20 PASS each); Q1–Q16 take about 3 s total |
 
 ## Running the Scripts
 
